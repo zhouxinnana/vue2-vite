@@ -1,0 +1,1 @@
+﻿{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"chrome_read_page","arguments":{"depth":2}}}

@@ -1,0 +1,1 @@
+﻿{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"chrome_screenshot","arguments":{"storeBase64":true,"savePng":false,"fullPage":false,"width":1440,"height":900}}}

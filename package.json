@@ -1,0 +1,47 @@
+{
+  "name": "vue2-vite",
+  "version": "0.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "buildmax": "node --max-old-space-size=4096 ./node_modules/vite/bin/vite.js build --mode production",
+    "preview": "vite preview --port 4173",
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs --fix --ignore-path .gitignore"
+  },
+  "dependencies": {
+    "@vue/babel-preset-jsx": "^1.4.0",
+    "axios": "^1.12.2",
+    "core-js": "^3.46.0",
+    "dayjs": "^1.9.3",
+    "echarts": "^4.9.0",
+    "element-ui": "^2.15.14",
+    "jsbarcode": "^3.12.3",
+    "pinia": "^2.0.36",
+    "print-js": "^1.6.0",
+    "qbee-open-api": "^1.1.0",
+    "vue": "^2.7.6",
+    "vue-demi": "^0.14.10",
+    "vue-router": "^3.5.4",
+    "vue-template-compiler": "^2.6.12",
+    "vuepress": "^1.7.1",
+    "vxe-pc-ui": "3.13.0",
+    "vxe-table": "^3.19.49",
+    "xe-utils": "^3.9.1"
+  },
+  "devDependencies": {
+    "@babel/plugin-transform-async-generator-functions": "^7.28.0",
+    "@rushstack/eslint-patch": "^1.1.0",
+    "@vitejs/plugin-legacy": "^2.0.0",
+    "@vitejs/plugin-vue2": "^1.1.2",
+    "@vue/eslint-config-prettier": "^7.0.0",
+    "eslint": "^8.5.0",
+    "eslint-plugin-vue": "^9.0.0",
+    "lodash": "^4.17.21",
+    "prettier": "^2.5.1",
+    "sass": "^1.26.5",
+    "sass-loader": "^8.0.2",
+    "terser": "^5.14.2",
+    "vite": "^3.0.2",
+    "vite-plugin-mock": "^2.9.6"
+  }
+}

@@ -1,0 +1,1 @@
+﻿{"jsonrpc":"2.0","id":15,"method":"tools/call","params":{"name":"chrome_network_capture","arguments":{"action":"start","url":"http://localhost:5173/","includeStatic":true,"needResponseBody":false}}}

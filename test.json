@@ -1,0 +1,71 @@
+{
+  "pageData": {
+    "list": [
+      {
+        "id": "2026020101",
+        "inspectionMaterialCode": "IM01",
+        "inspectionMaterialName": "铁矿粉(一级)",
+        "smallSampleCode": "S260201A",
+        "smallSampleName": "铁矿粉小样",
+        "batchTime": null,
+        "smallSampleReceiptTime": "2026-02-03T10:40:22",
+        "hasUrgent": null,
+        "timeout": null,
+        "sampleInspectionProjectVo": [],
+        "fileUrls": null,
+        "P-TFe": "w shi quantie",
+        "sampleInspectionProjectVO": [
+          {
+            "id": "1000000000000015003",
+            "rawInspectionSampleId": "2026020101",
+            "inspectionResultVersion": 0,
+            "isFinalResult": null,
+            "inspectionProjectCode": "P-Si02",
+            "inspectionProjectName": "二氧化硅(SiO2)",
+            "inspectionProjectType": "1",
+            "submitInAdvanceFlag": "0",
+            "inspectionResult": "1",
+            "inspectionRoundingResult": null,
+            "inspectionMethodCode": "MET-02",
+            "inspectionMethodName": "重量法",
+            "judgmentResult": "",
+            "inspectionStatus": "TEMP_SAVED",
+            "inspectionAuditStatus": null,
+            "inspectionRejectReason": "不太能好",
+            "isEditable": true
+          },
+          {
+            "id": "100000000000039000",
+            "rawInspectionSampleId": "2026020101",
+            "inspectionResultVersion": 1,
+            "isFinalResult": null,
+            "inspectionProjectCode": "P-TFe",
+            "inspectionProjectName": "全铁(TFe)",
+            "inspectionProjectType": "1",
+            "submitInAdvanceFlag": "1",
+            "inspectionResult": null,
+            "inspectionRoundingResult": null,
+            "inspectionMethodCode": "MET-01",
+            "inspectionMethodName": "滴定法",
+            "judgmentResult": null,
+            "inspectionStatus": "PENDING",
+            "inspectionAuditStatus": null,
+            "inspectionRejectReason": null,
+            "isEditable": false
+          }
+        ]
+      }
+    ],
+    "count": 1
+  },
+  "dynamicHeaders": [
+    {
+      "projectCode": "P-SiO2",
+      "projectName": "二氧化硅(SiO2)"
+    },
+    {
+      "projectCode": "P-TFe",
+      "projectName": "全铁(TFe)"
+    }
+  ]
+}
