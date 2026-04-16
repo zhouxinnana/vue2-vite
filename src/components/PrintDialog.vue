@@ -275,7 +275,7 @@ export default {
           } catch (printError) {
             console.error('printJS调用错误:', printError)
           }
-          
+          this.$emit('print-confirm', {barcodes, copyNum})
           this.cleanupPrintResources(printContainer, styleElement)
         }, 300)
         

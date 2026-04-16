@@ -5,17 +5,37 @@
         <div class="aside-brand">管理后台</div>
         <el-menu
           :default-active="activeMenu"
+          :default-openeds="defaultOpeneds"
           class="aside-menu"
           @select="handleMenuSelect"
         >
-          <el-menu-item
-            v-for="item in navItems"
-            :key="item.path"
-            :index="item.path"
-          >
-            <i class="el-icon-menu"></i>
-            <span slot="title">{{ item.title }}</span>
-          </el-menu-item>
+          <template v-for="item in navItems">
+            <el-submenu
+              v-if="item.children"
+              :key="item.index"
+              :index="item.index"
+            >
+              <template slot="title">
+                <i class="el-icon-menu"></i>
+                <span>{{ item.title }}</span>
+              </template>
+              <el-menu-item
+                v-for="child in item.children"
+                :key="child.path"
+                :index="child.path"
+              >
+                {{ child.title }}
+              </el-menu-item>
+            </el-submenu>
+            <el-menu-item
+              v-else
+              :key="item.path"
+              :index="item.path"
+            >
+              <i class="el-icon-menu"></i>
+              <span slot="title">{{ item.title }}</span>
+            </el-menu-item>
+          </template>
         </el-menu>
       </el-aside>
 
@@ -37,7 +57,15 @@ export default {
   data() {
     return {
       navItems: [
-        { path: "/inspectWorkSetting/material-qa", title: "原料质检工作台" },
+        {
+          index: "inspect-work-setting",
+          title: "检验作业管理",
+          children: [
+            { path: "/inspectWorkSetting/finalProductInspection", title: "成品检验" },
+            { path: "/inspectWorkSetting/material-qa", title: "原料质检" },
+          ],
+        },
+        { path: "/underline-tabs-demo", title: "下划线Tab Demo" },
         { path: "/vxe-table", title: "VXE Table" },
         { path: "/api-test", title: "API 测试" },
         { path: "/print-test", title: "打印测试" },
@@ -56,6 +84,11 @@ export default {
   computed: {
     activeMenu() {
       return this.$route.path;
+    },
+    defaultOpeneds() {
+      return this.$route.path.startsWith("/inspectWorkSetting/")
+        ? ["inspect-work-setting"]
+        : [];
     }
   },
   methods: {
@@ -103,18 +136,32 @@ export default {
   background: transparent;
 }
 
-.aside-menu ::v-deep .el-menu-item {
-  color: #bfcbd9;
+.aside-menu ::v-deep .el-menu {
+  background-color: #304156;
 }
 
+.aside-menu ::v-deep .el-submenu__title,
+.aside-menu ::v-deep .el-menu-item {
+  color: #bfcbd9;
+  background-color: transparent;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.aside-menu ::v-deep .el-submenu__title:hover,
 .aside-menu ::v-deep .el-menu-item:hover {
   background-color: #263445;
   color: #fff;
 }
 
+.aside-menu ::v-deep .el-submenu.is-active > .el-submenu__title,
 .aside-menu ::v-deep .el-menu-item.is-active {
   background-color: #409eff;
   color: #fff;
+}
+
+.aside-menu ::v-deep .el-submenu .el-menu-item {
+  padding-left: 48px !important;
+  min-width: auto;
 }
 
 .layout-main {

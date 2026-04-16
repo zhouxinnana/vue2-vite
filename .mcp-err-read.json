@@ -1,1 +1,0 @@
-﻿{"jsonrpc":"2.0","id":20,"method":"tools/call","params":{"name":"chrome_javascript","arguments":{"code":"return { errors: window.__mcpErrors || [], appChildCount: document.querySelector(\"#app\") ? document.querySelector(\"#app\").childElementCount : -1, appHtml: document.querySelector(\"#app\") ? document.querySelector(\"#app\").innerHTML.slice(0,400) : null };"}}}

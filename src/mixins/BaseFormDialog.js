@@ -1,13 +1,12 @@
 import { hasOwnProperty } from "@/utils/helpers";
 
 /**
- * 基础弹窗 Mixin
+ * 基础弹窗 mixin
  */
 export const BaseDialog = {
   props: {
     /**
-     * @type boolean
-     * @description 控制显示隐藏
+     * 弹窗显隐
      */
     visible: { type: Boolean, required: true },
   },
@@ -23,7 +22,7 @@ export const BaseDialog = {
   },
   watch: {
     /**
-     * @description 统一控制显示隐藏的逻辑 显示时的额外操作（如设置弹窗标题等）由业务组件定义 onShow 方法实现
+     * 弹窗打开时回调 onShow
      */
     visible(visible) {
       if (visible) {
@@ -36,7 +35,7 @@ export const BaseDialog = {
       this.onShow?.();
     },
     /**
-     * @description 统一弹窗关闭方法
+     * 关闭弹窗
      */
     handleClose() {
       this.$emit("update:visible", false);
@@ -45,7 +44,7 @@ export const BaseDialog = {
 };
 
 /**
- * 基础表单 Mixin
+ * 表单弹窗 mixin
  */
 export const BaseForm = {
   data() {
@@ -56,10 +55,12 @@ export const BaseForm = {
   },
   methods: {
     /**
-     * @description 统一表单验证 表单保存方法 doSave 由业务组件实现
+     * 提交表单
+     * 1. 如果存在表单校验，先校验
+     * 2. 校验通过后执行 doSave
+     * 3. 保存期间显示 loading
      */
-    handleSure() {
-      // 弹窗里面必须是 visible true 才执行
+    async handleSure() {
       if (
         this.$options.propsData &&
         hasOwnProperty(this.$options.propsData, "visible") &&
@@ -71,35 +72,33 @@ export const BaseForm = {
       const next = async () => {
         this.formLoading = true;
         try {
-          this.doSave();
+          await this.doSave?.();
         } finally {
           this.formLoading = false;
         }
       };
 
       if (this.$refs.form) {
-        console.log(123);
-        this.$refs.form.validate(async (flag) => {
-          if (flag) {
-            next();
-          }
+        const flag = await new Promise((resolve) => {
+          this.$refs.form.validate((valid) => resolve(valid));
         });
+        if (flag) {
+          await next();
+        }
       } else {
-        console.log(456);
-        next();
+        await next();
       }
     },
   },
 };
 
 /**
- * @description 弹窗表单的 mixin
+ * 表单弹窗 mixin
  */
 export const BaseFormDialog = {
   props: {
     /**
-     * @type Object
-     * @description 只用于接收表单数据 其他数据在具体业务组件里定义 props 接收
+     * 业务数据
      */
     data: { type: [Object, Array] },
   },
@@ -119,7 +118,7 @@ export const BaseFormDialog = {
 };
 
 /**
- * @description 弹窗表单宿主父组件的控制器 mixin 用于控制弹窗表单的显示隐藏
+ * 表单控制器工厂
  */
 export function BaseFormController(prefix) {
   return {

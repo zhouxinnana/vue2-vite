@@ -2,8 +2,9 @@ import { defineStore } from "pinia";
 import { getAllDictApi } from "@/api/index";
 import { callWithErrorMsg } from "@/utils";
 import { isRef } from "vue";
+import pinia from "./index";
 
-export const useDictStore = defineStore({
+export const useDictStore  = defineStore({
   id: "dict",
   state: () => ({
     dictList: [], // 字典列表
@@ -72,3 +73,5 @@ export const useDictStore = defineStore({
     }
   },
 });
+
+

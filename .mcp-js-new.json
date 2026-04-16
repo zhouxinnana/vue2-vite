@@ -1,1 +1,0 @@
-﻿{"jsonrpc":"2.0","id":103,"method":"tools/call","params":{"name":"chrome_javascript","arguments":{"code":"return { appChildCount: document.querySelector(\"#app\") ? document.querySelector(\"#app\").childElementCount : -1, navCount: document.querySelectorAll(\".nav-item\").length, heading: document.querySelector(\"h1\") ? document.querySelector(\"h1\").innerText : null };"}}}

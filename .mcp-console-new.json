@@ -1,1 +1,0 @@
-﻿{"jsonrpc":"2.0","id":105,"method":"tools/call","params":{"name":"chrome_console","arguments":{"mode":"snapshot","onlyErrors":true,"includeExceptions":true}}}

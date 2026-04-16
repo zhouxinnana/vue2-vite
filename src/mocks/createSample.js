@@ -1,573 +1,451 @@
+import { withMockDelay } from "./delay";
+
 /**
- * createSample 接口的 mock 数据
- * 按照功能模块组织
- * 包含全局数据管理、字典数据结构和数据操作接口
+ * createSample mock data
+ * The response structure in this file follows the field parsing used by:
+ * - src/views/inspectWorkSetting/material-qa/createSample/index.vue
+ * - src/views/inspectWorkSetting/material-qa/createSample/SubSample.vue
+ * - src/views/inspectWorkSetting/material-qa/createSample/BatchReceive.vue
+ * - src/views/inspectWorkSetting/material-qa/createSample/BatchReturn.vue
+ * - src/views/inspectWorkSetting/material-qa/createSample/UpdateProject.vue
+ * - src/views/inspectWorkSetting/material-qa/createSample/RetentionDialog.vue
  */
 
-// ==================== 字典数据定义 ====================
+const InspectionTypeEnum = {
+  RAW_FUEL_AUXILIARY: "RAW_FUEL_AUXILIARY",
+  TEMPORARY_SAMPLE: "TEMPORARY_SAMPLE",
+};
 
-const DICTIONARIES = {
-  sampleType: [
-    { name: '原材料', code: 'raw_material' },
-    { name: '半成品', code: 'semi_finished' },
-    { name: '成品', code: 'finished_product' }
-  ],
-  sampleStatus: [
-    { name: '待接样', code: 'pending' },
-    { name: '已接样', code: 'received' },
-    { name: '检测中', code: 'testing' },
-    { name: '已完成', code: 'completed' },
-    { name: '已退回', code: 'returned' }
-  ],
-  projectType: [
-    { name: '研发项目', code: 'rd_project' },
-    { name: '生产项目', code: 'production_project' }
-  ],
-  projectStatus: [
-    { name: '进行中', code: 'ongoing' },
-    { name: '已完成', code: 'completed' },
-    { name: '暂停', code: 'paused' }
-  ],
-  testResult: [
-    { name: '合格', code: 'qualified' },
-    { name: '不合格', code: 'unqualified' },
-    { name: '待检测', code: 'pending' }
-  ]
-}
+const InspectionTypeCopyEnum = {
+  BULK_MATERIAL: "BULK_MATERIAL",
+  INTERMEDIATE_PRODUCT: "INTERMEDIATE_PRODUCT",
+  BY_PRODUCT: "BY_PRODUCT",
+  AUXILIARY_REFRACTORY: "AUXILIARY_REFRACTORY",
+  SPARE_PART: "SPARE_PART",
+};
 
-// ==================== 全局数据存储 ====================
+const SamplePreparationTypeEnum = {
+  PHYSICS: "PHYSICS",
+  CHEMISTRY: "CHEMISTRY",
+};
 
-class GlobalDataManager {
-  constructor() {
-    this._data = {
-      samples: [],
-      projects: [],
-      retains: [],
-      completes: []
-    }
-    this._lock = false
-    this._initializeData()
-  }
+const SmallSamplePreparationStatusEnum = {
+  COMPLETE: "COMPLETE",
+  INCOMPLETE: "INCOMPLETE",
+  RETURNED: "RETURNED",
+};
 
-  _initializeData() {
-    this._data.projects = [
-      { id: 1, projectCode: 'PROJ001', projectName: '测试项目A', projectType: DICTIONARIES.projectType[0], status: DICTIONARIES.projectStatus[0], createTime: '2024-01-01 09:00:00', manager: '张经理' },
-      { id: 2, projectCode: 'PROJ002', projectName: '测试项目B', projectType: DICTIONARIES.projectType[1], status: DICTIONARIES.projectStatus[0], createTime: '2024-01-05 10:00:00', manager: '李经理' },
-      { id: 3, projectCode: 'PROJ003', projectName: '测试项目C', projectType: DICTIONARIES.projectType[0], status: DICTIONARIES.projectStatus[1], createTime: '2023-12-01 11:00:00', manager: '王经理' },
-      { id: 4, projectCode: 'PROJ004', projectName: '测试项目D', projectType: DICTIONARIES.projectType[1], status: DICTIONARIES.projectStatus[0], createTime: '2024-01-10 14:00:00', manager: '赵经理' },
-      { id: 5, projectCode: 'PROJ005', projectName: '测试项目E', projectType: DICTIONARIES.projectType[0], status: DICTIONARIES.projectStatus[2], createTime: '2023-11-20 15:00:00', manager: '刘经理' }
-    ]
-    
-    for (let i = 1; i <= 100; i++) {
-      this._data.samples.push({
-        id: i,
-        sampleCode: `SAMPLE${String(i).padStart(6, '0')}`,
-        sampleName: `测试样品${i}`,
-        projectName: '测试项目A',
-        projectCode: 'PROJ001',
-        sampleType: DICTIONARIES.sampleType[i % 3],
-        sampleStatus: DICTIONARIES.sampleStatus[i % 5],
-        submitTime: '2024-01-15 10:30:00',
-        submitUser: '张三',
-        department: '研发部',
-        remark: '备注信息',
-        testItems: [
-          { id: 1, itemName: '外观检查', testStandard: 'GB/T 1234-2020', testMethod: '目测法', testResult: DICTIONARIES.testResult[0], tester: '李四', testTime: '2024-01-16 14:20:00' },
-          { id: 2, itemName: '尺寸测量', testStandard: 'GB/T 5678-2021', testMethod: '卡尺测量', testResult: DICTIONARIES.testResult[0], tester: '王五', testTime: '2024-01-16 15:30:00' },
-          { id: 3, itemName: '硬度测试', testStandard: 'GB/T 9012-2019', testMethod: '洛氏硬度计', testResult: DICTIONARIES.testResult[2], tester: '', testTime: '' }
-        ],
-        attachments: [
-          { id: 1, fileName: '样品照片.jpg', fileSize: '1.2MB', uploadTime: '2024-01-15 10:35:00', uploader: '张三' },
-          { id: 2, fileName: '检测报告.pdf', fileSize: '2.5MB', uploadTime: '2024-01-16 16:00:00', uploader: '李四' }
-        ]
-      })
-    }
-  }
+const RawInspectionProjectType = {
+  ROUTINE: "ROUTINE",
+  EXTRA: "EXTRA",
+};
 
-  _acquireLock() {
-    while (this._lock) {
-      throw new Error('数据操作正在进行中，请稍后重试')
-    }
-    this._lock = true
-  }
+const TagPrintFlagEnum = {
+  YES: "1",
+  NO: "0",
+};
 
-  _releaseLock() {
-    this._lock = false
-  }
+const UrgentFlagEnum = {
+  YES: "1",
+  NO: "0",
+};
 
-  getData() {
-    return JSON.parse(JSON.stringify(this._data))
-  }
+const MATERIAL_OPTIONS = [
+  { code: InspectionTypeCopyEnum.BULK_MATERIAL, name: "大宗原料" },
+  { code: InspectionTypeCopyEnum.INTERMEDIATE_PRODUCT, name: "中间产品" },
+  { code: InspectionTypeCopyEnum.BY_PRODUCT, name: "副产品" },
+  { code: InspectionTypeCopyEnum.AUXILIARY_REFRACTORY, name: "辅材、耐材" },
+  { code: InspectionTypeCopyEnum.SPARE_PART, name: "备品备件" },
+];
 
-  getSamples(filter = {}) {
-    let samples = [...this._data.samples]
-    
-    if (filter.sampleStatus) {
-      samples = samples.filter(s => s.sampleStatus.code === filter.sampleStatus)
-    }
-    if (filter.projectCode) {
-      samples = samples.filter(s => s.projectCode === filter.projectCode)
-    }
-    
-    return samples
-  }
+const ROUTINE_PROJECT_LIBRARY = [
+  {
+    projectCode: "P-MOISTURE",
+    projectName: "水分",
+    demoName: "YS",
+    smallSamplePreparationType: SamplePreparationTypeEnum.PHYSICS,
+  },
+  {
+    projectCode: "P-ASH",
+    projectName: "灰分",
+    demoName: "HF",
+    smallSamplePreparationType: SamplePreparationTypeEnum.CHEMISTRY,
+  },
+  {
+    projectCode: "P-SULFUR",
+    projectName: "硫分",
+    demoName: "LF",
+    smallSamplePreparationType: SamplePreparationTypeEnum.CHEMISTRY,
+  },
+  {
+    projectCode: "P-SIZE",
+    projectName: "粒度",
+    demoName: "LD",
+    smallSamplePreparationType: SamplePreparationTypeEnum.PHYSICS,
+  },
+  {
+    projectCode: "P-STRENGTH",
+    projectName: "强度",
+    demoName: "QD",
+    smallSamplePreparationType: SamplePreparationTypeEnum.PHYSICS,
+  },
+  {
+    projectCode: "P-VOLATILE",
+    projectName: "挥发分",
+    demoName: "HFF",
+    smallSamplePreparationType: SamplePreparationTypeEnum.CHEMISTRY,
+  },
+];
 
-  getSampleById(id) {
-    return this._data.samples.find(s => s.id === Number(id))
-  }
-
-  getProjects(filter = {}) {
-    let projects = [...this._data.projects]
-    
-    if (filter.name) {
-      projects = projects.filter(p => 
-        p.projectName.includes(filter.name) || 
-        p.projectCode.includes(filter.name)
-      )
-    }
-    if (filter.status) {
-      projects = projects.filter(p => p.status.code === filter.status)
-    }
-    
-    return projects
-  }
-
-  markAsComplete(sampleId, status = 'completed') {
-    this._acquireLock()
-    try {
-      const sample = this._data.samples.find(s => s.id === Number(sampleId))
-      if (!sample) {
-        throw new Error('样品不存在')
-      }
-      
-      const statusDict = DICTIONARIES.sampleStatus.find(s => s.code === status)
-      if (!statusDict) {
-        throw new Error('无效的状态值')
-      }
-      
-      sample.sampleStatus = statusDict
-      const completeRecord = {
-        completeId: Date.now(),
-        sampleId: Number(sampleId),
-        status: statusDict,
-        completeTime: new Date().toLocaleString('zh-CN'),
-        completeUser: '当前用户'
-      }
-      this._data.completes.push(completeRecord)
-      
-      return completeRecord
-    } finally {
-      this._releaseLock()
-    }
-  }
-
-  markAsRetained(sampleId, retainReason) {
-    this._acquireLock()
-    try {
-      const sample = this._data.samples.find(s => s.id === Number(sampleId))
-      if (!sample) {
-        throw new Error('样品不存在')
-      }
-      
-      const retainRecord = {
-        retainId: Date.now(),
-        sampleId: Number(sampleId),
-        retainReason,
-        retainTime: new Date().toLocaleString('zh-CN'),
-        retainUser: '当前用户'
-      }
-      this._data.retains.push(retainRecord)
-      
-      return retainRecord
-    } finally {
-      this._releaseLock()
-    }
-  }
-
-  batchReceive(sampleIds) {
-    this._acquireLock()
-    try {
-      const results = {
-        successCount: 0,
-        failedCount: 0,
-        failedIds: [],
-        successIds: []
-      }
-      
-      sampleIds.forEach(id => {
-        const sample = this._data.samples.find(s => s.id === Number(id))
-        if (sample && sample.sampleStatus.code === 'pending') {
-          sample.sampleStatus = DICTIONARIES.sampleStatus[1]
-          results.successCount++
-          results.successIds.push(id)
-        } else {
-          results.failedCount++
-          results.failedIds.push(id)
-        }
-      })
-      
-      return results
-    } finally {
-      this._releaseLock()
-    }
-  }
-
-  batchReturn(sampleIds) {
-    this._acquireLock()
-    try {
-      const results = {
-        successCount: 0,
-        failedCount: 0,
-        failedIds: [],
-        successIds: []
-      }
-      
-      sampleIds.forEach(id => {
-        const sample = this._data.samples.find(s => s.id === Number(id))
-        if (sample) {
-          sample.sampleStatus = DICTIONARIES.sampleStatus[4]
-          results.successCount++
-          results.successIds.push(id)
-        } else {
-          results.failedCount++
-          results.failedIds.push(id)
-        }
-      })
-      
-      return results
-    } finally {
-      this._releaseLock()
-    }
-  }
-
-  getDictionary(dictName) {
-    return DICTIONARIES[dictName] || []
-  }
-
-  updateDictionary(dictName, items) {
-    if (!DICTIONARIES[dictName]) {
-      throw new Error(`字典 ${dictName} 不存在`)
-    }
-    
-    if (!Array.isArray(items)) {
-      throw new Error('字典数据必须是数组')
-    }
-    
-    items.forEach(item => {
-      if (!item.name || !item.code) {
-        throw new Error('字典项必须包含 name 和 code 属性')
-      }
-    })
-    
-    DICTIONARIES[dictName] = items
-    return DICTIONARIES[dictName]
-  }
-
-  addDictionaryItem(dictName, item) {
-    if (!DICTIONARIES[dictName]) {
-      throw new Error(`字典 ${dictName} 不存在`)
-    }
-    
-    if (!item.name || !item.code) {
-      throw new Error('字典项必须包含 name 和 code 属性')
-    }
-    
-    DICTIONARIES[dictName].push(item)
-    return DICTIONARIES[dictName]
-  }
-
-  reset() {
-    this._acquireLock()
-    try {
-      this._data = {
-        samples: [],
-        projects: [],
-        retains: [],
-        completes: []
-      }
-      this._initializeData()
-    } finally {
-      this._releaseLock()
-    }
-  }
-}
-
-const dataManager = new GlobalDataManager()
-
-// ==================== 工具函数 ====================
-
-function generateTraceId() {
-  const fileId = Date.now() + '_' + Math.random().toString(36).substr(2, 9)
-  return `upload-trace-${fileId}`
-}
-
-function createResponse(data = {}, message = '操作成功') {
+function createResponse(data = {}, message = "success") {
   return {
-    code: '200',
+    code: "200",
     message,
-    traceId: generateTraceId(),
+    traceId: `mock-${Date.now()}`,
     possibleReason: null,
     suggestMeasure: null,
     data,
-    success: true
-  }
+    success: true,
+  };
 }
 
-function createErrorResponse(message = '操作失败', code = '500') {
-  return {
-    code,
-    message,
-    traceId: generateTraceId(),
-    possibleReason: null,
-    suggestMeasure: null,
-    data: null,
-    success: false
+function normalizeBody(body) {
+  if (!body) return {};
+  if (typeof body === "string") {
+    try {
+      return JSON.parse(body);
+    } catch (error) {
+      return {};
+    }
   }
+  return body;
 }
 
-// ==================== Mock 接口定义 ====================
+function includesText(value, keyword) {
+  if (!keyword) return true;
+  return String(value || "").includes(String(keyword));
+}
+
+function inRange(value, start, end) {
+  if (!start && !end) return true;
+  const time = new Date(value).getTime();
+  if (Number.isNaN(time)) return false;
+  if (start && time < new Date(start).getTime()) return false;
+  if (end && time > new Date(end).getTime()) return false;
+  return true;
+}
+
+function pageSlice(list, current = 1, size = 15) {
+  const start = (current - 1) * size;
+  return list.slice(start, start + size);
+}
+
+function makeMainRows(count = 72) {
+  return Array.from({ length: count }).map((_, index) => {
+    const id = index + 1;
+    const material = MATERIAL_OPTIONS[index % MATERIAL_OPTIONS.length];
+    const isTemporary = id % 6 === 0;
+    const inspectionType = isTemporary
+      ? InspectionTypeEnum.TEMPORARY_SAMPLE
+      : material.code;
+    const projectList = ROUTINE_PROJECT_LIBRARY.slice(
+      0,
+      (index % ROUTINE_PROJECT_LIBRARY.length) + 1,
+    );
+    const day = String((id % 28) + 1).padStart(2, "0");
+
+    return {
+      id,
+      mainCode: `ENC${String(id).padStart(6, "0")}`,
+      entrustmentCode: `WT${String(id).padStart(6, "0")}`,
+      firstEncryptedCode: `ENC${String(id).padStart(6, "0")}`,
+      primaryEncryptionCode: `PRI${String(id).padStart(6, "0")}`,
+      primaryEncryptionTime: `2026-04-${day} 13:30:00`,
+      firstEncryptedTime: `2026-04-${day} 13:30:00`,
+      inspectionMaterialName: material.name,
+      qualityMaterialName: material.name,
+      urgentFlag: id % 3 === 0 ? UrgentFlagEnum.YES : UrgentFlagEnum.NO,
+      projectNames: projectList.map((item) => item.projectName).join("、"),
+      sampleName: `${material.name}样品${id}`,
+      sampleNames: `${material.name}样品${id}`,
+      samplingCompletionTime: `2026-04-${day} 09:15:00`,
+      supervisionOfficeSampleReceiptTime: `2026-04-${day} 10:40:00`,
+      sharedRemark: id % 4 === 0 ? "需优先制样" : "常规流转",
+      samplePreparationRequirement: id % 2 === 0 ? "按标准粒度制备" : "保持原始水分",
+      inspectionType,
+      samplePreparationReceiptStatus:
+        id % 5 === 0 ? "RETURNED" : id % 2 === 0 ? "RECEIVED" : "NOT_RECEIVED",
+      samplePreparationReturnReason: id % 5 === 0 ? "标签信息不完整" : "",
+    };
+  });
+}
+
+function makeSubRows(mainRows) {
+  const subRows = [];
+  const projectSelections = new Map();
+
+  mainRows.forEach((row) => {
+    const pickedProjects = ROUTINE_PROJECT_LIBRARY.slice(
+      0,
+      (row.id % ROUTINE_PROJECT_LIBRARY.length) + 1,
+    );
+    const rowProjectList = [];
+
+    pickedProjects.forEach((project, projectIndex) => {
+      const subId = Number(`${row.id}${projectIndex + 1}`);
+      const statusCycle = [
+        SmallSamplePreparationStatusEnum.INCOMPLETE,
+        SmallSamplePreparationStatusEnum.COMPLETE,
+        SmallSamplePreparationStatusEnum.RETURNED,
+      ];
+      const status = statusCycle[(row.id + projectIndex) % statusCycle.length];
+      const firstEncryptedTime = row.firstEncryptedTime;
+      const smallSampleName = `${project.projectName}-${row.sampleNames}`;
+      const subRow = {
+        id: subId,
+        parentId: row.id,
+        smallSampleCode: `SS${String(subId).padStart(8, "0")}`,
+        smallSampleName,
+        firstEncryptedCode: `SENC${String(subId).padStart(8, "0")}`,
+        firstEncryptedTime,
+        tagPrintFlag:
+          status === SmallSamplePreparationStatusEnum.COMPLETE ||
+          projectIndex % 2 === 0
+            ? TagPrintFlagEnum.YES
+            : TagPrintFlagEnum.NO,
+        smallSamplePreparationType: project.smallSamplePreparationType,
+        inspectionProjectNames: project.projectName,
+        inspectionProjectCode: project.projectCode,
+        inspectionProjectName: project.projectName,
+        inspectionProjectType:
+          projectIndex < 2
+            ? RawInspectionProjectType.ROUTINE
+            : RawInspectionProjectType.EXTRA,
+        remark: status === SmallSamplePreparationStatusEnum.RETURNED ? "退回后待处理" : "",
+        smallSamplePreparationStatus: status,
+        samplesubmissionListReturnReason:
+          status === SmallSamplePreparationStatusEnum.RETURNED ? "项目条件异常" : "",
+      };
+
+      subRows.push(subRow);
+      rowProjectList.push({
+        inspectionProjectCode: subRow.inspectionProjectCode,
+        inspectionProjectName: subRow.inspectionProjectName,
+        smallSampleName: subRow.smallSampleName,
+        smallSamplePreparationType: subRow.smallSamplePreparationType,
+        inspectionProjectType: subRow.inspectionProjectType,
+      });
+    });
+
+    projectSelections.set(row.id, rowProjectList);
+  });
+
+  return { subRows, projectSelections };
+}
+
+const MAIN_ROWS = makeMainRows();
+const { subRows: SUB_ROWS, projectSelections: PROJECT_SELECTIONS } = makeSubRows(MAIN_ROWS);
+
+function filterMainRows(payload = {}) {
+  return MAIN_ROWS.filter((row) => {
+    if (payload.inspectionType && row.inspectionType !== payload.inspectionType) {
+      return false;
+    }
+    if (payload.urgentFlag && row.urgentFlag !== payload.urgentFlag) {
+      return false;
+    }
+    if (!includesText(row.entrustmentCode, payload.entrustmentCode)) {
+      return false;
+    }
+    if (!includesText(row.firstEncryptedCode, payload.firstEncryptedCode)) {
+      return false;
+    }
+    if (!includesText(row.inspectionMaterialName, payload.inspectionMaterialName)) {
+      return false;
+    }
+    if (!includesText(row.projectNames, payload.projectName)) {
+      return false;
+    }
+    if (
+      !inRange(
+        row.supervisionOfficeSampleReceiptTime,
+        payload.supervisionOfficeSampleReceiptTimeStart,
+        payload.supervisionOfficeSampleReceiptTimeEnd,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !inRange(
+        row.samplingCompletionTime,
+        payload.samplingCompletionTimeStart,
+        payload.samplingCompletionTimeEnd,
+      )
+    ) {
+      return false;
+    }
+    if (
+      !inRange(
+        row.firstEncryptedTime,
+        payload.firstEncryptedTimeStart,
+        payload.firstEncryptedTimeEnd,
+      )
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+function getSubRowsByParentId(parentId) {
+  return SUB_ROWS.filter((item) => Number(item.parentId) === Number(parentId));
+}
+
+function updateSubRow(id, updater) {
+  const target = SUB_ROWS.find((item) => Number(item.id) === Number(id));
+  if (!target) return null;
+  updater(target);
+  return target;
+}
 
 const mock = [
-  // 获取接样清单表格数据接口
   {
-    url: '/mocks/web/createSample/getList',
-    method: 'post',
+    url: "/web/rawInspectionEntrustment/samplePreparationPage",
+    method: "post",
     response: ({ body }) => {
-      try {
-        const { pageNum = 1, pageSize = 10, sampleStatus, projectCode } = body || {}
-        const allSamples = dataManager.getSamples({ sampleStatus, projectCode })
-        const total = allSamples.length
-        const startIndex = (pageNum - 1) * pageSize
-        const endIndex = startIndex + pageSize
-        const list = allSamples.slice(startIndex, endIndex)
-        
-        return createResponse({
-          list,
-          total,
-          page: pageNum,
-          pageSize
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      const reqBody = normalizeBody(body);
+      const current = Number(reqBody.current || 1);
+      const size = Number(reqBody.size || 15);
+      const payload = reqBody.payload || {};
+      const filtered = filterMainRows(payload);
 
-  // 根据接样id获取子表格数据接口
+      return createResponse({
+        list: pageSlice(filtered, current, size),
+        count: filtered.length,
+      });
+    },
+  },
   {
-    url: '/mocks/web/createSample/getDetail/:id',
-    method: 'get',
-    response: ({ params }) => {
-      try {
-        const id = params.id
-        const detail = dataManager.getSampleById(id)
-        
-        if (!detail) {
-          return createErrorResponse('样品不存在', '404')
+    url: /\/web\/rawInspectionEntrustment\/samplePreparationListSmall\/(\d+)$/,
+    method: "get",
+    response: ({ url }) => {
+      const match = url.match(/samplePreparationListSmall\/(\d+)$/);
+      const parentId = match?.[1];
+      return createResponse(getSubRowsByParentId(parentId));
+    },
+  },
+  {
+    url: "/web/rawInspectionEntrustment/samplePreparationReturn",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = normalizeBody(body);
+      const idList = reqBody.idList || [];
+
+      idList.forEach((id) => {
+        const row = MAIN_ROWS.find((item) => Number(item.id) === Number(id));
+        if (row) {
+          row.samplePreparationReceiptStatus = "RETURNED";
+          row.samplePreparationReturnReason = reqBody.returnReason || "";
         }
-        
-        return createResponse({ detail })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      });
 
-  // 批量退回接样接口
-  {
-    url: '/mocks/web/createSample/batchReturn',
-    method: 'post',
-    response: ({ body }) => {
-      try {
-        const ids = body || []
-        const result = dataManager.batchReturn(ids)
-        
-        return createResponse({
-          ...result,
-          message: `成功退回 ${result.successCount} 条接样记录`
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
+      return createResponse(true, "退回成功");
+    },
   },
-
-  // 批量接样接口
   {
-    url: '/mocks/web/createSample/batchCreate',
-    method: 'post',
+    url: "/web/rawInspectionEntrustment/samplePreparationComplete",
+    method: "post",
     response: ({ body }) => {
-      try {
-        const ids = body || []
-        const result = dataManager.batchReceive(ids)
-        
-        return createResponse({
-          ...result,
-          message: `成功接样 ${result.successCount} 条记录`
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      const ids = normalizeBody(body);
+      const idList = Array.isArray(ids) ? ids : [];
 
-  // 留样接口
-  {
-    url: '/mocks/web/createSample/retainSample',
-    method: 'post',
-    response: ({ body }) => {
-      try {
-        const { sampleId, retainReason } = body || {}
-        
-        if (!sampleId) {
-          return createErrorResponse('样品ID不能为空', '400')
+      idList.forEach((id) => {
+        const row = MAIN_ROWS.find((item) => Number(item.id) === Number(id));
+        if (row) {
+          row.samplePreparationReceiptStatus = "RECEIVED";
         }
-        
-        const result = dataManager.markAsRetained(sampleId, retainReason)
-        
-        return createResponse({
-          ...result,
-          message: '留样成功'
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      });
 
-  // 查询所有项目
+      return createResponse(true, "大样制样完成");
+    },
+  },
   {
-    url: '/mocks/web/createSample/getAllProject',
-    method: 'post',
+    url: "/web/rawInspectionEntrustment/samplePreparationSmallComplete",
+    method: "post",
     response: ({ body }) => {
-      try {
-        const { name, status } = body || {}
-        const projects = dataManager.getProjects({ name, status })
-        
-        return createResponse({
-          projects,
-          total: projects.length
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      const reqBody = normalizeBody(body);
+      updateSubRow(reqBody.id, (target) => {
+        target.tagPrintFlag = reqBody.tagPrintFlag || target.tagPrintFlag;
+        target.remark = reqBody.remark ?? target.remark;
+        target.smallSamplePreparationStatus = SmallSamplePreparationStatusEnum.COMPLETE;
+        target.samplesubmissionListReturnReason = "";
+      });
 
-  // 小样完成接口
+      return createResponse(true, "小样完成成功");
+    },
+  },
   {
-    url: '/mocks/web/createSample/completeSmallSample',
-    method: 'post',
+    url: /\/web\/rawInspectionEntrustment\/samplePreparationListExistProject\/(\d+)$/,
+    method: "get",
+    response: ({ url }) => {
+      const match = url.match(/samplePreparationListExistProject\/(\d+)$/);
+      const parentId = Number(match?.[1]);
+      return createResponse(PROJECT_SELECTIONS.get(parentId) || []);
+    },
+  },
+  {
+    url: "/web/rawInspectionEntrustment/samplePreparationModifyProject",
+    method: "post",
     response: ({ body }) => {
-      try {
-        const { sampleId, status } = body || {}
-        
-        if (!sampleId) {
-          return createErrorResponse('样品ID不能为空', '400')
-        }
-        
-        const result = dataManager.markAsComplete(sampleId, status)
-        
-        return createResponse({
-          ...result,
-          message: '小样完成成功'
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      const reqBody = normalizeBody(body);
+      const entrustmentId = Number(reqBody.entrustmentId);
+      const projectDTOList = Array.isArray(reqBody.projectDTOList) ? reqBody.projectDTOList : [];
 
-  // 获取字典数据接口
+      PROJECT_SELECTIONS.set(entrustmentId, projectDTOList);
+      return createResponse(true, "项目修改成功");
+    },
+  },
   {
-    url: '/mocks/web/createSample/getDictionary',
-    method: 'post',
+    url: "/web/rawInspectionEntrustment/samplePreparation",
+    method: "post",
     response: ({ body }) => {
-      try {
-        const { dictName } = body || {}
-        
-        if (!dictName) {
-          return createErrorResponse('字典名称不能为空', '400')
-        }
-        
-        const dictionary = dataManager.getDictionary(dictName)
-        
-        if (!dictionary || dictionary.length === 0) {
-          return createErrorResponse('字典不存在', '404')
-        }
-        
-        return createResponse({
-          dictName,
-          items: dictionary
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
+      const reqBody = normalizeBody(body);
 
-  // 获取所有字典接口
+      if (Array.isArray(reqBody)) {
+        reqBody.forEach((id) => {
+          const mainRow = MAIN_ROWS.find((item) => Number(item.id) === Number(id));
+          if (mainRow) {
+            mainRow.tagPrintFlag = TagPrintFlagEnum.YES;
+          }
+
+          const subRow = SUB_ROWS.find((item) => Number(item.id) === Number(id));
+          if (subRow) {
+            subRow.tagPrintFlag = TagPrintFlagEnum.YES;
+          }
+        });
+        return createResponse(true, "打印状态更新成功");
+      }
+
+      if (Array.isArray(reqBody.ids)) {
+        reqBody.ids.forEach((id) => {
+          updateSubRow(id, (target) => {
+            target.retentionLocation = reqBody.location;
+            target.retentionExpireTime = reqBody.expireTime;
+          });
+        });
+        return createResponse(true, "留样成功");
+      }
+
+      return createResponse(true, "操作成功");
+    },
+  },
   {
-    url: '/mocks/web/createSample/getAllDictionaries',
-    method: 'get',
+    url: "/web/inspection/getChemistryProject",
+    method: "get",
     response: () => {
-      try {
-        const dictionaries = {}
-        Object.keys(DICTIONARIES).forEach(key => {
-          dictionaries[key] = DICTIONARIES[key]
-        })
-        
-        return createResponse({
-          dictionaries
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
+      return createResponse(ROUTINE_PROJECT_LIBRARY);
+    },
   },
+];
 
-  // 更新字典接口
-  {
-    url: '/mocks/web/createSample/updateDictionary',
-    method: 'post',
-    response: ({ body }) => {
-      try {
-        const { dictName, items } = body || {}
-        
-        if (!dictName || !items) {
-          return createErrorResponse('字典名称和字典数据不能为空', '400')
-        }
-        
-        const result = dataManager.updateDictionary(dictName, items)
-        
-        return createResponse({
-          dictName,
-          items: result,
-          message: '字典更新成功'
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  },
-
-  // 重置数据接口
-  {
-    url: '/mocks/web/createSample/resetData',
-    method: 'post',
-    response: () => {
-      try {
-        dataManager.reset()
-        
-        return createResponse({
-          message: '数据重置成功'
-        })
-      } catch (error) {
-        return createErrorResponse(error.message)
-      }
-    }
-  }
-]
-
-export default mock
-export { dataManager, DICTIONARIES }
+export default withMockDelay(mock);

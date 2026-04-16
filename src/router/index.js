@@ -1,5 +1,6 @@
 ﻿import Vue from "vue";
 import VueRouter from "vue-router";
+import inspectWorkSettingRoutes from "./inspectWorkSetting";
 
 Vue.use(VueRouter);
 
@@ -71,10 +72,11 @@ const routes = [
         component: () => import("../views/TableMerge.vue"),
       },
       {
-        path: "inspectWorkSetting/material-qa",
-        name: "MaterialQA",
-        component: () => import("../views/inspectWorkSetting/material-qa/index.vue"),
+        path: "underline-tabs-demo",
+        name: "UnderlineTabsDemo",
+        component: () => import("../views/UnderlineTabsDemo/index.vue"),
       },
+      ...inspectWorkSettingRoutes,
     ],
   },
 ];

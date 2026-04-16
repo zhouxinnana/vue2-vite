@@ -5,20 +5,20 @@
         <el-tab-pane label="制样待接样" name="pendingSamples">
           <PendingSamples></PendingSamples>
         </el-tab-pane>
-        <el-tab-pane label="检验结果查询" name="inspectionQuery">
-          <InspectionQuery></InspectionQuery>
-        </el-tab-pane>
-        <el-tab-pane label="创建样品" name="createSample">
+        <el-tab-pane label="制样作业" name="createSample">
           <CreateSample></CreateSample>
+        </el-tab-pane>
+        <el-tab-pane label="送样清单" name="sendSamples">
+          <SendSamples></SendSamples>
         </el-tab-pane>
         <el-tab-pane label="检验作业" name="inspectionWork">
           <InspectionWork></InspectionWork>
         </el-tab-pane>
-        <el-tab-pane label="检验审核" name="inspectionReview">
+        <el-tab-pane label="检验结果审核" name="inspectionReview">
           <InspectionReview></InspectionReview>
         </el-tab-pane>
-        <el-tab-pane label="送样管理" name="sendSamples">
-          <SendSamples></SendSamples>
+        <el-tab-pane label="检验结果查询" name="inspectionQuery">
+          <InspectionQuery></InspectionQuery>
         </el-tab-pane>
         <el-tab-pane label="班次交接" name="shiftHandover">
           <ShiftHandover></ShiftHandover>

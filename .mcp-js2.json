@@ -1,1 +1,0 @@
-﻿{"jsonrpc":"2.0","id":14,"method":"tools/call","params":{"name":"chrome_javascript","arguments":{"code":"try { const m = await import(\"/src/main.js\"); return { ok: true, keys: Object.keys(m || {}) }; } catch (e) { return { ok: false, name: e?.name, message: e?.message, stack: String(e?.stack || \"\") }; }"}}}

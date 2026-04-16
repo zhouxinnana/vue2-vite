@@ -2,7 +2,7 @@
   <div ref="parentBoxRef">
     <imc-main-container>
       <el-radio-group
-        v-model="inspectionType"
+        v-model="inspectionType1"
         class="sample-type"
         @change="handleChangeBigRadio"
       >
@@ -17,7 +17,7 @@
 
       <div>
         <el-radio-group
-          v-if="inspectionTypeI == InspectionTypeEnum.RAW_FUEL_AUXILIARY"
+          v-if="inspectionType1 == InspectionTypeEnum.RAW_FUEL_AUXILIARY"
           v-model="inspectionType"
           class="sample-type"
           @change="handleChangeRadio"
@@ -63,7 +63,15 @@
         <div class="tool" ref="toolRef"></div>
       </div>
 
-      <imc-table>
+      <imc-table
+        :data="tableData"
+        border
+        useSelection
+        useIndex
+        height="auto"
+        :tableLoading="tableLoading"
+        @selection-change="handleSelectionChange"
+      >
         <template v-for="(item, index) in TableColumn">
           <el-table-column
             v-if="!item.isHide"
@@ -113,11 +121,23 @@
       :title="returnTitle"
       :data="returnData"
     />
+    <BatchReturn
+      :visible.sync="returnFormVisible"
+      :title="returnTitle"
+      :data="returnData"
+    />
     <ScanConfirm
       :visible.sync="scanFormVisible"
       title="扫码接样"
       v-if="scanFormVisible"
       :scanConfirmMethod="scanConfirmMethod"
+    />
+    <PrintDialog
+      :visible.sync="printFormVisible"
+      title="补打印—次加密标签"
+      :barcodes="printData"
+      @print="handlePrint"
+      @cancel="handleCancel"
     />
   </div>
 </template>
@@ -140,6 +160,7 @@ import {
   InspectionTypeEnum,
   InspectionTypeCopyEnum,
   UrgentFlagEnum,
+  dict,
 } from "@/utils/constants";
 
 export default {
@@ -171,8 +192,8 @@ export default {
       query: {},
       tableData: [],
       selectionList: [],
-      inspectionType: "BULK_MATERIAL",
-      inspectionType1: "RAW_FUEL_AUXILIARY",
+      inspectionType1: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      inspectionType: InspectionTypeCopyEnum.BULK_MATERIAL,
     };
   },
   computed: {

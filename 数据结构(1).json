@@ -1,0 +1,1149 @@
+{
+    "message": "操作成功",
+    "code": "0",
+    "traceId": null,
+    "possibleReason": null,
+    "suggestMeasure": null,
+    "data": {
+        "records": [
+            {
+                "makeupCode": "H25H13B041A01-02",
+                "makeupId": "53514554326c4423a1c020d2fe0f004c",
+                "entrustedCode": "H25H13B041A01",
+                "entrustedId": "98d7e7b9795d4a15ac045ec6d8fabb9d",
+                "experimentProject": "拉伸",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "74e4fe35efae4289bdfc1a0b4866d13b",
+                        "projectCode": "fixedA01-01",
+                        "projectName": "试样实测厚度",
+                        "parentProjectName": "试样实测厚度",
+                        "combinationProjectName": "试样实测厚度",
+                        "inspectionResult": "10.11"
+                    },
+                    {
+                        "projectId": "8736370d58964037901997cb72e089dd",
+                        "projectCode": "fixedA02-01",
+                        "projectName": "试样实测宽度",
+                        "parentProjectName": "试样实测宽度",
+                        "combinationProjectName": "试样实测宽度",
+                        "inspectionResult": "25.09"
+                    },
+                    {
+                        "projectId": "9afa126fd7654832a34e0f65cbfac772",
+                        "projectCode": "fixedA03-01",
+                        "projectName": "屈服点力值",
+                        "parentProjectName": "屈服点力值",
+                        "combinationProjectName": "屈服点力值",
+                        "inspectionResult": "119.88"
+                    },
+                    {
+                        "projectId": "adf355caa7254caf8a91194c7b599f4f",
+                        "projectCode": "fixedA04-01",
+                        "projectName": "断裂点力值",
+                        "parentProjectName": "断裂点力值",
+                        "combinationProjectName": "断裂点力值",
+                        "inspectionResult": "137.53"
+                    },
+                    {
+                        "projectId": "43a862a2b6fe4f1ea8ca4118a36039b1",
+                        "projectCode": "fixedA05-01",
+                        "projectName": "标距",
+                        "parentProjectName": "标距",
+                        "combinationProjectName": "标距",
+                        "inspectionResult": "90"
+                    },
+                    {
+                        "projectId": "7327e66c16a9454e94bd8e93788cd787",
+                        "projectCode": "fixedA06-01",
+                        "projectName": "断后标距",
+                        "parentProjectName": "断后标距",
+                        "combinationProjectName": "断后标距",
+                        "inspectionResult": "113.7"
+                    },
+                    {
+                        "projectId": "dcdd59932f4549cc98ee558e0892738a",
+                        "projectCode": "fixedA07-01",
+                        "projectName": "试验机编号",
+                        "parentProjectName": "试验机编号",
+                        "combinationProjectName": "试验机编号",
+                        "inspectionResult": "SL30TX"
+                    },
+                    {
+                        "projectId": "64ee090dceef48fc96e1fec22ab2e49c",
+                        "projectCode": "fixedA08-01",
+                        "projectName": "值1",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值1",
+                        "inspectionResult": "25.10"
+                    },
+                    {
+                        "projectId": "7fba7e8b6cb045a1bcb62729d4e60bd1",
+                        "projectCode": "fixedA08-02",
+                        "projectName": "值2",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值2",
+                        "inspectionResult": "25.09"
+                    },
+                    {
+                        "projectId": "726e57ea06a34e92bcea11d269ab6a82",
+                        "projectCode": "fixedA08-03",
+                        "projectName": "值3",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值3",
+                        "inspectionResult": "25.09"
+                    },
+                    {
+                        "projectId": "15b77b17d58848eeb0c0ae5301b8211a",
+                        "projectCode": "fixedA08-04",
+                        "projectName": "均值",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_均值",
+                        "inspectionResult": "25.09"
+                    },
+                    {
+                        "projectId": "64b6b680bec0401d92808939f661fd90",
+                        "projectCode": "fixedA12-01",
+                        "projectName": "值1",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值1",
+                        "inspectionResult": "10.11"
+                    },
+                    {
+                        "projectId": "14367392dd2f4843a705f08ce16dd116",
+                        "projectCode": "fixedA12-02",
+                        "projectName": "值2",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值2",
+                        "inspectionResult": "10.12"
+                    },
+                    {
+                        "projectId": "338deab9d40a49dabcba598b25f19f78",
+                        "projectCode": "fixedA12-03",
+                        "projectName": "值3",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值3",
+                        "inspectionResult": "10.10"
+                    },
+                    {
+                        "projectId": "c4a00bcac3714f69b9ca117c337c6282",
+                        "projectCode": "fixedA12-04",
+                        "projectName": "均值",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_均值",
+                        "inspectionResult": "10.11"
+                    },
+                    {
+                        "projectId": "e5498fa5b04443c78db75e0419e08515",
+                        "projectCode": "A01-02",
+                        "projectName": "屈服点种类",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服点种类",
+                        "inspectionResult": "ReH"
+                    },
+                    {
+                        "projectId": "2869c601bee9454cab9b6a38239c06ba",
+                        "projectCode": "A01-01",
+                        "projectName": "屈服强度",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服强度",
+                        "inspectionResult": "444"
+                    },
+                    {
+                        "projectId": "7a3124cbe9b04885b6d74a051144ab73",
+                        "projectCode": "A02-01",
+                        "projectName": "抗拉强度",
+                        "parentProjectName": "抗拉强度",
+                        "combinationProjectName": "抗拉强度",
+                        "inspectionResult": "111"
+                    },
+                    {
+                        "projectId": "98765138b2e04f0e906321cc548a4ad2",
+                        "projectCode": "A03-02",
+                        "projectName": "标距mm",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_标距mm",
+                        "inspectionResult": "5.65"
+                    },
+                    {
+                        "projectId": "3846163e6e284f6a8f605d9798bd9261",
+                        "projectCode": "A03-01",
+                        "projectName": "断后伸长率",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_断后伸长率",
+                        "inspectionResult": "44"
+                    }
+                ],
+                "inspectionSubmitName": null,
+                "inspectionSubmitTime": null,
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "9a748be6a2a84fe29b7696d32ef21717"
+                ]
+            },
+            {
+                "makeupCode": "H25H24A099A01-04",
+                "makeupId": "cdd3a72240f94c27857c4ce508d3396a",
+                "entrustedCode": "H25H24A099A01",
+                "entrustedId": "b74a55086fbd471ea233e5e9215b60e0",
+                "experimentProject": "拉伸",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "74e4fe35efae4289bdfc1a0b4866d13b",
+                        "projectCode": "fixedA01-01",
+                        "projectName": "试样实测厚度",
+                        "parentProjectName": "试样实测厚度",
+                        "combinationProjectName": "试样实测厚度",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "8736370d58964037901997cb72e089dd",
+                        "projectCode": "fixedA02-01",
+                        "projectName": "试样实测宽度",
+                        "parentProjectName": "试样实测宽度",
+                        "combinationProjectName": "试样实测宽度",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "9afa126fd7654832a34e0f65cbfac772",
+                        "projectCode": "fixedA03-01",
+                        "projectName": "屈服点力值",
+                        "parentProjectName": "屈服点力值",
+                        "combinationProjectName": "屈服点力值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "adf355caa7254caf8a91194c7b599f4f",
+                        "projectCode": "fixedA04-01",
+                        "projectName": "断裂点力值",
+                        "parentProjectName": "断裂点力值",
+                        "combinationProjectName": "断裂点力值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "43a862a2b6fe4f1ea8ca4118a36039b1",
+                        "projectCode": "fixedA05-01",
+                        "projectName": "标距",
+                        "parentProjectName": "标距",
+                        "combinationProjectName": "标距",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "7327e66c16a9454e94bd8e93788cd787",
+                        "projectCode": "fixedA06-01",
+                        "projectName": "断后标距",
+                        "parentProjectName": "断后标距",
+                        "combinationProjectName": "断后标距",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "dcdd59932f4549cc98ee558e0892738a",
+                        "projectCode": "fixedA07-01",
+                        "projectName": "试验机编号",
+                        "parentProjectName": "试验机编号",
+                        "combinationProjectName": "试验机编号",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "64ee090dceef48fc96e1fec22ab2e49c",
+                        "projectCode": "fixedA08-01",
+                        "projectName": "值1",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值1",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "7fba7e8b6cb045a1bcb62729d4e60bd1",
+                        "projectCode": "fixedA08-02",
+                        "projectName": "值2",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值2",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "726e57ea06a34e92bcea11d269ab6a82",
+                        "projectCode": "fixedA08-03",
+                        "projectName": "值3",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值3",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "15b77b17d58848eeb0c0ae5301b8211a",
+                        "projectCode": "fixedA08-04",
+                        "projectName": "均值",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_均值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "64b6b680bec0401d92808939f661fd90",
+                        "projectCode": "fixedA12-01",
+                        "projectName": "值1",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值1",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "14367392dd2f4843a705f08ce16dd116",
+                        "projectCode": "fixedA12-02",
+                        "projectName": "值2",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值2",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "338deab9d40a49dabcba598b25f19f78",
+                        "projectCode": "fixedA12-03",
+                        "projectName": "值3",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值3",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "c4a00bcac3714f69b9ca117c337c6282",
+                        "projectCode": "fixedA12-04",
+                        "projectName": "均值",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_均值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "e5498fa5b04443c78db75e0419e08515",
+                        "projectCode": "A01-02",
+                        "projectName": "屈服点种类",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服点种类",
+                        "inspectionResult": "RP0.2"
+                    },
+                    {
+                        "projectId": "2869c601bee9454cab9b6a38239c06ba",
+                        "projectCode": "A01-01",
+                        "projectName": "屈服强度",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服强度",
+                        "inspectionResult": "564"
+                    },
+                    {
+                        "projectId": "7a3124cbe9b04885b6d74a051144ab73",
+                        "projectCode": "A02-01",
+                        "projectName": "抗拉强度",
+                        "parentProjectName": "抗拉强度",
+                        "combinationProjectName": "抗拉强度",
+                        "inspectionResult": "770"
+                    },
+                    {
+                        "projectId": "98765138b2e04f0e906321cc548a4ad2",
+                        "projectCode": "A03-02",
+                        "projectName": "标距mm",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_标距mm",
+                        "inspectionResult": "5.65"
+                    },
+                    {
+                        "projectId": "3846163e6e284f6a8f605d9798bd9261",
+                        "projectCode": "A03-01",
+                        "projectName": "断后伸长率",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_断后伸长率",
+                        "inspectionResult": "11"
+                    }
+                ],
+                "inspectionSubmitName": null,
+                "inspectionSubmitTime": "2025-08-26 09:35:09",
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "caacf5985659437ea3d784e6cf62c9a1"
+                ]
+            },
+            {
+                "makeupCode": "H25H08B044A01-01",
+                "makeupId": "4ecead2782da42d68e950417bdc0d375",
+                "entrustedCode": "H25H08B044A01",
+                "entrustedId": "009602b571154a25b83963087410919b",
+                "experimentProject": "拉伸",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "74e4fe35efae4289bdfc1a0b4866d13b",
+                        "projectCode": "fixedA01-01",
+                        "projectName": "试样实测厚度",
+                        "parentProjectName": "试样实测厚度",
+                        "combinationProjectName": "试样实测厚度",
+                        "inspectionResult": "10.16"
+                    },
+                    {
+                        "projectId": "8736370d58964037901997cb72e089dd",
+                        "projectCode": "fixedA02-01",
+                        "projectName": "试样实测宽度",
+                        "parentProjectName": "试样实测宽度",
+                        "combinationProjectName": "试样实测宽度",
+                        "inspectionResult": "25.00"
+                    },
+                    {
+                        "projectId": "9afa126fd7654832a34e0f65cbfac772",
+                        "projectCode": "fixedA03-01",
+                        "projectName": "屈服点力值",
+                        "parentProjectName": "屈服点力值",
+                        "combinationProjectName": "屈服点力值",
+                        "inspectionResult": "76.36"
+                    },
+                    {
+                        "projectId": "adf355caa7254caf8a91194c7b599f4f",
+                        "projectCode": "fixedA04-01",
+                        "projectName": "断裂点力值",
+                        "parentProjectName": "断裂点力值",
+                        "combinationProjectName": "断裂点力值",
+                        "inspectionResult": "112.02"
+                    },
+                    {
+                        "projectId": "43a862a2b6fe4f1ea8ca4118a36039b1",
+                        "projectCode": "fixedA05-01",
+                        "projectName": "标距",
+                        "parentProjectName": "标距",
+                        "combinationProjectName": "标距",
+                        "inspectionResult": "91"
+                    },
+                    {
+                        "projectId": "7327e66c16a9454e94bd8e93788cd787",
+                        "projectCode": "fixedA06-01",
+                        "projectName": "断后标距",
+                        "parentProjectName": "断后标距",
+                        "combinationProjectName": "断后标距",
+                        "inspectionResult": "123.1"
+                    },
+                    {
+                        "projectId": "dcdd59932f4549cc98ee558e0892738a",
+                        "projectCode": "fixedA07-01",
+                        "projectName": "试验机编号",
+                        "parentProjectName": "试验机编号",
+                        "combinationProjectName": "试验机编号",
+                        "inspectionResult": "SL30TD"
+                    },
+                    {
+                        "projectId": "64ee090dceef48fc96e1fec22ab2e49c",
+                        "projectCode": "fixedA08-01",
+                        "projectName": "值1",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值1",
+                        "inspectionResult": "25.01"
+                    },
+                    {
+                        "projectId": "7fba7e8b6cb045a1bcb62729d4e60bd1",
+                        "projectCode": "fixedA08-02",
+                        "projectName": "值2",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值2",
+                        "inspectionResult": "25.00"
+                    },
+                    {
+                        "projectId": "726e57ea06a34e92bcea11d269ab6a82",
+                        "projectCode": "fixedA08-03",
+                        "projectName": "值3",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值3",
+                        "inspectionResult": "25.00"
+                    },
+                    {
+                        "projectId": "15b77b17d58848eeb0c0ae5301b8211a",
+                        "projectCode": "fixedA08-04",
+                        "projectName": "均值",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_均值",
+                        "inspectionResult": "25.00"
+                    },
+                    {
+                        "projectId": "64b6b680bec0401d92808939f661fd90",
+                        "projectCode": "fixedA12-01",
+                        "projectName": "值1",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值1",
+                        "inspectionResult": "10.16"
+                    },
+                    {
+                        "projectId": "14367392dd2f4843a705f08ce16dd116",
+                        "projectCode": "fixedA12-02",
+                        "projectName": "值2",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值2",
+                        "inspectionResult": "10.16"
+                    },
+                    {
+                        "projectId": "338deab9d40a49dabcba598b25f19f78",
+                        "projectCode": "fixedA12-03",
+                        "projectName": "值3",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值3",
+                        "inspectionResult": "10.16"
+                    },
+                    {
+                        "projectId": "c4a00bcac3714f69b9ca117c337c6282",
+                        "projectCode": "fixedA12-04",
+                        "projectName": "均值",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_均值",
+                        "inspectionResult": "10.16"
+                    },
+                    {
+                        "projectId": "e5498fa5b04443c78db75e0419e08515",
+                        "projectCode": "A01-02",
+                        "projectName": "屈服点种类",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服点种类",
+                        "inspectionResult": "ReH"
+                    },
+                    {
+                        "projectId": "2869c601bee9454cab9b6a38239c06ba",
+                        "projectCode": "A01-01",
+                        "projectName": "屈服强度",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服强度",
+                        "inspectionResult": "222"
+                    },
+                    {
+                        "projectId": "7a3124cbe9b04885b6d74a051144ab73",
+                        "projectCode": "A02-01",
+                        "projectName": "抗拉强度",
+                        "parentProjectName": "抗拉强度",
+                        "combinationProjectName": "抗拉强度",
+                        "inspectionResult": "444"
+                    },
+                    {
+                        "projectId": "98765138b2e04f0e906321cc548a4ad2",
+                        "projectCode": "A03-02",
+                        "projectName": "标距mm",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_标距mm",
+                        "inspectionResult": "5.65"
+                    },
+                    {
+                        "projectId": "3846163e6e284f6a8f605d9798bd9261",
+                        "projectCode": "A03-01",
+                        "projectName": "断后伸长率",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_断后伸长率",
+                        "inspectionResult": "44"
+                    }
+                ],
+                "inspectionSubmitName": "app_admin",
+                "inspectionSubmitTime": "2025-09-28 09:44:12",
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "caa7b09d64a84c76a198b8abfea184ae"
+                ]
+            },
+            {
+                "makeupCode": "H25H13B039A01-02",
+                "makeupId": "15b099cdbcec4dddaebeea60221b8602",
+                "entrustedCode": "H25H13B039A01",
+                "entrustedId": "2d28a4437e564e8f87be6589303e1e88",
+                "experimentProject": "拉伸",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "74e4fe35efae4289bdfc1a0b4866d13b",
+                        "projectCode": "fixedA01-01",
+                        "projectName": "试样实测厚度",
+                        "parentProjectName": "试样实测厚度",
+                        "combinationProjectName": "试样实测厚度",
+                        "inspectionResult": "10.23"
+                    },
+                    {
+                        "projectId": "8736370d58964037901997cb72e089dd",
+                        "projectCode": "fixedA02-01",
+                        "projectName": "试样实测宽度",
+                        "parentProjectName": "试样实测宽度",
+                        "combinationProjectName": "试样实测宽度",
+                        "inspectionResult": "25.14"
+                    },
+                    {
+                        "projectId": "9afa126fd7654832a34e0f65cbfac772",
+                        "projectCode": "fixedA03-01",
+                        "projectName": "屈服点力值",
+                        "parentProjectName": "屈服点力值",
+                        "combinationProjectName": "屈服点力值",
+                        "inspectionResult": "120.89"
+                    },
+                    {
+                        "projectId": "adf355caa7254caf8a91194c7b599f4f",
+                        "projectCode": "fixedA04-01",
+                        "projectName": "断裂点力值",
+                        "parentProjectName": "断裂点力值",
+                        "combinationProjectName": "断裂点力值",
+                        "inspectionResult": "140.97"
+                    },
+                    {
+                        "projectId": "43a862a2b6fe4f1ea8ca4118a36039b1",
+                        "projectCode": "fixedA05-01",
+                        "projectName": "标距",
+                        "parentProjectName": "标距",
+                        "combinationProjectName": "标距",
+                        "inspectionResult": "91"
+                    },
+                    {
+                        "projectId": "7327e66c16a9454e94bd8e93788cd787",
+                        "projectCode": "fixedA06-01",
+                        "projectName": "断后标距",
+                        "parentProjectName": "断后标距",
+                        "combinationProjectName": "断后标距",
+                        "inspectionResult": "115.9"
+                    },
+                    {
+                        "projectId": "dcdd59932f4549cc98ee558e0892738a",
+                        "projectCode": "fixedA07-01",
+                        "projectName": "试验机编号",
+                        "parentProjectName": "试验机编号",
+                        "combinationProjectName": "试验机编号",
+                        "inspectionResult": "SL30TX"
+                    },
+                    {
+                        "projectId": "64ee090dceef48fc96e1fec22ab2e49c",
+                        "projectCode": "fixedA08-01",
+                        "projectName": "值1",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值1",
+                        "inspectionResult": "25.14"
+                    },
+                    {
+                        "projectId": "7fba7e8b6cb045a1bcb62729d4e60bd1",
+                        "projectCode": "fixedA08-02",
+                        "projectName": "值2",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值2",
+                        "inspectionResult": "25.14"
+                    },
+                    {
+                        "projectId": "726e57ea06a34e92bcea11d269ab6a82",
+                        "projectCode": "fixedA08-03",
+                        "projectName": "值3",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值3",
+                        "inspectionResult": "25.14"
+                    },
+                    {
+                        "projectId": "15b77b17d58848eeb0c0ae5301b8211a",
+                        "projectCode": "fixedA08-04",
+                        "projectName": "均值",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_均值",
+                        "inspectionResult": "25.14"
+                    },
+                    {
+                        "projectId": "64b6b680bec0401d92808939f661fd90",
+                        "projectCode": "fixedA12-01",
+                        "projectName": "值1",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值1",
+                        "inspectionResult": "10.23"
+                    },
+                    {
+                        "projectId": "14367392dd2f4843a705f08ce16dd116",
+                        "projectCode": "fixedA12-02",
+                        "projectName": "值2",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值2",
+                        "inspectionResult": "10.23"
+                    },
+                    {
+                        "projectId": "338deab9d40a49dabcba598b25f19f78",
+                        "projectCode": "fixedA12-03",
+                        "projectName": "值3",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值3",
+                        "inspectionResult": "10.22"
+                    },
+                    {
+                        "projectId": "c4a00bcac3714f69b9ca117c337c6282",
+                        "projectCode": "fixedA12-04",
+                        "projectName": "均值",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_均值",
+                        "inspectionResult": "10.23"
+                    },
+                    {
+                        "projectId": "e5498fa5b04443c78db75e0419e08515",
+                        "projectCode": "A01-02",
+                        "projectName": "屈服点种类",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服点种类",
+                        "inspectionResult": "ReH"
+                    },
+                    {
+                        "projectId": "2869c601bee9454cab9b6a38239c06ba",
+                        "projectCode": "A01-01",
+                        "projectName": "屈服强度",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服强度",
+                        "inspectionResult": "444"
+                    },
+                    {
+                        "projectId": "7a3124cbe9b04885b6d74a051144ab73",
+                        "projectCode": "A02-01",
+                        "projectName": "抗拉强度",
+                        "parentProjectName": "抗拉强度",
+                        "combinationProjectName": "抗拉强度",
+                        "inspectionResult": "111"
+                    },
+                    {
+                        "projectId": "98765138b2e04f0e906321cc548a4ad2",
+                        "projectCode": "A03-02",
+                        "projectName": "标距mm",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_标距mm",
+                        "inspectionResult": "5.65"
+                    },
+                    {
+                        "projectId": "3846163e6e284f6a8f605d9798bd9261",
+                        "projectCode": "A03-01",
+                        "projectName": "断后伸长率",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_断后伸长率",
+                        "inspectionResult": "111"
+                    }
+                ],
+                "inspectionSubmitName": "app_admin",
+                "inspectionSubmitTime": "2025-10-16 16:22:40",
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "6c74d2ae37784d94a49fb96d30f8f66b"
+                ]
+            },
+            {
+                "makeupCode": "H25H24A096A01-04",
+                "makeupId": "86f45159e37c43a397619a8ce83f2eea",
+                "entrustedCode": "H25H24A096A01",
+                "entrustedId": "3a09497e6c2c42f9aa1dd8bc2f424186",
+                "experimentProject": "拉伸",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "74e4fe35efae4289bdfc1a0b4866d13b",
+                        "projectCode": "fixedA01-01",
+                        "projectName": "试样实测厚度",
+                        "parentProjectName": "试样实测厚度",
+                        "combinationProjectName": "试样实测厚度",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "8736370d58964037901997cb72e089dd",
+                        "projectCode": "fixedA02-01",
+                        "projectName": "试样实测宽度",
+                        "parentProjectName": "试样实测宽度",
+                        "combinationProjectName": "试样实测宽度",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "9afa126fd7654832a34e0f65cbfac772",
+                        "projectCode": "fixedA03-01",
+                        "projectName": "屈服点力值",
+                        "parentProjectName": "屈服点力值",
+                        "combinationProjectName": "屈服点力值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "adf355caa7254caf8a91194c7b599f4f",
+                        "projectCode": "fixedA04-01",
+                        "projectName": "断裂点力值",
+                        "parentProjectName": "断裂点力值",
+                        "combinationProjectName": "断裂点力值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "43a862a2b6fe4f1ea8ca4118a36039b1",
+                        "projectCode": "fixedA05-01",
+                        "projectName": "标距",
+                        "parentProjectName": "标距",
+                        "combinationProjectName": "标距",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "7327e66c16a9454e94bd8e93788cd787",
+                        "projectCode": "fixedA06-01",
+                        "projectName": "断后标距",
+                        "parentProjectName": "断后标距",
+                        "combinationProjectName": "断后标距",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "dcdd59932f4549cc98ee558e0892738a",
+                        "projectCode": "fixedA07-01",
+                        "projectName": "试验机编号",
+                        "parentProjectName": "试验机编号",
+                        "combinationProjectName": "试验机编号",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "64ee090dceef48fc96e1fec22ab2e49c",
+                        "projectCode": "fixedA08-01",
+                        "projectName": "值1",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值1",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "7fba7e8b6cb045a1bcb62729d4e60bd1",
+                        "projectCode": "fixedA08-02",
+                        "projectName": "值2",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值2",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "726e57ea06a34e92bcea11d269ab6a82",
+                        "projectCode": "fixedA08-03",
+                        "projectName": "值3",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值3",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "15b77b17d58848eeb0c0ae5301b8211a",
+                        "projectCode": "fixedA08-04",
+                        "projectName": "均值",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_均值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "64b6b680bec0401d92808939f661fd90",
+                        "projectCode": "fixedA12-01",
+                        "projectName": "值1",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值1",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "14367392dd2f4843a705f08ce16dd116",
+                        "projectCode": "fixedA12-02",
+                        "projectName": "值2",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值2",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "338deab9d40a49dabcba598b25f19f78",
+                        "projectCode": "fixedA12-03",
+                        "projectName": "值3",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值3",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "c4a00bcac3714f69b9ca117c337c6282",
+                        "projectCode": "fixedA12-04",
+                        "projectName": "均值",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_均值",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "e5498fa5b04443c78db75e0419e08515",
+                        "projectCode": "A01-02",
+                        "projectName": "屈服点种类",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服点种类",
+                        "inspectionResult": "RP0.2"
+                    },
+                    {
+                        "projectId": "2869c601bee9454cab9b6a38239c06ba",
+                        "projectCode": "A01-01",
+                        "projectName": "屈服强度",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服强度",
+                        "inspectionResult": "528"
+                    },
+                    {
+                        "projectId": "7a3124cbe9b04885b6d74a051144ab73",
+                        "projectCode": "A02-01",
+                        "projectName": "抗拉强度",
+                        "parentProjectName": "抗拉强度",
+                        "combinationProjectName": "抗拉强度",
+                        "inspectionResult": "779"
+                    },
+                    {
+                        "projectId": "98765138b2e04f0e906321cc548a4ad2",
+                        "projectCode": "A03-02",
+                        "projectName": "标距mm",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_标距mm",
+                        "inspectionResult": "5.65"
+                    },
+                    {
+                        "projectId": "3846163e6e284f6a8f605d9798bd9261",
+                        "projectCode": "A03-01",
+                        "projectName": "断后伸长率",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_断后伸长率",
+                        "inspectionResult": "13.8"
+                    }
+                ],
+                "inspectionSubmitName": null,
+                "inspectionSubmitTime": "2025-08-26 09:40:40",
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "d04b9b30333348eebdbcadddd9bfea0d"
+                ]
+            },
+            {
+                "makeupCode": "H25H24A096A01-03",
+                "makeupId": "ed1eb3f8a8674533b59d487903775bc1",
+                "entrustedCode": "H25H24A096A01",
+                "entrustedId": "3a09497e6c2c42f9aa1dd8bc2f424186",
+                "experimentProject": "弯曲",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "ea23b62edc364e5ab482fac49599f101",
+                        "projectCode": "B01-02",
+                        "projectName": "弯曲角度",
+                        "parentProjectName": "弯曲试验",
+                        "combinationProjectName": "弯曲试验_弯曲角度",
+                        "inspectionResult": "180"
+                    },
+                    {
+                        "projectId": "ea23b62edc364e5ab482fac49599f102",
+                        "projectCode": "B01-03",
+                        "projectName": "弯心直径",
+                        "parentProjectName": "弯曲试验",
+                        "combinationProjectName": "弯曲试验_弯心直径",
+                        "inspectionResult": "2a"
+                    },
+                    {
+                        "projectId": "ea23b62edc364e5ab482fac49599f103",
+                        "projectCode": "B01-04",
+                        "projectName": "试样宽度",
+                        "parentProjectName": "弯曲试验",
+                        "combinationProjectName": "弯曲试验_试样宽度",
+                        "inspectionResult": null
+                    },
+                    {
+                        "projectId": "9fde33cc4fc2452ca788926eeeeaf101",
+                        "projectCode": "B01-01",
+                        "projectName": "",
+                        "parentProjectName": "弯曲试验",
+                        "combinationProjectName": "弯曲试验_",
+                        "inspectionResult": "不合格"
+                    }
+                ],
+                "inspectionSubmitName": null,
+                "inspectionSubmitTime": "2025-08-26 09:40:40",
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "9211dbb118ce49f9a489cddc78fb50ff"
+                ]
+            },
+            {
+                "makeupCode": "H25H13B032A01-02",
+                "makeupId": "bcd4b13a8693417ab2980361faff7839",
+                "entrustedCode": "H25H13B032A01",
+                "entrustedId": "9136d709fde44c3f8daa8d26053f9cfb",
+                "experimentProject": "拉伸",
+                "determineResult": "不合格",
+                "projectList": [
+                    {
+                        "projectId": "74e4fe35efae4289bdfc1a0b4866d13b",
+                        "projectCode": "fixedA01-01",
+                        "projectName": "试样实测厚度",
+                        "parentProjectName": "试样实测厚度",
+                        "combinationProjectName": "试样实测厚度",
+                        "inspectionResult": "15.21"
+                    },
+                    {
+                        "projectId": "8736370d58964037901997cb72e089dd",
+                        "projectCode": "fixedA02-01",
+                        "projectName": "试样实测宽度",
+                        "parentProjectName": "试样实测宽度",
+                        "combinationProjectName": "试样实测宽度",
+                        "inspectionResult": "25.07"
+                    },
+                    {
+                        "projectId": "9afa126fd7654832a34e0f65cbfac772",
+                        "projectCode": "fixedA03-01",
+                        "projectName": "屈服点力值",
+                        "parentProjectName": "屈服点力值",
+                        "combinationProjectName": "屈服点力值",
+                        "inspectionResult": "166.08"
+                    },
+                    {
+                        "projectId": "adf355caa7254caf8a91194c7b599f4f",
+                        "projectCode": "fixedA04-01",
+                        "projectName": "断裂点力值",
+                        "parentProjectName": "断裂点力值",
+                        "combinationProjectName": "断裂点力值",
+                        "inspectionResult": "203.04"
+                    },
+                    {
+                        "projectId": "43a862a2b6fe4f1ea8ca4118a36039b1",
+                        "projectCode": "fixedA05-01",
+                        "projectName": "标距",
+                        "parentProjectName": "标距",
+                        "combinationProjectName": "标距",
+                        "inspectionResult": "111"
+                    },
+                    {
+                        "projectId": "7327e66c16a9454e94bd8e93788cd787",
+                        "projectCode": "fixedA06-01",
+                        "projectName": "断后标距",
+                        "parentProjectName": "断后标距",
+                        "combinationProjectName": "断后标距",
+                        "inspectionResult": "138.2"
+                    },
+                    {
+                        "projectId": "dcdd59932f4549cc98ee558e0892738a",
+                        "projectCode": "fixedA07-01",
+                        "projectName": "试验机编号",
+                        "parentProjectName": "试验机编号",
+                        "combinationProjectName": "试验机编号",
+                        "inspectionResult": "SL60T"
+                    },
+                    {
+                        "projectId": "64ee090dceef48fc96e1fec22ab2e49c",
+                        "projectCode": "fixedA08-01",
+                        "projectName": "值1",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值1",
+                        "inspectionResult": "25.07"
+                    },
+                    {
+                        "projectId": "7fba7e8b6cb045a1bcb62729d4e60bd1",
+                        "projectCode": "fixedA08-02",
+                        "projectName": "值2",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值2",
+                        "inspectionResult": "25.07"
+                    },
+                    {
+                        "projectId": "726e57ea06a34e92bcea11d269ab6a82",
+                        "projectCode": "fixedA08-03",
+                        "projectName": "值3",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_值3",
+                        "inspectionResult": "25.08"
+                    },
+                    {
+                        "projectId": "15b77b17d58848eeb0c0ae5301b8211a",
+                        "projectCode": "fixedA08-04",
+                        "projectName": "均值",
+                        "parentProjectName": "宽度",
+                        "combinationProjectName": "宽度_均值",
+                        "inspectionResult": "25.07"
+                    },
+                    {
+                        "projectId": "64b6b680bec0401d92808939f661fd90",
+                        "projectCode": "fixedA12-01",
+                        "projectName": "值1",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值1",
+                        "inspectionResult": "15.20"
+                    },
+                    {
+                        "projectId": "14367392dd2f4843a705f08ce16dd116",
+                        "projectCode": "fixedA12-02",
+                        "projectName": "值2",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值2",
+                        "inspectionResult": "15.23"
+                    },
+                    {
+                        "projectId": "338deab9d40a49dabcba598b25f19f78",
+                        "projectCode": "fixedA12-03",
+                        "projectName": "值3",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_值3",
+                        "inspectionResult": "15.20"
+                    },
+                    {
+                        "projectId": "c4a00bcac3714f69b9ca117c337c6282",
+                        "projectCode": "fixedA12-04",
+                        "projectName": "均值",
+                        "parentProjectName": "厚度",
+                        "combinationProjectName": "厚度_均值",
+                        "inspectionResult": "15.21"
+                    },
+                    {
+                        "projectId": "e5498fa5b04443c78db75e0419e08515",
+                        "projectCode": "A01-02",
+                        "projectName": "屈服点种类",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服点种类",
+                        "inspectionResult": "ReH"
+                    },
+                    {
+                        "projectId": "2869c601bee9454cab9b6a38239c06ba",
+                        "projectCode": "A01-01",
+                        "projectName": "屈服强度",
+                        "parentProjectName": "屈服强度",
+                        "combinationProjectName": "屈服强度_屈服强度",
+                        "inspectionResult": "444"
+                    },
+                    {
+                        "projectId": "7a3124cbe9b04885b6d74a051144ab73",
+                        "projectCode": "A02-01",
+                        "projectName": "抗拉强度",
+                        "parentProjectName": "抗拉强度",
+                        "combinationProjectName": "抗拉强度",
+                        "inspectionResult": "444"
+                    },
+                    {
+                        "projectId": "98765138b2e04f0e906321cc548a4ad2",
+                        "projectCode": "A03-02",
+                        "projectName": "标距mm",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_标距mm",
+                        "inspectionResult": "5.65"
+                    },
+                    {
+                        "projectId": "3846163e6e284f6a8f605d9798bd9261",
+                        "projectCode": "A03-01",
+                        "projectName": "断后伸长率",
+                        "parentProjectName": "断后伸长率",
+                        "combinationProjectName": "断后伸长率_断后伸长率",
+                        "inspectionResult": "44"
+                    }
+                ],
+                "inspectionSubmitName": "app_admin",
+                "inspectionSubmitTime": "2025-10-16 15:28:15",
+                "firstCheckName": null,
+                "firstCheckTime": null,
+                "secondCheckName": null,
+                "secondCheckTime": null,
+                "sampleList": null,
+                "sampleIdList": [
+                    "5f00c63718cb4b27996b53a86f4f4818"
+                ]
+            }
+        ],
+        "total": 7,
+        "size": 10,
+        "current": 1,
+        "orders": [],
+        "searchCount": true,
+        "pages": 1
+    }
+}

@@ -48,6 +48,8 @@ export default {
 .imc-main {
   min-height: calc(100vh - var(--safe-area-vertical));
   width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
   &.paddingTop {
     padding-top: 20px;
   }

@@ -76,3 +76,12 @@ export function reprintEncryptedLabelApi(data) {
 export function downloadFileApi(data = { responseType: 'blob' }) {
   return http.post("/web/file/download", data);
 }
+
+/**
+ * 更新补打标签状态
+ * @param {Object} data - 样品ID列表
+ * @returns {Promise}
+ */
+export function updatePendingReceivePrintFlagApi(data) {
+  return http.post("/web/rawInspectionEntrustment/samplePreparationReceipt/reprintLabel", data);
+}
