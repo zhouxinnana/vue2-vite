@@ -1,1 +1,0 @@
-﻿{"method":"tools/call","params":{"arguments":{"tabId":1443029403,"code":"return {\n  href: location.href,\n  title: document.title,\n  tableRows: document.querySelectorAll(\"tbody tr\").length,\n  bodyText: document.body ? document.body.innerText.slice(0, 2000) : null\n};"},"name":"chrome_javascript"},"id":11,"jsonrpc":"2.0"}

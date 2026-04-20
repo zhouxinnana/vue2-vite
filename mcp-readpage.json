@@ -1,1 +1,0 @@
-﻿{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"chrome_read_page","arguments":{"tabId":1443029403,"depth":3}}}

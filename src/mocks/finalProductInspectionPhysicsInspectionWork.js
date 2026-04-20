@@ -1,9 +1,5 @@
 import { withMockDelay } from "./delay";
-
-/**
- * 物理检验作业 mock
- * 对应 /inspectWorkSetting/finalProductInspection 下的 inspectionWork 模块
- */
+import subInspectionWorkJson from "./SubInspectionWork.json";
 
 const RollingTypeEnum = {
   HOT_ROLLING: "HOT_ROLLING",
@@ -22,14 +18,110 @@ const TestTypeEnum = {
   DROP_WEIGHT: "DROP_WEIGHT",
 };
 
-const TestCategoryEnum = {
-  HIGH_TEMPERATURE_TENSILE: "HIGH_TEMPERATURE_TENSILE",
-  ROUTINE_TENSILE: "ROUTINE_TENSILE",
-  ROUTINE_IMPACT: "ROUTINE_IMPACT",
-  COLD_ACID: "COLD_ACID",
-  HOT_ACID: "HOT_ACID",
-  SULPHUR_PRINT: "SULPHUR_PRINT",
-};
+const SOURCE_RECORDS = Array.isArray(subInspectionWorkJson?.data?.records)
+  ? subInspectionWorkJson.data.records
+  : [];
+
+const BASE_TENSILE_RECORD = SOURCE_RECORDS[0] || null;
+const BASE_BEND_RECORD = SOURCE_RECORDS.find((record) => String(record.experimentProject || "").includes("弯曲")) || null;
+
+function cloneRecord(record, overrides = {}) {
+  return {
+    ...record,
+    ...overrides,
+    projectList: Array.isArray(overrides.projectList)
+      ? overrides.projectList
+      : Array.isArray(record.projectList)
+        ? record.projectList.map((item) => ({ ...item }))
+        : [],
+    sampleIdList: Array.isArray(overrides.sampleIdList)
+      ? overrides.sampleIdList
+      : Array.isArray(record.sampleIdList)
+        ? [...record.sampleIdList]
+        : [],
+  };
+}
+
+function hasMatchingRow(criteria) {
+  return SOURCE_RECORDS.some((record) => {
+    const testType = record.testType || resolveTestType(record.experimentProject);
+    const rollingType = record.rollingType || resolveRollingType(0);
+    const inspectionType = record.inspectionType || resolveInspectionType(1);
+
+    if (criteria.testType && testType !== criteria.testType) return false;
+    if (criteria.rollingType && rollingType !== criteria.rollingType) return false;
+    if (criteria.inspectionType && inspectionType !== criteria.inspectionType) return false;
+    return true;
+  });
+}
+
+const SUPPLEMENTAL_RECORDS = BASE_TENSILE_RECORD
+  ? [
+      !hasMatchingRow({
+        testType: TestTypeEnum.IMPACT,
+        rollingType: RollingTypeEnum.HOT_ROLLING,
+        inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      })
+        ? cloneRecord(BASE_TENSILE_RECORD, {
+            makeupCode: "H25MOCKIMPACT-01",
+            makeupId: "mock-impact-001",
+            entrustedCode: "H25MOCKIMPACT",
+            entrustedId: "mock-impact-entrust-001",
+            experimentProject: "冲击",
+            testType: TestTypeEnum.IMPACT,
+            projectType: TestTypeEnum.IMPACT,
+            rollingType: RollingTypeEnum.HOT_ROLLING,
+            inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+            determineResult: "合格",
+            inspectionSubmitTime: "2025-10-18 10:00:00",
+            inspectionSubmitName: "mock_user",
+            sampleIdList: ["mock-impact-sample-001"],
+          })
+        : null,
+      !hasMatchingRow({
+        testType: TestTypeEnum.BEND,
+        rollingType: RollingTypeEnum.HOT_ROLLING,
+        inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      }) && (BASE_BEND_RECORD || BASE_TENSILE_RECORD)
+        ? cloneRecord(BASE_BEND_RECORD || BASE_TENSILE_RECORD, {
+            makeupCode: "H25MOCKBEND-01",
+            makeupId: "mock-bend-001",
+            entrustedCode: "H25MOCKBEND",
+            entrustedId: "mock-bend-entrust-001",
+            experimentProject: "弯曲",
+            testType: TestTypeEnum.BEND,
+            projectType: TestTypeEnum.BEND,
+            rollingType: RollingTypeEnum.HOT_ROLLING,
+            inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+            determineResult: "不合格",
+            inspectionSubmitTime: "2025-10-18 10:05:00",
+            inspectionSubmitName: "mock_user",
+            sampleIdList: ["mock-bend-sample-001"],
+          })
+        : null,
+      !hasMatchingRow({
+        testType: TestTypeEnum.DROP_WEIGHT,
+        rollingType: RollingTypeEnum.HOT_ROLLING,
+        inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      })
+        ? cloneRecord(BASE_TENSILE_RECORD, {
+            makeupCode: "H25MOCKDROP-01",
+            makeupId: "mock-drop-001",
+            entrustedCode: "H25MOCKDROP",
+            entrustedId: "mock-drop-entrust-001",
+            experimentProject: "落锤",
+            testType: TestTypeEnum.DROP_WEIGHT,
+            projectType: TestTypeEnum.DROP_WEIGHT,
+            rollingType: RollingTypeEnum.HOT_ROLLING,
+            inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+            determineResult: "合格",
+            inspectionSubmitTime: "2025-10-18 10:10:00",
+            inspectionSubmitName: "mock_user",
+            sampleIdList: ["mock-drop-sample-001"],
+          })
+        : null,
+    ].filter(Boolean)
+  : [];
 
 function createMockResponse(data = {}, message = "success") {
   return {
@@ -65,79 +157,77 @@ function paginateRows(list, current = 1, size = 15) {
   return list.slice(start, start + size);
 }
 
-const PROJECT_TYPE_MAP = {
-  IMPACT: {
-    testItem: "冲击试验",
-    testType: TestTypeEnum.IMPACT,
-    categories: [TestCategoryEnum.ROUTINE_IMPACT],
-  },
-  TENSILE: {
-    testItem: "拉伸试验",
-    testType: TestTypeEnum.TENSILE,
-    categories: [TestCategoryEnum.HIGH_TEMPERATURE_TENSILE, TestCategoryEnum.ROUTINE_TENSILE],
-  },
-  BEND: {
-    testItem: "弯曲试验",
-    testType: TestTypeEnum.BEND,
-    categories: [TestCategoryEnum.COLD_ACID, TestCategoryEnum.HOT_ACID],
-  },
-  DROP_WEIGHT: {
-    testItem: "落锤试验",
-    testType: TestTypeEnum.DROP_WEIGHT,
-    categories: [TestCategoryEnum.SULPHUR_PRINT],
-  },
-};
+function resolveTestType(experimentProject) {
+  const value = String(experimentProject || "");
+  if (value.includes("\u5f2f\u66f2")) return TestTypeEnum.BEND;
+  if (value.includes("\u51b2\u51fb")) return TestTypeEnum.IMPACT;
+  if (value.includes("\u843d\u9524")) return TestTypeEnum.DROP_WEIGHT;
+  return TestTypeEnum.TENSILE;
+}
 
-const PRODUCTION_LINES = ["热轧一线", "冷轧一线", "镀锌线", "平整线"];
-const THICKNESS_VALUES = ["1.20", "1.50", "2.00", "2.50", "3.00"];
-const TEMPERATURE_VALUES = ["20℃", "-20℃"];
-const RETURN_REASONS = ["待确认样品信息", "样品状态异常", "需要补充委托信息"];
-const TEST_STATUS_OPTIONS = ["待试验", "试验中", "已完成"];
-const TEST_RESULT_OPTIONS = ["待判定", "合格", "不合格"];
+function resolveRollingType(index) {
+  return RollingTypeEnum.HOT_ROLLING;
+}
 
-const PHYSICS_INSPECTION_WORK_ROWS = Array.from({ length: 96 }).map((_, index) => {
-  const id = index + 1;
-  const rollingType = id % 2 === 0 ? RollingTypeEnum.HOT_ROLLING : RollingTypeEnum.COLD_ROLLING;
-  const inspectionType =
-    id % 4 === 0 ? InspectionTypeEnum.TEMPORARY_SAMPLE : InspectionTypeEnum.RAW_FUEL_AUXILIARY;
-  const projectKey = Object.keys(PROJECT_TYPE_MAP)[index % Object.keys(PROJECT_TYPE_MAP).length];
-  const projectConfig = PROJECT_TYPE_MAP[projectKey];
-  const category = projectConfig.categories[index % projectConfig.categories.length];
-  const day = String((id % 28) + 1).padStart(2, "0");
+function resolveInspectionType(index) {
+  return InspectionTypeEnum.RAW_FUEL_AUXILIARY;
+}
+
+function normalizeInspectionWorkRow(record, index) {
+  const testType = record.testType || resolveTestType(record.experimentProject);
 
   return {
-    id,
-    rollingType,
-    inspectionType,
-    projectType: projectKey,
-    testItem: projectConfig.testItem,
-    testType: projectConfig.testType,
-    testCategory: category,
-    entrustmentCode: `WT${String(410000 + id)}`,
-    steelGrade: ["Q235B", "SPHC", "DC01", "Q355B", "HC340LA"][index % 5],
-    samplePreparationCode: `ZY${String(340000 + id)}`,
-    coilNumber: `${rollingType === RollingTypeEnum.HOT_ROLLING ? "HR" : "CR"}${String(620000 + id)}`,
-    batchNo: `PC${String(9100 + id)}`,
-    productionLine: PRODUCTION_LINES[index % PRODUCTION_LINES.length],
-    thickness: THICKNESS_VALUES[index % THICKNESS_VALUES.length],
-    testQuantity: (index % 3) + 1,
-    testCode: `SY${String(880000 + id)}`,
-    sampleDirection: index % 2 === 0 ? "LONGITUDINAL" : "TRANSVERSE",
-    testTemperature: TEMPERATURE_VALUES[index % TEMPERATURE_VALUES.length],
-    notchType: ["V_TYPE", "U_TYPE", "NONE"][index % 3],
-    samplePositionLength: ["ANY", "HEAD", "MIDDLE"][index % 3],
-    samplePositionWidth: ["ANY", "OPERATION_SIDE", "CENTER"][index % 3],
-    samplePositionThickness: ["ANY", "UPPER", "CENTER"][index % 3],
-    samplePreparationCompletedAt: `2026-04-${day} 08:${String((id % 6) * 10).padStart(2, "0")}:00`,
-    returnReason: id % 7 === 0 ? RETURN_REASONS[index % RETURN_REASONS.length] : "",
-    printFlag: id % 5 === 0 ? "1" : "0",
+    id: record.makeupId || record.makeupCode || index + 1,
+    rollingType: record.rollingType || resolveRollingType(index),
+    inspectionType: record.inspectionType || resolveInspectionType(index),
+    projectType: record.projectType || testType,
+    testItem: record.experimentProject || "",
+    testType,
+    testCategory: record.experimentProject || "",
+    entrustmentCode: record.entrustedCode || "",
+    steelGrade: record.experimentProject || "",
+    samplePreparationCode: record.makeupCode || "",
+    coilNumber: "",
+    batchNo: "",
+    productionLine: "",
+    thickness: "",
+    testQuantity: "",
+    testCode: "",
+    sampleDirection: "",
+    testTemperature: "",
+    notchType: "",
+    samplePositionLength: "",
+    samplePositionWidth: "",
+    samplePositionThickness: "",
+    samplePreparationCompletedAt: "",
+    returnReason: "",
+    printFlag: "0",
     retentionLocation: "",
     retentionExpireTime: "",
-    retentionFlag: id % 4 === 0 ? "1" : "0",
-    testStatus: TEST_STATUS_OPTIONS[index % TEST_STATUS_OPTIONS.length],
-    testResult: TEST_RESULT_OPTIONS[index % TEST_RESULT_OPTIONS.length],
+    retentionFlag: "",
+    testStatus: record.inspectionSubmitTime ? "\u5df2\u63d0\u4ea4" : "",
+    testResult: record.determineResult || "",
+    makeupCode: record.makeupCode || "",
+    makeupId: record.makeupId || "",
+    entrustedCode: record.entrustedCode || "",
+    entrustedId: record.entrustedId || "",
+    experimentProject: record.experimentProject || "",
+    determineResult: record.determineResult || "",
+    inspectionSubmitName: record.inspectionSubmitName || "",
+    inspectionSubmitTime: record.inspectionSubmitTime || "",
+    firstCheckName: record.firstCheckName || "",
+    firstCheckTime: record.firstCheckTime || "",
+    secondCheckName: record.secondCheckName || "",
+    secondCheckTime: record.secondCheckTime || "",
+    sampleList: record.sampleList || null,
+    sampleIdList: Array.isArray(record.sampleIdList) ? record.sampleIdList : [],
+    projectList: Array.isArray(record.projectList) ? record.projectList : [],
   };
-});
+}
+
+const PHYSICS_INSPECTION_WORK_ROWS = [...SOURCE_RECORDS, ...SUPPLEMENTAL_RECORDS].map(
+  normalizeInspectionWorkRow,
+);
 
 function filterPendingRows(payload = {}) {
   return PHYSICS_INSPECTION_WORK_ROWS.filter((row) => {
@@ -156,7 +246,7 @@ function filterPendingRows(payload = {}) {
 
 const mock = [
   {
-    url: "/web/finalProductInspection/physics/inspectionWorkPage",
+    url: "/mocks/web/finalProductInspection/physics/inspectionWorkPage",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -172,7 +262,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionWork",
+    url: "/mocks/web/finalProductInspection/physics/inspectionWork",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -185,7 +275,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionWorkReturn",
+    url: "/mocks/web/finalProductInspection/physics/inspectionWorkReturn",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -200,7 +290,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionWork/reprintLabel",
+    url: "/mocks/web/finalProductInspection/physics/inspectionWork/reprintLabel",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -213,7 +303,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionWorkRetention",
+    url: "/mocks/web/finalProductInspection/physics/inspectionWorkRetention",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -225,7 +315,7 @@ const mock = [
           row.retentionExpireTime = reqBody.expireTime || "";
         }
       });
-      return createMockResponse(true, "留样成功");
+      return createMockResponse(true, "success");
     },
   },
 ];

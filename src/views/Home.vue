@@ -61,7 +61,7 @@ export default {
           index: "inspect-work-setting",
           title: "检验作业管理",
           children: [
-            { path: "/inspectWorkSetting/finalProductInspection", title: "成品检验" },
+            { path: "/inspectWorkSetting/fnalProductInspection", title: "成品检验" },
             { path: "/inspectWorkSetting/material-qa", title: "原料质检" },
           ],
         },

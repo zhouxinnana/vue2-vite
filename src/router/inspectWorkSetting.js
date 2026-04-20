@@ -1,5 +1,5 @@
 import MaterialQA from "@/views/inspectWorkSetting/material-qa/index.vue";
-import FinalProductInspection from "@/views/inspectWorkSetting/finalProductInspection/index.vue";
+import FinalProductInspection from "@/views/inspectWorkSetting/fnalProductInspection/index.vue";
 
 export default [
   {
@@ -9,8 +9,8 @@ export default [
     meta: {},
   },
   {
-    path: "inspectWorkSetting/finalProductInspection",
-    name: "FinalProductInspection",
+    path: "inspectWorkSetting/fnalProductInspection",
+    name: "FnalProductInspection",
     component: FinalProductInspection,
     meta: { title: "成品检验" },
   },

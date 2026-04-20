@@ -5,13 +5,16 @@ import { viteMockServe } from "vite-plugin-mock";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  const useMock = String(env.VITE_USE_MOCK ?? "false").toLowerCase() === "true";
+
   return {
-    base: loadEnv(mode, process.cwd()).VITE_BASE_URL || '/',
+    base: env.VITE_BASE_URL || '/',
     plugins: [
       vue2(),
       viteMockServe({
         mockPath: "src/mocks",
-        localEnabled: mode === "development",
+        localEnabled: mode === "development" && useMock,
         prodEnabled: false,
         supportTs: false,
       }),

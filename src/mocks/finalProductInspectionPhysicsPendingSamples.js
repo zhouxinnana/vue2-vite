@@ -3,7 +3,7 @@ import { withMockDelay } from "./delay";
 /**
  * 物理检验待接样 mock
  * 对应页面：
- * - /inspectWorkSetting/finalProductInspection 下的 pendingSamples 模块
+ * - /inspectWorkSetting/fnalProductInspection 下的 pendingSamples 模块
  * 独立路由，避免和成品检验其他 mock 混用
  */
 
@@ -151,7 +151,7 @@ function filterPendingRows(payload = {}) {
 
 const mock = [
   {
-    url: "/web/finalProductInspection/physics/inspectionPendingReceiptPage",
+    url: "/mocks/web/finalProductInspection/physics/inspectionPendingReceiptPage",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -167,7 +167,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionPendingReceipt",
+    url: "/mocks/web/finalProductInspection/physics/inspectionPendingReceipt",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -180,7 +180,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionPendingReceiptReturn",
+    url: "/mocks/web/finalProductInspection/physics/inspectionPendingReceiptReturn",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
@@ -195,7 +195,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/physics/inspectionPendingReceipt/reprintLabel",
+    url: "/mocks/web/finalProductInspection/physics/inspectionPendingReceipt/reprintLabel",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);

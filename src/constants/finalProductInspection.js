@@ -1,9 +1,9 @@
 export const RawInspectionProjectType = {
-  ROUTINE: "ROUTINE",
-  EXTRA: "EXTRA",
+  ROUTINE: "0",
+  EXTRA: "1",
   options: [
-    { label: "常规", value: "ROUTINE" },
-    { label: "附加", value: "EXTRA" },
+    { label: "常规", value: "0" },
+    { label: "附加", value: "1" },
   ],
 };
 
@@ -26,11 +26,11 @@ export const InspectionTypeEnum = {
 };
 
 export const RollingTypeEnum = {
-  HOT_ROLLING: "HOT_ROLLING",
-  COLD_ROLLING: "COLD_ROLLING",
+  HOT_ROLLING: "0",
+  COLD_ROLLING: "1",
   options: [
-    { label: "热轧", value: "HOT_ROLLING" },
-    { label: "冷轧", value: "COLD_ROLLING" },
+    { label: "热轧", value: "0" },
+    { label: "冷轧", value: "1" },
   ],
 };
 

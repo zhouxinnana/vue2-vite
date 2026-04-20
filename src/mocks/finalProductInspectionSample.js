@@ -269,7 +269,7 @@ function updateSubRow(id, updater) {
 
 const mock = [
   {
-    url: "/web/finalProductInspection/samplePreparationPage",
+    url: "/mocks/web/finalProductInspection/samplePreparationPage",
     method: "post",
     response: ({ body }) => {
       const reqBody = normalizeBody(body);
@@ -293,7 +293,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/samplePreparationReturn",
+    url: "/mocks/web/finalProductInspection/samplePreparationReturn",
     method: "post",
     response: ({ body }) => {
       const reqBody = normalizeBody(body);
@@ -311,7 +311,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/samplePreparationComplete",
+    url: "/mocks/web/finalProductInspection/samplePreparationComplete",
     method: "post",
     response: ({ body }) => {
       const ids = normalizeBody(body);
@@ -328,7 +328,7 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/samplePreparationSmallComplete",
+    url: "/mocks/web/finalProductInspection/samplePreparationSmallComplete",
     method: "post",
     response: ({ body }) => {
       const reqBody = normalizeBody(body);
@@ -350,12 +350,12 @@ const mock = [
     },
   },
   {
-    url: "/web/finalProductInspection/samplePreparationModifyProject",
+    url: "/mocks/web/finalProductInspection/samplePreparationModifyProject",
     method: "post",
     response: () => createResponse(true, "椤圭洰淇敼鎴愬姛"),
   },
   {
-    url: "/web/finalProductInspection/samplePreparation",
+    url: "/mocks/web/finalProductInspection/samplePreparation",
     method: "post",
     response: ({ body }) => {
       const reqBody = normalizeBody(body);

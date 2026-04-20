@@ -1,197 +1,162 @@
 import http from "@/http";
 
-const isDev = process.env.NODE_ENV === "development";
+const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? "false").toLowerCase() === "true";
 
-/**
- * 根据当前环境返回开发或生产接口路径
- */
-function finalProductPath(mockPath, prodPath) {
-  return isDev ? mockPath : prodPath;
+function resolveFinalProductInspectionPath(path) {
+  return USE_MOCK ? `/mocks${path}` : path;
+}
+
+function resolveRollType(data, fallback = "0") {
+  if (Array.isArray(data) && data.length && typeof data[0] === "object" && data[0] !== null) {
+    return String(data[0].rollType ?? data[0].rollingType ?? fallback);
+  }
+  if (Array.isArray(data?.list) && data.list.length && typeof data.list[0] === "object") {
+    return String(data.list[0].rollType ?? data.list[0].rollingType ?? fallback);
+  }
+  return String(
+    data?.rollType ??
+      data?.payload?.rollType ??
+      data?.rollingType ??
+      data?.payload?.rollingType ??
+      fallback,
+  );
+}
+
+function normalizeIds(data) {
+  if (Array.isArray(data)) {
+    return data.map((item) => (item && typeof item === "object" ? item.id : item));
+  }
+  if (Array.isArray(data?.idList)) return data.idList;
+  if (Array.isArray(data?.ids)) return data.ids;
+  if (Array.isArray(data?.sampleIds)) return data.sampleIds;
+  return [];
 }
 
 /**
- * 获取成品检验制样主表列表
+ * 获取成品制样主表分页列表
  */
 export function getCreateSampleListApi(data) {
+  const rollType = resolveRollType(data);
   return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparationPage",
-      "/web/rawInspectionEntrustment/samplePreparationPage",
-    ),
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationPage/0/${rollType}`),
     data,
   );
 }
 
 /**
- * 获取成品检验制样子表列表
+ * 获取成品制样子表列表
  */
-export function getCreateSampleSubTableApi(sampleId) {
+export function getCreateSampleSubTableApi(sampleId, rollType = "0") {
   return http.get(
-    finalProductPath(
-      `/web/finalProductInspection/samplePreparationListSmall/${sampleId}`,
-      `/web/rawInspectionEntrustment/samplePreparationListSmall/${sampleId}`,
-    ),
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationListSmall/${sampleId}/${rollType}`),
   );
 }
 
 /**
- * 批量退回制样
+ * 制样退回
  */
-export function batchReturnCreateSampleApi(data) {
+export function batchReturnCreateSampleApi(data, rollType = "0") {
+  const resolvedRollType = resolveRollType(data, rollType);
   return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparationReturn",
-      "/web/rawInspectionEntrustment/samplePreparationReturn",
-    ),
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationReturn/${resolvedRollType}`),
     data,
   );
 }
 
 /**
- * 批量制样完成
+ * 委托制样完成
  */
-export function batchCreateSampleApi(data) {
+export function batchCreateSampleApi(data, rollType = "0") {
+  const resolvedRollType = resolveRollType(data, rollType);
   return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparationComplete",
-      "/web/rawInspectionEntrustment/samplePreparationComplete",
-    ),
-    data,
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationListComplete/${resolvedRollType}`),
+    normalizeIds(data),
   );
 }
 
 /**
- * 批量小样完成
+ * 小样制样完成
  */
-export function batchCreateSampleSmallApi(data) {
+export function batchCreateSampleSmallApi(data, rollType = "0") {
+  const resolvedRollType = resolveRollType(data, rollType);
   return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparationSmallComplete",
-      "/web/rawInspectionEntrustment/samplePreparationSmallComplete",
-    ),
-    data,
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationSmallComplete/${resolvedRollType}`),
+    normalizeIds(data),
   );
 }
 
 /**
- * 获取当前小样已关联的项目列表
+ * 更新小样打印标签状态
  */
-export function getAllProjectApi(data) {
-  return http.get(
-    finalProductPath(
-      `/web/finalProductInspection/samplePreparationListExistProject/${data}`,
-      `/web/rawInspectionEntrustment/samplePreparationListExistProject/${data}`,
-    ),
+export function updateSmallPrintFlagApi(data, rollType = "0") {
+  const resolvedRollType = resolveRollType(data, rollType);
+  return http.post(
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/updatePrintFlag/${resolvedRollType}`),
+    normalizeIds(data),
   );
 }
 
 /**
- * 修改小样关联项目
+ * 更新委托打印标签状态
  */
-export function modifyProjectApi(data) {
+export function samplePreparationUpdatePrintFlagApi(data, rollType = "0") {
+  const resolvedRollType = resolveRollType(data, rollType);
   return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparationModifyProject",
-      "/web/rawInspectionEntrustment/samplePreparationModifyProject",
-    ),
-    data,
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationUpdatePrintFlag/${resolvedRollType}`),
+    normalizeIds(data),
   );
 }
 
 /**
- * 更新小样打印标记
+ * 留样信息补充
  */
-export function updateSmallPrintFlagApi(data) {
+export function postRetentionSampleApi(data, rollType = "0") {
+  const resolvedRollType = resolveRollType(data, rollType);
   return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparation",
-      "/web/rawInspectionEntrustment/samplePreparation",
-    ),
+    resolveFinalProductInspectionPath(`/web/heatRollInspectionEntrusted/samplePreparationRetentionSample/${resolvedRollType}`),
     data,
   );
 }
 
-/**
- * 更新成品检验打印标记
- */
-export function updatePrintFlagApi(data) {
-  return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparation",
-      "/web/rawInspectionEntrustment/samplePreparation",
-    ),
-    data,
-  );
+export function updatePrintFlagApi(data, rollType = "0") {
+  return samplePreparationUpdatePrintFlagApi(data, rollType);
 }
 
 /**
  * 获取检验项目下拉数据
+ * 备注：该接口不在成品制样文档内，保留给关联页面使用。
  */
 export function getChemistryApi(data) {
   return http.get("/web/inspection/getChemistryProject", data);
 }
 
 /**
- * 留样信息补充
+ * 获取当前小样已关联的项目列表
+ * 备注：该接口不在成品制样文档内，保留给关联页面使用。
  */
-export function postRetentionSampleApi(data) {
-  return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/samplePreparation",
-      "/web/rawInspectionEntrustment/samplePreparation",
-    ),
-    data,
-  );
+export function getAllProjectApi(data) {
+  return http.get(`/web/finalProductInspection/samplePreparationListExistProject/${data}`);
 }
 
 /**
- * 获取检验待接样列表
+ * 修改小样关联项目
+ * 备注：该接口不在成品制样文档内，保留给关联页面使用。
  */
-export function getPendingReceiveListApi(data) {
-  return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/inspectionPendingReceiptPage",
-      "/web/rawInspectionEntrustment/inspectionPendingReceiptPage",
-    ),
-    data,
-  );
+export function modifyProjectApi(data) {
+  return http.post("/web/finalProductInspection/samplePreparationModifyProject", data);
 }
 
-/**
- * 批量接样
- */
-export function batchPendingReceiveApi(data) {
-  return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/inspectionPendingReceipt",
-      "/web/rawInspectionEntrustment/inspectionPendingReceipt",
-    ),
-    data,
-  );
-}
-
-/**
- * 批量退回
- */
-export function batchPendingReturnApi(data) {
-  return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/inspectionPendingReceiptReturn",
-      "/web/rawInspectionEntrustment/inspectionPendingReceiptReturn",
-    ),
-    data,
-  );
-}
-
-/**
- * 更新补打标签状态
- */
-export function updatePendingReceivePrintFlagApi(data) {
-  return http.post(
-    finalProductPath(
-      "/web/finalProductInspection/inspectionPendingReceipt/reprintLabel",
-      "/web/rawInspectionEntrustment/inspectionPendingReceipt/reprintLabel",
-    ),
-    data,
-  );
-}
+export default {
+  getCreateSampleListApi,
+  getCreateSampleSubTableApi,
+  batchReturnCreateSampleApi,
+  batchCreateSampleApi,
+  batchCreateSampleSmallApi,
+  updateSmallPrintFlagApi,
+  updatePrintFlagApi,
+  samplePreparationUpdatePrintFlagApi,
+  postRetentionSampleApi,
+  getChemistryApi,
+  getAllProjectApi,
+  modifyProjectApi,
+};
