@@ -10,7 +10,7 @@
         />
       </el-tabs>
 
-      <el-radio-group v-model="inspectionType1" class="sample-type" @change="handleChangeBigRadio">
+      <el-radio-group v-model="entrustedType" class="sample-type" @change="handleChangeBigRadio">
         <el-radio v-for="item in InspectionTypeEnum.options" :key="item.label" :label="item.value">
           {{ item.label }}
         </el-radio>
@@ -146,7 +146,7 @@ export default {
       tableData: [],
       selectionList: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
-      inspectionType1: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
       currentRow: "",
     };
   },
@@ -162,7 +162,7 @@ export default {
         makePagerQuery(this, {
           ...this.query,
           rollingType: this.rollingType,
-          inspectionType: this.inspectionType1,
+          entrustedType: this.entrustedType,
         }),
         (data) => {
           this.tableData = data.list;

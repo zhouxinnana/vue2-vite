@@ -17,11 +17,11 @@ export const SamplePreparationTypeEnum = {
 };
 
 export const InspectionTypeEnum = {
-  RAW_FUEL_AUXILIARY: "RAW_FUEL_AUXILIARY",
-  TEMPORARY_SAMPLE: "TEMPORARY_SAMPLE",
+  RAW_FUEL_AUXILIARY: "0",
+  TEMPORARY_SAMPLE: "1",
   options: [
-    { label: "常规样", value: "RAW_FUEL_AUXILIARY" },
-    { label: "临时样", value: "TEMPORARY_SAMPLE" },
+    { label: "常规样", value: "0" },
+    { label: "临时样", value: "1" },
   ],
 };
 
@@ -118,6 +118,31 @@ export const TestCategoryEnum = {
   ],
 };
 
+export const ExperimentProjectEnum = {
+  TENSILE: "1",
+  BEND: "2",
+  IMPACT: "3",
+  HARDNESS: "4",
+  METALLOGRAPHY: "5",
+  DROP_WEIGHT: "6",
+  CUPPING: "7",
+  NON_METALLIC_INCLUSION: "8",
+  LOW_POWER: "9",
+  EMBEDDING: "10",
+  options: [
+    { label: "拉伸试验", value: "1" },
+    { label: "弯曲试验", value: "2" },
+    { label: "冲击试验", value: "3" },
+    { label: "硬度试验", value: "4" },
+    { label: "金相试验", value: "5" },
+    { label: "落锤", value: "6" },
+    { label: "杯突试验", value: "7" },
+    { label: "非金属夹杂检验", value: "8" },
+    { label: "低倍检验", value: "9" },
+    { label: "嵌印", value: "10" },
+  ],
+};
+
 export const SampleDirectionEnum = {
   TRANSVERSE: "TRANSVERSE",
   LONGITUDINAL: "LONGITUDINAL",
@@ -188,6 +213,7 @@ export default {
   InspectionPendingReceiptStatusEnum,
   TestTypeEnum,
   TestCategoryEnum,
+  ExperimentProjectEnum,
   SampleDirectionEnum,
   NotchTypeEnum,
   SamplePositionLengthEnum,
