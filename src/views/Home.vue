@@ -65,6 +65,13 @@ export default {
             { path: "/inspectWorkSetting/material-qa", title: "原料质检" },
           ],
         },
+        {
+          index: "baseLabManagement",
+          title: "基础实验室管理",
+          children: [
+            { path: "/baseLabManagement/dailyTasks", title: "日常任务管理" },
+          ],
+        },
         { path: "/underline-tabs-demo", title: "下划线Tab Demo" },
         { path: "/vxe-table", title: "VXE Table" },
         { path: "/api-test", title: "API 测试" },
