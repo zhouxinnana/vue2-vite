@@ -1,0 +1,173 @@
+import {
+  assigneeOptions,
+  cycleTypeOptions,
+  laboratoryOptions,
+  planStatusOptions,
+  taskTypeOptions,
+  PlanStatusEnum,
+  TaskTypeEnum,
+} from "@/constants/dailyTasks";
+import { selectProps } from "../data";
+
+export const searchColumns = [
+  {
+    fieldEnName: "laboratory",
+    fieldName: "所属实验室",
+    type: "select",
+    span: 6,
+    attrs: {
+      ...selectProps,
+      options: laboratoryOptions,
+    },
+  },
+  {
+    fieldEnName: "taskType",
+    fieldName: "任务类别",
+    type: "select",
+    span: 6,
+    attrs: {
+      ...selectProps,
+      options: taskTypeOptions,
+    },
+  },
+  {
+    fieldEnName: "taskName",
+    fieldName: "任务名称",
+    type: "input",
+    span: 6,
+  },
+  {
+    fieldEnName: "assignee",
+    fieldName: "指派人",
+    type: "select",
+    span: 6,
+    attrs: {
+      ...selectProps,
+      options: assigneeOptions,
+    },
+  },
+  {
+    fieldEnName: "cycleType",
+    fieldName: "周期类型",
+    type: "select",
+    span: 6,
+    attrs: {
+      ...selectProps,
+      options: cycleTypeOptions,
+    },
+  },
+  {
+    fieldEnName: "planStatus",
+    fieldName: "计划状态",
+    type: "select",
+    span: 6,
+    attrs: {
+      ...selectProps,
+      options: planStatusOptions,
+    },
+  },
+];
+
+export const tableColumns = [
+  {
+    fieldEnName: "taskNo",
+    fieldName: "任务号",
+    columnWidth: 120,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "laboratory",
+    fieldName: "所属实验室",
+    columnWidth: 130,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "taskName",
+    fieldName: "任务名称",
+    columnWidth: 160,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "taskType",
+    fieldName: "任务类别",
+    columnWidth: 100,
+    align: "center",
+    showOverflowTooltip: true,
+    options: TaskTypeEnum,
+  },
+  {
+    fieldEnName: "planStartTime",
+    fieldName: "任务创建时间",
+    columnWidth: 160,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "planEndTime",
+    fieldName: "任务结束时间",
+    columnWidth: 160,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "completionTime",
+    fieldName: "任务实际完成时间",
+    columnWidth: 170,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "assignee",
+    fieldName: "指派人",
+    columnWidth: 110,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+];
+
+export const actionColumn = {
+  fieldEnName: "actions",
+  fieldName: "操作",
+  columnWidth: 150,
+  align: "center",
+};
+
+export const actionFormColumns = [
+  {
+    fieldEnName: "note",
+    fieldName: "备注",
+    type: "input",
+    span: 24,
+    attrs: {
+      type: "textarea",
+      rows: 4,
+      resize: "none",
+      placeholder: "请输入备注",
+    },
+  },
+];
+
+export const actionablePlanStatusValues = [
+  PlanStatusEnum.PENDING,
+  PlanStatusEnum.OVERDUE_PENDING,
+];
+
+export const cancelablePlanStatusValues = [PlanStatusEnum.OVERDUE_PENDING];
+
+export const highlightPlanStatusValues = [
+  PlanStatusEnum.OVERDUE_PENDING,
+  PlanStatusEnum.OVERDUE_COMPLETED,
+];
+
+export default {
+  searchColumns,
+  tableColumns,
+  actionColumn,
+  actionFormColumns,
+  actionablePlanStatusValues,
+  cancelablePlanStatusValues,
+  highlightPlanStatusValues,
+};
