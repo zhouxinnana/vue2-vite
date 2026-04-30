@@ -266,16 +266,7 @@ export function formatStartTimeValue(value) {
 }
 
 export function parseStartTimeValue(value) {
-  const text = formatStartTimeValue(value);
-  if (!text) return null;
-
-  const [hour = "0", minute = "0", second = "0"] = text.split(":");
-  return {
-    hour: Number(hour) || 0,
-    minute: Number(minute) || 0,
-    second: Number(second) || 0,
-    nano: 0,
-  };
+  return formatStartTimeValue(value);
 }
 
 export function buildCycleRuleSummary(form = {}) {

@@ -335,6 +335,21 @@ function nowText() {
   return dayjs().format("YYYY-MM-DD HH:mm:ss");
 }
 
+function normalizeStartTimeValue(value) {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+
+  const hour = Number(value.hour ?? 0);
+  const minute = Number(value.minute ?? 0);
+  const second = Number(value.second ?? 0);
+
+  return [
+    String(hour).padStart(2, "0"),
+    String(minute).padStart(2, "0"),
+    String(second).padStart(2, "0"),
+  ].join(":");
+}
+
 function createMockResponse(data = {}, message = "success") {
   return {
     code: "200",
@@ -437,6 +452,7 @@ function cloneTaskRow(task) {
   const row = cloneJson(task);
   row.taskId = row.taskId || row.id;
   row.taskNo = row.taskNo || createTaskNo(row.taskId);
+  row.startTime = normalizeStartTimeValue(row.startTime);
   row.cycleDate = Array.isArray(row.cycleDate) ? [...row.cycleDate] : row.cycleDate || "";
   row.status = String(row.status ?? TASK_STATUS.ENABLED);
   row.rowUpdateName = row.rowUpdateName || "系统";
