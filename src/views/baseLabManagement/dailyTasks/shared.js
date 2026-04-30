@@ -237,16 +237,15 @@ export function createEmptyTaskForm() {
     taskName: "",
     taskType: "",
     cycleRule: "",
-    cycleType: "DAY",
-    cycleFrequency: 1,
+    cycleType: "",
+    cycleFrequency: undefined,
     cycleDate: [],
-    cycleCount: 1,
-    executionDuration: 1,
-    startTime: "09:00:00",
-    planRemindHours: 24,
-    taskRemindHours: 24,
+    cycleCount: undefined,
+    executionDuration: undefined,
+    startTime: "",
+    planRemindHours: undefined,
+    taskRemindHours: undefined,
     remark: "",
-    status: "1",
   };
 }
 
@@ -341,6 +340,7 @@ export function buildTaskPayload(form = {}) {
   payload.taskRemindHours = normalizeNonNegativeIntegerValue(payload.taskRemindHours, 24);
   payload.cycleDate = serializeCycleDateValue(payload.cycleType, payload.cycleDate);
   payload.cycleRule = undefined;
+  delete payload.status;
 
   if (payload.cycleType === "DAY") {
     payload.cycleDate = "";

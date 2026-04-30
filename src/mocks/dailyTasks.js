@@ -561,12 +561,14 @@ function syncPlanRowFields(task) {
 function upsertTaskRow(payload = {}) {
   const taskId = payload.taskId ? Number(payload.taskId) : payload.id ? Number(payload.id) : taskIdSeed++;
   const existing = MAINTENANCE_ROWS.find((row) => String(row.id) === String(payload.id || taskId));
+  const normalizedPayload = cloneJson(payload);
+  delete normalizedPayload.status;
   const row = cloneTaskRow({
     ...existing,
-    ...cloneJson(payload),
+    ...normalizedPayload,
     id: payload.id || taskId,
     taskId,
-    taskNo: payload.taskNo || existing?.taskNo || createTaskNo(taskId),
+    taskNo: normalizedPayload.taskNo || existing?.taskNo || createTaskNo(taskId),
     rowUpdateName: payload.rowUpdateName || existing?.rowUpdateName || "系统",
     rowUpdateTime: nowText(),
   });
@@ -584,12 +586,14 @@ function upsertTaskRow(payload = {}) {
 
 function createTaskAndPlan(payload = {}) {
   const taskId = taskIdSeed++;
+  const normalizedPayload = cloneJson(payload);
+  delete normalizedPayload.status;
   const row = cloneTaskRow({
-    ...cloneJson(payload),
+    ...normalizedPayload,
     id: taskId,
     taskId,
-    taskNo: payload.taskNo || createTaskNo(taskId),
-    status: payload.status || TASK_STATUS.ENABLED,
+    taskNo: normalizedPayload.taskNo || createTaskNo(taskId),
+    status: TASK_STATUS.ENABLED,
     rowUpdateName: payload.rowUpdateName || "系统",
     rowUpdateTime: nowText(),
   });

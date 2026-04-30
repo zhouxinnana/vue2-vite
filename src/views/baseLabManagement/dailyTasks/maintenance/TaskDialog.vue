@@ -10,7 +10,11 @@
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="任务名称" prop="taskName">
-            <el-input v-model="form.taskName" placeholder="请输入任务名称" />
+            <el-input
+              v-model="form.taskName"
+              placeholder="请输入任务名称"
+              clearable
+            />
           </el-form-item>
         </el-col>
 
@@ -19,6 +23,7 @@
             <el-select
               v-model="form.assignee"
               placeholder="请选择指派人"
+              clearable
               :popper-append-to-body="false"
             >
               <el-option
@@ -36,6 +41,7 @@
             <el-select
               v-model="form.laboratory"
               placeholder="请选择所属实验室"
+              clearable
               :popper-append-to-body="false"
             >
               <el-option
@@ -53,6 +59,7 @@
             <el-select
               v-model="form.taskType"
               placeholder="请选择任务类别"
+              clearable
               :popper-append-to-body="false"
             >
               <el-option
@@ -97,7 +104,7 @@
 
                 <span class="rule-text">{{ cycleFrequencySuffixLabel }}</span>
 
-                <template v-if="form.cycleType !== 'DAY'">
+                <template v-if="form.cycleType && form.cycleType !== 'DAY'">
                   <span class="rule-text">{{ cycleDateLabel }}</span>
 
                   <el-select
@@ -107,6 +114,7 @@
                     multiple
                     collapse-tags
                     placeholder="请选择周几"
+                    clearable
                     :popper-append-to-body="false"
                     @change="syncCycleRule"
                   >
@@ -125,6 +133,7 @@
                     multiple
                     collapse-tags
                     placeholder="请选择日期"
+                    clearable
                     :popper-append-to-body="false"
                     @change="syncCycleRule"
                   >
@@ -244,6 +253,7 @@
               :rows="3"
               resize="none"
               placeholder="请输入备注"
+              clearable
             />
           </el-form-item>
         </el-col>
@@ -366,6 +376,10 @@ export default {
       return buildCycleRuleSummary(this.form);
     },
     cycleFrequencySuffixLabel() {
+      if (!this.form.cycleType) {
+        return "";
+      }
+
       const unitMap = {
         DAY: "天/次",
         WEEK: "周/次",
@@ -408,8 +422,9 @@ export default {
   },
   methods: {
     onShow() {
-      this.title = this.data && this.data.id ? "编辑日常任务" : "新增日常任务";
-      this.form = normalizeTaskForm(this.data || {});
+      const isEdit = Boolean(this.data && this.data.id !== undefined && this.data.id !== null && this.data.id !== "");
+      this.title = isEdit ? "编辑日常任务" : "新增日常任务";
+      this.form = isEdit ? normalizeTaskForm(this.data || {}) : createEmptyTaskForm();
 
       this.$nextTick(() => {
         if (this.$refs.form) {
@@ -417,7 +432,21 @@ export default {
         }
       });
     },
-    handleCycleTypeChange() {
+    handleCycleTypeChange(value) {
+      if (!value) {
+        this.form.cycleFrequency = undefined;
+        this.form.cycleDate = [];
+        this.form.cycleCount = undefined;
+        this.form.cycleRule = "";
+
+        this.$nextTick(() => {
+          if (this.$refs.form && this.$refs.form.clearValidate) {
+            this.$refs.form.clearValidate("cycleRule");
+          }
+        });
+        return;
+      }
+
       this.form.cycleFrequency = 1;
       this.form.cycleDate = [];
       this.form.cycleCount = 1;
@@ -499,10 +528,17 @@ export default {
     }
 
     .task-form {
+      .el-col,
+      .el-form-item,
+      .el-form-item__content {
+        min-width: 0;
+      }
+
       .el-input,
       .el-select,
       .el-date-editor {
         width: 100%;
+        min-width: 0;
       }
 
       .cycle-rule-editor {
