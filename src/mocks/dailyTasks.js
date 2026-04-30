@@ -2,8 +2,8 @@ import dayjs from "dayjs";
 import { withMockDelay } from "./delay";
 
 const TASK_STATUS = {
-  DISABLED: "0",
-  ENABLED: "1",
+  DISABLED: 0,
+  ENABLED: 1,
 };
 
 const PLAN_STATUS = {
@@ -362,6 +362,117 @@ function createMockResponse(data = {}, message = "success") {
   };
 }
 
+function normalizeTaskStatusValue(value) {
+  if (value === "" || value === null || value === undefined) {
+    return value;
+  }
+
+  const numberValue = Number(value);
+  return Number.isFinite(numberValue) ? numberValue : value;
+}
+
+const YEAR_RENDER_YEAR = new Date().getFullYear();
+
+function padTwoDigits(value) {
+  return String(value).padStart(2, "0");
+}
+
+function isValidDateParts(year, month, day) {
+  const date = new Date(year, month - 1, day);
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
+function findRenderableYear(month, day, preferredYear = YEAR_RENDER_YEAR) {
+  if (isValidDateParts(preferredYear, month, day)) {
+    return preferredYear;
+  }
+
+  for (let offset = 1; offset <= 50; offset += 1) {
+    const previousYear = preferredYear - offset;
+    if (previousYear > 0 && isValidDateParts(previousYear, month, day)) {
+      return previousYear;
+    }
+
+    const nextYear = preferredYear + offset;
+    if (isValidDateParts(nextYear, month, day)) {
+      return nextYear;
+    }
+  }
+
+  return preferredYear;
+}
+
+function buildRenderableYearDate(month, day, preferredYear = YEAR_RENDER_YEAR) {
+  if (!Number.isInteger(month) || !Number.isInteger(day)) {
+    return "";
+  }
+
+  const renderableYear = findRenderableYear(month, day, preferredYear);
+  if (!isValidDateParts(renderableYear, month, day)) {
+    return "";
+  }
+
+  return `${renderableYear}-${padTwoDigits(month)}-${padTwoDigits(day)}`;
+}
+
+function parseYearCycleDateParts(value) {
+  if (value === "" || value === null || value === undefined) {
+    return null;
+  }
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      return null;
+    }
+
+    return {
+      month: value.getMonth() + 1,
+      day: value.getDate(),
+    };
+  }
+
+  const text = String(value).trim();
+  if (!text) {
+    return null;
+  }
+
+  let match = text.match(/^(\d{2})(\d{2})$/);
+  if (match) {
+    return {
+      month: Number(match[1]),
+      day: Number(match[2]),
+    };
+  }
+
+  const date = new Date(text);
+  if (!Number.isNaN(date.getTime())) {
+    return {
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+    };
+  }
+
+  return null;
+}
+
+function serializeYearCycleDateValue(cycleDate) {
+  return splitCycleDateList(cycleDate)
+    .map((item) => {
+      const parts = parseYearCycleDateParts(item);
+      if (!parts) {
+        return String(item ?? "").trim();
+      }
+
+      return `${padTwoDigits(parts.month)}${padTwoDigits(parts.day)}`;
+    })
+    .filter(Boolean)
+    .join(",");
+}
+
 function parseRequestBody(body) {
   if (!body) return {};
   if (typeof body === "string") {
@@ -418,17 +529,18 @@ function formatMonthCycleDateLabel(value) {
 }
 
 function formatYearCycleDateLabel(value) {
-  const text = String(value ?? "").trim();
-  if (!text) {
-    return "";
+  const parts = parseYearCycleDateParts(value);
+  if (!parts) {
+    return String(value ?? "").trim();
   }
 
-  const date = dayjs(text);
-  if (date.isValid()) {
-    return `${date.month() + 1}月${date.date()}日`;
+  const renderable = buildRenderableYearDate(parts.month, parts.day);
+  if (!renderable) {
+    return String(value ?? "").trim();
   }
 
-  return text;
+  const [, month, day] = renderable.split("-");
+  return `${Number(month)}月${Number(day)}日`;
 }
 
 function formatCycleDate(cycleType, cycleDate) {
@@ -453,8 +565,12 @@ function cloneTaskRow(task) {
   row.taskId = row.taskId || row.id;
   row.taskNo = row.taskNo || createTaskNo(row.taskId);
   row.startTime = normalizeStartTimeValue(row.startTime);
-  row.cycleDate = Array.isArray(row.cycleDate) ? [...row.cycleDate] : row.cycleDate || "";
-  row.status = String(row.status ?? TASK_STATUS.ENABLED);
+  if (row.cycleType === "YEAR") {
+    row.cycleDate = serializeYearCycleDateValue(row.cycleDate);
+  } else {
+    row.cycleDate = Array.isArray(row.cycleDate) ? [...row.cycleDate] : row.cycleDate || "";
+  }
+  row.status = normalizeTaskStatusValue(row.status ?? TASK_STATUS.ENABLED);
   row.rowUpdateName = row.rowUpdateName || "系统";
   row.rowUpdateTime = row.rowUpdateTime || nowText();
   return row;
@@ -493,7 +609,7 @@ function getCycleTypeLabel(value) {
 }
 
 function getTaskStatusLabel(value) {
-  return String(value) === TASK_STATUS.ENABLED ? "启用" : "禁用";
+  return normalizeTaskStatusValue(value) === TASK_STATUS.ENABLED ? "启用" : "禁用";
 }
 
 function getPlanStatusLabel(value) {
@@ -508,6 +624,8 @@ function getPlanStatusLabel(value) {
 }
 
 function filterMaintenanceRows(payload = {}) {
+  const payloadStatus = normalizeTaskStatusValue(payload.status);
+
   return MAINTENANCE_ROWS.filter((row) => {
     if (payload.id && String(row.id) !== String(payload.id)) return false;
     if (payload.taskId && String(row.taskId) !== String(payload.taskId)) return false;
@@ -520,7 +638,7 @@ function filterMaintenanceRows(payload = {}) {
     if (payload.cycleFrequency && String(row.cycleFrequency) !== String(payload.cycleFrequency)) {
       return false;
     }
-    if (payload.status !== undefined && payload.status !== "" && String(row.status) !== String(payload.status)) {
+    if (payload.status !== undefined && payload.status !== "" && normalizeTaskStatusValue(row.status) !== payloadStatus) {
       return false;
     }
     return true;
@@ -628,7 +746,7 @@ function removeTaskById(id) {
 function updateTaskStatusById(id, status) {
   const row = MAINTENANCE_ROWS.find((item) => String(item.id) === String(id));
   if (row) {
-    row.status = String(status);
+    row.status = normalizeTaskStatusValue(status);
     row.rowUpdateName = "系统";
     row.rowUpdateTime = nowText();
     syncPlanRowFields(row);

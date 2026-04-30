@@ -29,18 +29,18 @@ export const cycleTypeOptions = [
 ];
 
 export const weekDayOptions = [
-  { label: "周一", value: "周一" },
-  { label: "周二", value: "周二" },
-  { label: "周三", value: "周三" },
-  { label: "周四", value: "周四" },
-  { label: "周五", value: "周五" },
-  { label: "周六", value: "周六" },
-  { label: "周日", value: "周日" },
+  { label: "周一", value: "1" },
+  { label: "周二", value: "2" },
+  { label: "周三", value: "3" },
+  { label: "周四", value: "4" },
+  { label: "周五", value: "5" },
+  { label: "周六", value: "6" },
+  { label: "周日", value: "7" },
 ];
 
 export const taskStatusOptions = [
-  { label: "禁用", value: "0" },
-  { label: "启用", value: "1" },
+  { label: "禁用", value: 0 },
+  { label: "启用", value: 1 },
 ];
 
 export const planStatusOptions = [
@@ -66,8 +66,8 @@ export const CycleTypeEnum = {
 };
 
 export const TaskStatusEnum = {
-  DISABLED: "0",
-  ENABLED: "1",
+  DISABLED: 0,
+  ENABLED: 1,
   options: taskStatusOptions,
 };
 

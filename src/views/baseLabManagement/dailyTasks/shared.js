@@ -1,5 +1,106 @@
 import { dayjs } from "@/utils";
 
+const YEAR_RENDER_YEAR = new Date().getFullYear();
+
+function padTwoDigits(value) {
+  return String(value).padStart(2, "0");
+}
+
+function isValidDateParts(year, month, day) {
+  const date = new Date(year, month - 1, day);
+  return (
+    date.getFullYear() === year &&
+    date.getMonth() === month - 1 &&
+    date.getDate() === day
+  );
+}
+
+function findRenderableYear(month, day, preferredYear = YEAR_RENDER_YEAR) {
+  if (isValidDateParts(preferredYear, month, day)) {
+    return preferredYear;
+  }
+
+  for (let offset = 1; offset <= 50; offset += 1) {
+    const previousYear = preferredYear - offset;
+    if (previousYear > 0 && isValidDateParts(previousYear, month, day)) {
+      return previousYear;
+    }
+
+    const nextYear = preferredYear + offset;
+    if (isValidDateParts(nextYear, month, day)) {
+      return nextYear;
+    }
+  }
+
+  return preferredYear;
+}
+
+function buildRenderableYearDate(month, day, preferredYear = YEAR_RENDER_YEAR) {
+  if (!Number.isInteger(month) || !Number.isInteger(day)) {
+    return "";
+  }
+
+  const renderableYear = findRenderableYear(month, day, preferredYear);
+  if (!isValidDateParts(renderableYear, month, day)) {
+    return "";
+  }
+
+  return `${renderableYear}-${padTwoDigits(month)}-${padTwoDigits(day)}`;
+}
+
+function createRenderableYearDate(month, day, preferredYear = YEAR_RENDER_YEAR) {
+  if (!Number.isInteger(month) || !Number.isInteger(day)) {
+    return null;
+  }
+
+  const renderableYear = findRenderableYear(month, day, preferredYear);
+  if (!isValidDateParts(renderableYear, month, day)) {
+    return null;
+  }
+
+  return new Date(renderableYear, month - 1, day);
+}
+
+function parseYearCycleDateParts(value) {
+  if (value === "" || value === null || value === undefined) {
+    return null;
+  }
+
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      return null;
+    }
+
+    return {
+      month: value.getMonth() + 1,
+      day: value.getDate(),
+    };
+  }
+
+  const text = String(value).trim();
+  if (!text) {
+    return null;
+  }
+
+  let match = text.match(/^(\d{2})(\d{2})$/);
+  if (match) {
+    return {
+      month: Number(match[1]),
+      day: Number(match[2]),
+    };
+  }
+
+  const date = new Date(text);
+  if (!Number.isNaN(date.getTime())) {
+    return {
+      month: date.getMonth() + 1,
+      day: date.getDate(),
+    };
+  }
+
+  return null;
+}
+
 function cloneJson(value) {
   return JSON.parse(JSON.stringify(value ?? {}));
 }
@@ -102,12 +203,12 @@ function normalizeYearCycleDateItem(value) {
     return "";
   }
 
-  const date = dayjs(text);
-  if (date.isValid()) {
-    return date.format("YYYY-MM-DD");
+  const parts = parseYearCycleDateParts(text);
+  if (!parts) {
+    return text;
   }
 
-  return text;
+  return createRenderableYearDate(parts.month, parts.day) || text;
 }
 
 function normalizeYearCycleDateValue(cycleDate) {
@@ -147,9 +248,9 @@ function serializeYearCycleDateItem(value) {
     return "";
   }
 
-  const date = dayjs(text);
-  if (date.isValid()) {
-    return date.format("YYYY-MM-DD");
+  const parts = parseYearCycleDateParts(value);
+  if (parts) {
+    return `${padTwoDigits(parts.month)}${padTwoDigits(parts.day)}`;
   }
 
   return text;
@@ -196,9 +297,9 @@ function formatYearCycleDateSummaryItem(value) {
     return "";
   }
 
-  const date = dayjs(text);
-  if (date.isValid()) {
-    return date.format("M月D日");
+  const parts = parseYearCycleDateParts(value);
+  if (parts) {
+    return `${Number(parts.month)}月${Number(parts.day)}日`;
   }
 
   return text;

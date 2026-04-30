@@ -74,9 +74,9 @@ import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
 import { downloadFile } from "@/utils/downloadFile";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import TableColumnItem from "@/views/inspectWorkSetting/fnalProductInspection/physics/inspectionReview/TableColumnItem.vue";
 import { dict } from "@/utils/constants";
 import { TaskStatusEnum } from "@/constants/dailyTasks";
+import TableColumnItem from "../TableColumnItem.vue";
 import TaskDialog from "./TaskDialog.vue";
 import {
   searchColumns,
@@ -90,6 +90,15 @@ import {
   getDailyTaskListApi,
   updateDailyTaskStatusByIdApi,
 } from "@/api/baseLabManagement/dailyTasks";
+
+const normalizeTaskStatusValue = (value) => {
+  if (value === "" || value === null || value === undefined) {
+    return value;
+  }
+
+  const numberValue = Number(value);
+  return Number.isFinite(numberValue) ? numberValue : value;
+};
 
 export default {
   name: "DailyTaskMaintenance",
@@ -118,7 +127,10 @@ export default {
         getDailyTaskListApi,
         makePagerQuery(this, this.query),
         (data) => {
-          this.tableData = data.list || [];
+          this.tableData = (data.list || []).map((row) => ({
+            ...row,
+            status: normalizeTaskStatusValue(row.status),
+          }));
           this.total = data.count || 0;
         },
       );
@@ -153,8 +165,9 @@ export default {
       );
     },
     handleStatusChange(row, nextStatus) {
+      const nextStatusValue = normalizeTaskStatusValue(nextStatus);
       const statusText =
-        String(nextStatus) === TaskStatusEnum.ENABLED ? "启用" : "禁用";
+        nextStatusValue === TaskStatusEnum.ENABLED ? "启用" : "禁用";
 
       return confirm(
         `确认${statusText}任务【${row.taskName}】吗？`,
@@ -162,7 +175,7 @@ export default {
           return callWithErrorMsg(
             updateDailyTaskStatusByIdApi,
             row.id,
-            String(nextStatus),
+            nextStatusValue,
             () => {
               this.$message.success(`${statusText}成功`);
               this.updateTable();

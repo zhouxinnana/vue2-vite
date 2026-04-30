@@ -1,5 +1,5 @@
 <template>
-  <imc-dialog :visible="visible" :title="title" width="1100px" class="task-dialog">
+  <imc-dialog :visible="visible" :title="title" width="60%" class="task-dialog">
     <el-form
       ref="form"
       :model="form"
@@ -150,7 +150,6 @@
                     v-model="form.cycleDate"
                     class="cycle-date-picker"
                     type="dates"
-                    value-format="yyyy-MM-dd"
                     format="M月d日"
                     placeholder="请选择日期"
                     clearable

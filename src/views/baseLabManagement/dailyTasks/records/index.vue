@@ -70,8 +70,8 @@ import { BasePager } from "@/mixins";
 import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import { downloadFile } from "@/utils/downloadFile";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import TableColumnItem from "@/views/inspectWorkSetting/fnalProductInspection/physics/inspectionReview/TableColumnItem.vue";
 import { dict } from "@/utils/constants";
+import TableColumnItem from "../TableColumnItem.vue";
 import ActionDialog from "./ActionDialog.vue";
 import {
   searchColumns,
