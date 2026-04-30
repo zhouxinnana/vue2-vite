@@ -39,8 +39,8 @@ export const weekDayOptions = [
 ];
 
 export const taskStatusOptions = [
-  { label: "禁用", value: 0 },
-  { label: "启用", value: 1 },
+  { label: "禁用", value: "0" },
+  { label: "启用", value: "1" },
 ];
 
 export const planStatusOptions = [
@@ -66,8 +66,8 @@ export const CycleTypeEnum = {
 };
 
 export const TaskStatusEnum = {
-  DISABLED: 0,
-  ENABLED: 1,
+  DISABLED: "0",
+  ENABLED: "1",
   options: taskStatusOptions,
 };
 

@@ -2,8 +2,8 @@ import dayjs from "dayjs";
 import { withMockDelay } from "./delay";
 
 const TASK_STATUS = {
-  DISABLED: 0,
-  ENABLED: 1,
+  DISABLED: "0",
+  ENABLED: "1",
 };
 
 const PLAN_STATUS = {
@@ -367,8 +367,7 @@ function normalizeTaskStatusValue(value) {
     return value;
   }
 
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) ? numberValue : value;
+  return String(value);
 }
 
 const YEAR_RENDER_YEAR = new Date().getFullYear();

@@ -96,8 +96,7 @@ const normalizeTaskStatusValue = (value) => {
     return value;
   }
 
-  const numberValue = Number(value);
-  return Number.isFinite(numberValue) ? numberValue : value;
+  return String(value);
 };
 
 export default {
