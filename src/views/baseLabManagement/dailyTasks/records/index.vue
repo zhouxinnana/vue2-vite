@@ -110,10 +110,21 @@ export default {
     };
   },
   methods: {
+    buildQueryPayload() {
+      const { createTimeRange, ...rest } = this.query || {};
+      const range = Array.isArray(createTimeRange) ? createTimeRange : [];
+      const [rowStartTime, rowEndTime] = range;
+
+      return {
+        ...rest,
+        rowStartTime,
+        rowEndTime,
+      };
+    },
     getTableData() {
       return callWithErrorMsg(
         getDailyTaskPlanListApi,
-        makePagerQuery(this, this.query),
+        makePagerQuery(this, this.buildQueryPayload()),
         (data) => {
           this.tableData = data.list || [];
           this.total = data.count || 0;
@@ -128,7 +139,9 @@ export default {
       this.updateTable();
     },
     handleExport() {
-      return exportDailyTaskPlanApi(this.query || {}).then((response) => downloadFile(response));
+      return exportDailyTaskPlanApi(this.buildQueryPayload()).then((response) =>
+        downloadFile(response),
+      );
     },
     canCompleteAction(row) {
       return this.completablePlanStatusValues.includes(row.planStatus);

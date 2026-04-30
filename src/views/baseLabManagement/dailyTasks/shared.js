@@ -462,14 +462,15 @@ export function normalizeRecordActionForm(source = {}) {
   };
 }
 
-export function buildRecordActionPayload(row = {}, mode = "complete", note = "") {
+export function buildRecordActionPayload(row = {}, mode = "complete", note = "", status = "") {
   const payload = cloneJson(row);
   const nextStatus =
-    mode === "cancel"
+    status ||
+    (mode === "cancel"
       ? "cancelled"
       : row.planStatus === "overdue_pending"
         ? "overdue_completed"
-        : "completed";
+        : "completed");
 
   payload.status = nextStatus;
   payload.planStatus = nextStatus;
