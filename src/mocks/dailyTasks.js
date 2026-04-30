@@ -489,6 +489,17 @@ function includesText(value, keyword) {
   return String(value ?? "").includes(String(keyword));
 }
 
+function inDateTimeRange(value, start, end) {
+  if (!start && !end) return true;
+
+  const time = dayjs(value).valueOf();
+  if (!Number.isFinite(time)) return false;
+
+  if (start && time < dayjs(start).valueOf()) return false;
+  if (end && time > dayjs(end).valueOf()) return false;
+  return true;
+}
+
 function paginateRows(list, current = 1, size = 15) {
   const start = (current - 1) * size;
   return list.slice(start, start + size);
@@ -635,6 +646,9 @@ function filterMaintenanceRows(payload = {}) {
     if (payload.taskType && row.taskType !== payload.taskType) return false;
     if (payload.cycleType && row.cycleType !== payload.cycleType) return false;
     if (payload.cycleFrequency && String(row.cycleFrequency) !== String(payload.cycleFrequency)) {
+      return false;
+    }
+    if (!inDateTimeRange(row.rowUpdateTime, payload.rowUpdateTimeStart, payload.rowUpdateTimeEnd)) {
       return false;
     }
     if (payload.status !== undefined && payload.status !== "" && normalizeTaskStatusValue(row.status) !== payloadStatus) {

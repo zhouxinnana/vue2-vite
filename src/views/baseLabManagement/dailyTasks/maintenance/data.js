@@ -50,13 +50,28 @@ export const searchColumns = [
     fieldName: "周期频率",
     type: "input",
     span: 6,
-    
   },
   {
     fieldEnName: "taskName",
     fieldName: "任务名称",
     type: "input",
     span: 6,
+  },
+  {
+    fieldEnName: "rowUpdateTime",
+    fieldName: "更新时间",
+    type: "datePicker",
+    defaultValue: [],
+    span: 6,
+    attrs: {
+      type: "datetimerange",
+      "range-separator": "至",
+      "start-placeholder": "开始日期",
+      "end-placeholder": "结束日期",
+      "value-format": "yyyy-MM-dd HH:mm:ss",
+      format: "yyyy-MM-dd HH:mm:ss",
+      clearable: true,
+    },
   },
 ];
 

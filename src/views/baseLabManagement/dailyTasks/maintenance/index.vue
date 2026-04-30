@@ -51,8 +51,22 @@
         :align="actionColumn.align"
       >
         <template slot-scope="{ row }">
-          <el-button type="text" size="small" @click="handleEdit(row)">编辑</el-button>
-          <el-button type="text" size="small" @click="handleDelete(row)">删除</el-button>
+          <el-button
+            type="text"
+            size="small"
+            :disabled="isTaskEnabled(row)"
+            @click="handleEdit(row)"
+          >
+            编辑
+          </el-button>
+          <el-button
+            type="text"
+            size="small"
+            :disabled="isTaskEnabled(row)"
+            @click="handleDelete(row)"
+          >
+            删除
+          </el-button>
         </template>
       </el-table-column>
     </imc-table>
@@ -99,6 +113,32 @@ const normalizeTaskStatusValue = (value) => {
   return String(value);
 };
 
+const buildTaskSearchPayload = (query = {}) => {
+  const { rowUpdateTime, ...restQuery } = query || {};
+  const payload = {};
+
+  Object.keys(restQuery).forEach((key) => {
+    const value = restQuery[key];
+    if (value !== "" && value !== null && value !== undefined) {
+      payload[key] = value;
+    }
+  });
+
+  if (Array.isArray(rowUpdateTime)) {
+    const [rowUpdateTimeStart, rowUpdateTimeEnd] = rowUpdateTime;
+
+    if (rowUpdateTimeStart !== "" && rowUpdateTimeStart !== null && rowUpdateTimeStart !== undefined) {
+      payload.rowUpdateTimeStart = rowUpdateTimeStart;
+    }
+
+    if (rowUpdateTimeEnd !== "" && rowUpdateTimeEnd !== null && rowUpdateTimeEnd !== undefined) {
+      payload.rowUpdateTimeEnd = rowUpdateTimeEnd;
+    }
+  }
+
+  return payload;
+};
+
 export default {
   name: "DailyTaskMaintenance",
   mixins: [BasePager],
@@ -124,7 +164,7 @@ export default {
     getTableData() {
       return callWithErrorMsg(
         getDailyTaskListApi,
-        makePagerQuery(this, this.query),
+        makePagerQuery(this, buildTaskSearchPayload(this.query)),
         (data) => {
           this.tableData = (data.list || []).map((row) => ({
             ...row,
@@ -145,11 +185,24 @@ export default {
       this.taskDialogData = {};
       this.taskDialogVisible = true;
     },
+    isTaskEnabled(row) {
+      return normalizeTaskStatusValue(row.status) === TaskStatusEnum.ENABLED;
+    },
     handleEdit(row) {
+      if (this.isTaskEnabled(row)) {
+        this.$message.warning("已启用的数据不能编辑");
+        return;
+      }
+
       this.taskDialogData = row;
       this.taskDialogVisible = true;
     },
     handleDelete(row) {
+      if (this.isTaskEnabled(row)) {
+        this.$message.warning("已启用的数据不能删除");
+        return;
+      }
+
       return confirm(
         `确认删除任务【${row.taskName}】吗？`,
         async () => {
@@ -187,7 +240,7 @@ export default {
       );
     },
     async handleExport() {
-      const response = await exportDailyTaskApi(this.query || {});
+      const response = await exportDailyTaskApi(buildTaskSearchPayload(this.query));
       await downloadFile(response);
     },
     syncSearchCollapse() {
