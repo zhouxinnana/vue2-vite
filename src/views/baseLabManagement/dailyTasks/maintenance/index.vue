@@ -19,7 +19,7 @@
       </div>
     </div>
 
-    <imc-table use-index>
+    <imc-table use-index height="auto">
       <TableColumnItem
         v-for="column in tableColumns"
         :key="column.fieldEnName"

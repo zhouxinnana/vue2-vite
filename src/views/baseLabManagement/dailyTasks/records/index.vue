@@ -18,7 +18,7 @@
       </div>
     </div>
 
-    <imc-table use-index :row-class-name="rowClassName">
+    <imc-table use-index height="auto" :row-class-name="rowClassName">
       <TableColumnItem
         v-for="column in tableColumns"
         :key="column.fieldEnName"

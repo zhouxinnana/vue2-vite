@@ -9,6 +9,11 @@ import {
 } from "@/constants/dailyTasks";
 import { selectProps } from "../data";
 
+const searchSelectProps = {
+  ...selectProps,
+  "popper-append-to-body": true,
+};
+
 export const searchColumns = [
   {
     fieldEnName: "laboratory",
@@ -16,7 +21,7 @@ export const searchColumns = [
     type: "select",
     span: 6,
     attrs: {
-      ...selectProps,
+      ...searchSelectProps,
       options: laboratoryOptions,
     },
   },
@@ -26,7 +31,7 @@ export const searchColumns = [
     type: "select",
     span: 6,
     attrs: {
-      ...selectProps,
+      ...searchSelectProps,
       options: taskTypeOptions,
     },
   },
@@ -42,7 +47,7 @@ export const searchColumns = [
     type: "select",
     span: 6,
     attrs: {
-      ...selectProps,
+      ...searchSelectProps,
       options: assigneeOptions,
     },
   },
@@ -52,7 +57,7 @@ export const searchColumns = [
     type: "select",
     span: 6,
     attrs: {
-      ...selectProps,
+      ...searchSelectProps,
       options: cycleTypeOptions,
     },
   },
@@ -62,7 +67,7 @@ export const searchColumns = [
     type: "select",
     span: 6,
     attrs: {
-      ...selectProps,
+      ...searchSelectProps,
       options: planStatusOptions,
     },
   },
