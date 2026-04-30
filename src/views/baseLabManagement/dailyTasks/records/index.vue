@@ -77,9 +77,9 @@ import {
   searchColumns,
   tableColumns,
   actionColumn,
-  actionablePlanStatusValues,
+  completablePlanStatusValues,
   cancelablePlanStatusValues,
-  highlightPlanStatusValues,
+  overdueUnfinishedPlanStatusValues,
 } from "./data";
 import {
   exportDailyTaskPlanApi,
@@ -101,9 +101,9 @@ export default {
       searchColumns,
       tableColumns,
       actionColumn,
-      actionablePlanStatusValues,
+      completablePlanStatusValues,
       cancelablePlanStatusValues,
-      highlightPlanStatusValues,
+      overdueUnfinishedPlanStatusValues,
       actionDialogVisible: false,
       actionDialogData: {},
       actionDialogMode: "complete",
@@ -131,7 +131,7 @@ export default {
       return exportDailyTaskPlanApi(this.query || {}).then((response) => downloadFile(response));
     },
     canCompleteAction(row) {
-      return this.actionablePlanStatusValues.includes(row.planStatus);
+      return this.completablePlanStatusValues.includes(row.planStatus);
     },
     canCancelAction(row) {
       return this.cancelablePlanStatusValues.includes(row.planStatus);
@@ -148,7 +148,9 @@ export default {
       this.handleOpenAction(row, "cancel");
     },
     rowClassName({ row }) {
-      return this.highlightPlanStatusValues.includes(row.planStatus) ? "overdue-row" : "";
+      return this.overdueUnfinishedPlanStatusValues.includes(row.planStatus)
+        ? "overdue-unfinished-row"
+        : "";
     },
     syncSearchCollapse() {
       this.$nextTick(() => {
@@ -196,7 +198,7 @@ export default {
 }
 
 ::v-deep {
-  .overdue-row td {
+  .overdue-unfinished-row td {
     background: #fff6b8 !important;
   }
 }

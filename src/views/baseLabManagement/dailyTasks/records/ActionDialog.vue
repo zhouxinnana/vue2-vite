@@ -4,21 +4,28 @@
       {{ promptText }}
     </div>
 
-    <customForm
+    <el-form
       ref="form"
-      v-model="form"
-      :columns="formColumns"
-      :span="24"
-      :gutter="20"
+      :model="form"
+      :rules="formRules"
       label-width="96px"
-    />
+      class="record-action-form"
+    >
+      <el-form-item :label="noteLabel" prop="note">
+        <el-input
+          v-model="form.note"
+          type="textarea"
+          :rows="4"
+          resize="none"
+          :placeholder="notePlaceholder"
+        />
+      </el-form-item>
+    </el-form>
   </imc-dialog>
 </template>
 
 <script>
 import { BaseDialog } from "@/mixins";
-import customForm from "@/components/custom/custom-form/index.vue";
-import { actionFormColumns } from "./data";
 import {
   buildRecordActionPayload,
   createEmptyRecordActionForm,
@@ -27,21 +34,8 @@ import {
 import { updateDailyTaskRecordStatusApi } from "@/api/baseLabManagement/dailyTasks";
 import { callWithErrorMsg } from "@/utils";
 
-function cloneColumns(columns) {
-  return columns.map((column) => ({
-    ...column,
-    attrs: column.attrs ? { ...column.attrs } : column.attrs,
-    rules: Array.isArray(column.rules)
-      ? column.rules.map((rule) => ({ ...rule }))
-      : column.rules,
-  }));
-}
-
 export default {
   name: "DailyTaskRecordActionDialog",
-  components: {
-    customForm,
-  },
   mixins: [BaseDialog],
   props: {
     data: {
@@ -66,18 +60,20 @@ export default {
     promptText() {
       return this.isCancelMode ? "确认是否作废这条任务？" : "确认是否完成这条任务？";
     },
-    formColumns() {
-      const columns = cloneColumns(actionFormColumns);
-      const column = columns[0];
-      if (column) {
-        column.fieldName = this.isCancelMode ? "作废原因" : "备注";
-        column.required = this.isCancelMode;
-        column.attrs = {
-          ...(column.attrs || {}),
-          placeholder: this.isCancelMode ? "请输入作废原因" : "请输入备注",
-        };
+    noteLabel() {
+      return this.isCancelMode ? "作废原因" : "备注";
+    },
+    notePlaceholder() {
+      return this.isCancelMode ? "请输入作废原因" : "请输入备注";
+    },
+    formRules() {
+      if (!this.isCancelMode) {
+        return {};
       }
-      return columns;
+
+      return {
+        note: [{ required: true, message: "请输入作废原因", trigger: "blur" }],
+      };
     },
   },
   methods: {
@@ -85,9 +81,26 @@ export default {
       this.title = this.isCancelMode ? "作废任务" : "确认完成";
       this.form = normalizeRecordActionForm(this.data || {});
       this.$nextTick(() => {
-        if (this.$refs.form && this.$refs.form.$refs && this.$refs.form.$refs.formRef) {
-          this.$refs.form.$refs.formRef.clearValidate();
+        if (this.$refs.form && this.$refs.form.clearValidate) {
+          this.$refs.form.clearValidate();
         }
+      });
+    },
+    validateForm() {
+      return new Promise((resolve, reject) => {
+        if (!this.$refs.form) {
+          reject(new Error("form not ready"));
+          return;
+        }
+
+        this.$refs.form.validate((valid) => {
+          if (valid) {
+            resolve(this.form);
+            return;
+          }
+
+          reject(new Error("validation failed"));
+        });
       });
     },
     async handleSure() {
@@ -95,7 +108,7 @@ export default {
 
       let formState;
       try {
-        formState = await this.$refs.form.validate();
+        formState = await this.validateForm();
       } catch (error) {
         return;
       }
@@ -131,5 +144,21 @@ export default {
   font-size: 16px;
   font-weight: 600;
   text-align: center;
+}
+
+.record-action-form {
+  ::v-deep {
+    .el-form-item {
+      margin-bottom: 0;
+    }
+
+    .el-form-item__content {
+      width: 100%;
+    }
+
+    .el-textarea__inner {
+      min-height: 96px;
+    }
+  }
 }
 </style>

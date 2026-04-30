@@ -131,6 +131,28 @@ export const tableColumns = [
     align: "center",
     showOverflowTooltip: true,
   },
+  {
+    fieldEnName: "planStatus",
+    fieldName: "任务状态",
+    columnWidth: 110,
+    align: "center",
+    showOverflowTooltip: true,
+    options: PlanStatusEnum,
+  },
+  {
+    fieldEnName: "cancelReason",
+    fieldName: "作废原因",
+    columnWidth: 180,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "remark",
+    fieldName: "备注",
+    columnWidth: 180,
+    align: "center",
+    showOverflowTooltip: true,
+  },
 ];
 
 export const actionColumn = {
@@ -155,16 +177,15 @@ export const actionFormColumns = [
   },
 ];
 
-export const actionablePlanStatusValues = [
+export const completablePlanStatusValues = [
   PlanStatusEnum.PENDING,
   PlanStatusEnum.OVERDUE_PENDING,
 ];
 
 export const cancelablePlanStatusValues = [PlanStatusEnum.OVERDUE_PENDING];
 
-export const highlightPlanStatusValues = [
+export const overdueUnfinishedPlanStatusValues = [
   PlanStatusEnum.OVERDUE_PENDING,
-  PlanStatusEnum.OVERDUE_COMPLETED,
 ];
 
 export default {
@@ -172,7 +193,7 @@ export default {
   tableColumns,
   actionColumn,
   actionFormColumns,
-  actionablePlanStatusValues,
+  completablePlanStatusValues,
   cancelablePlanStatusValues,
-  highlightPlanStatusValues,
+  overdueUnfinishedPlanStatusValues,
 };
