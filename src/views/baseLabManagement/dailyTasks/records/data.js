@@ -42,6 +42,22 @@ export const searchColumns = [
     span: 6,
   },
   {
+    fieldEnName: "createTimeRange",
+    fieldName: "创建日期",
+    type: "datePicker",
+    span: 8,
+    defaultValue: [],
+    attrs: {
+      type: "datetimerange",
+      isRange: true,
+      "range-separator": "至",
+      "start-placeholder": "开始日期",
+      "end-placeholder": "结束日期",
+      "value-format": "yyyy-MM-dd HH:mm:ss",
+      format: "yyyy-MM-dd HH:mm:ss",
+    },
+  },
+  {
     fieldEnName: "assignee",
     fieldName: "指派人",
     type: "select",

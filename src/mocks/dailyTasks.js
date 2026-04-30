@@ -524,6 +524,20 @@ function splitCycleDateList(cycleDate) {
     .filter(Boolean);
 }
 
+function isWithinDateRange(value, start, end) {
+  const text = String(value ?? "");
+
+  if (start && text < String(start)) {
+    return false;
+  }
+
+  if (end && text > String(end)) {
+    return false;
+  }
+
+  return true;
+}
+
 function formatMonthCycleDateLabel(value) {
   const text = String(value ?? "").trim();
   if (!text) {
@@ -659,6 +673,9 @@ function filterMaintenanceRows(payload = {}) {
 }
 
 function filterPlanRows(payload = {}) {
+  const rowStartTime = payload.rowStartTime ?? payload.planStartTime ?? "";
+  const rowEndTime = payload.rowEndTime ?? payload.planEndTime ?? "";
+
   return PLAN_ROWS.filter((row) => {
     if (payload.id && String(row.id) !== String(payload.id)) return false;
     if (payload.taskId && String(row.taskId) !== String(payload.taskId)) return false;
@@ -668,6 +685,7 @@ function filterPlanRows(payload = {}) {
     if (!includesText(row.assignee, payload.assignee)) return false;
     if (payload.taskType && row.taskType !== payload.taskType) return false;
     if (payload.cycleType && row.cycleType !== payload.cycleType) return false;
+    if (!isWithinDateRange(row.planStartTime, rowStartTime, rowEndTime)) return false;
     if (payload.planStatus && row.planStatus !== payload.planStatus) return false;
     return true;
   });

@@ -57,6 +57,15 @@ export default {
     isCancelMode() {
       return this.mode === "cancel";
     },
+    targetStatus() {
+      if (this.isCancelMode) {
+        return "cancelled";
+      }
+
+      return this.data && this.data.planStatus === "overdue_pending"
+        ? "overdue_completed"
+        : "completed";
+    },
     promptText() {
       return this.isCancelMode ? "确认是否作废这条任务？" : "确认是否完成这条任务？";
     },
@@ -115,7 +124,12 @@ export default {
 
       this.formLoading = true;
       try {
-        const payload = buildRecordActionPayload(this.data || {}, this.mode, formState.note || "");
+        const payload = buildRecordActionPayload(
+          this.data || {},
+          this.mode,
+          formState.note || "",
+          this.targetStatus,
+        );
         await callWithErrorMsg(updateDailyTaskRecordStatusApi, payload, () => {
           this.$message.success(this.isCancelMode ? "作废成功" : "完成成功");
           this.$emit("success", payload);
@@ -147,12 +161,21 @@ export default {
 }
 
 .record-action-form {
+  width: 100%;
+
   ::v-deep {
     .el-form-item {
       margin-bottom: 0;
+      width: 100%;
     }
 
     .el-form-item__content {
+      width: auto;
+      min-width: 0;
+    }
+
+    .el-input,
+    .el-textarea {
       width: 100%;
     }
 
