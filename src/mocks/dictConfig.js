@@ -5,7 +5,7 @@ import { withMockDelay } from "./delay";
  *
  * Current confirmed consumers:
  * - src/stores/dict.js -> GET /web/dictConfig/getAllDict
- * - src/components/coustom/custom-select/index.vue -> GET /web/dictConfig/getByDictionaryCode/:code
+ * - src/components/custom/custom-select/index.vue -> GET /web/dictConfig/getByDictionaryCode/:code
  * - src/directives/translate.js -> reads dictionaryCode/configVOList from store
  * - src/views/inspectWorkSettingUpdateProject.vue -> DictStore.getDictName("DEMO", value)
  */

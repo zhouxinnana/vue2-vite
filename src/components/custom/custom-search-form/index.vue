@@ -1,22 +1,16 @@
-﻿<!--
- * @Author:
- * @LastEditors:
- * @FileDescription: 自定义搜索表单组件
--->
 <template>
   <div
     :class="{ 'is-unfold': isUnfold }"
     class="custom-search-form"
     @submit.prevent="$emit('search')"
   >
-    <!-- form 组件 -->
     <customForm
       v-bind="$attrs"
       :columns="columns"
       @change="$emit('change', $event)"
     >
       <template #[item]="data" v-for="item in Object.keys($slots)">
-        <slot :name="item" :data="data"></slot>
+        <slot :name="item" :data="data" />
       </template>
     </customForm>
 
@@ -56,9 +50,6 @@ export default {
     };
   },
   computed: {
-    // isUnfold() {
-    //   return false;
-    // },
     unfoldString() {
       return this.isUnfold ? "展开" : "收起";
     },
