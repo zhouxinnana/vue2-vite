@@ -17,6 +17,7 @@ export const searchColumns = [
     attrs: {
       ...selectProps,
       options: laboratoryOptions,
+      popperAppendToBody: true
     },
   },
   {
@@ -42,12 +43,9 @@ export const searchColumns = [
   {
     fieldEnName: "cycleFrequency",
     fieldName: "周期频率",
-    type: "number",
+    type: "input",
     span: 6,
-    attrs: {
-      min: 1,
-      controls: false,
-    },
+    
   },
   {
     fieldEnName: "taskName",
@@ -140,6 +138,13 @@ export const tableColumns = [
   {
     fieldEnName: "rowUpdateTime",
     fieldName: "更新时间",
+    columnWidth: 170,
+    align: "center",
+    showOverflowTooltip: true,
+  },
+  {
+    fieldEnName: "remark",
+    fieldName: "备注",
     columnWidth: 170,
     align: "center",
     showOverflowTooltip: true,
