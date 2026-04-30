@@ -1,5 +1,5 @@
 <template>
-  <imc-dialog :visible="visible" :title="title" width="880px" class="task-dialog">
+  <imc-dialog :visible="visible" :title="title" width="1100px" class="task-dialog">
     <el-form
       ref="form"
       :model="form"
@@ -356,6 +356,7 @@ export default {
       laboratoryOptions,
       taskTypeOptions,
       cycleTypeOptions,
+      weekDayOptions,
       yearPickerOptions: createYearPickerOptions(),
       yearPickerDefaultValue: createYearPickerDefaultValue(),
     };
@@ -503,6 +504,13 @@ export default {
       .el-date-editor {
         width: 100%;
       }
+
+      .cycle-rule-editor {
+        .cycle-type-select {
+          width: 96px;
+          flex: 0 0 96px;
+        }
+      }
     }
   }
 }
@@ -515,13 +523,9 @@ export default {
 
 .cycle-rule-editor {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 8px;
-}
-
-.cycle-type-select {
-  width: 120px;
 }
 
 .cycle-number {
