@@ -4,50 +4,227 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value ?? {}));
 }
 
-function normalizeNumericValue(value, defaultValue = "") {
+function normalizeIntegerValue(value) {
   if (value === "" || value === null || value === undefined) {
-    return defaultValue;
+    return null;
   }
 
   const numberValue = Number(value);
-  return Number.isNaN(numberValue) ? defaultValue : numberValue;
+  if (!Number.isFinite(numberValue) || !Number.isInteger(numberValue)) {
+    return null;
+  }
+
+  return numberValue;
 }
 
-function normalizeCycleDateValue(cycleType, cycleDate) {
-  if (cycleType === "WEEK") {
-    if (Array.isArray(cycleDate)) {
-      return cycleDate.filter(Boolean);
-    }
-    if (!cycleDate) {
-      return [];
-    }
-    return String(cycleDate)
-      .split(",")
+function normalizePositiveIntegerValue(value, defaultValue = 1) {
+  const numberValue = normalizeIntegerValue(value);
+  return numberValue !== null && numberValue >= 1 ? numberValue : defaultValue;
+}
+
+function normalizeNonNegativeIntegerValue(value, defaultValue = 0) {
+  const numberValue = normalizeIntegerValue(value);
+  return numberValue !== null && numberValue >= 0 ? numberValue : defaultValue;
+}
+
+function getPositiveIntegerValue(value) {
+  const numberValue = normalizeIntegerValue(value);
+  return numberValue !== null && numberValue >= 1 ? numberValue : null;
+}
+
+function splitCycleDateText(value) {
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (value === "" || value === null || value === undefined) {
+    return [];
+  }
+
+  if (typeof value === "string") {
+    return value
+      .split(/[,\n，、]+/)
       .map((item) => item.trim())
       .filter(Boolean);
   }
 
-  if (Array.isArray(cycleDate)) {
-    return cycleDate[0] || "";
+  return [value];
+}
+
+function normalizeWeekCycleDateValue(cycleDate) {
+  return splitCycleDateText(cycleDate)
+    .map((item) => String(item).trim())
+    .filter(Boolean);
+}
+
+function normalizeMonthCycleDateItem(value) {
+  if (value === "" || value === null || value === undefined) {
+    return "";
   }
 
-  return cycleDate || "";
+  if (typeof value === "number") {
+    return value >= 1 && value <= 31 ? value : String(value);
+  }
+
+  const text = String(value).trim();
+  if (!text) {
+    return "";
+  }
+
+  if (text === "最后一天" || text === "月底" || text === "月末") {
+    return 31;
+  }
+
+  const match = text.match(/(\d{1,2})/);
+  if (match) {
+    const numberValue = Number(match[1]);
+    if (numberValue >= 1 && numberValue <= 31) {
+      return numberValue;
+    }
+  }
+
+  return text;
+}
+
+function normalizeMonthCycleDateValue(cycleDate) {
+  return splitCycleDateText(cycleDate)
+    .map((item) => normalizeMonthCycleDateItem(item))
+    .filter((item) => item !== "");
+}
+
+function normalizeYearCycleDateItem(value) {
+  if (value === "" || value === null || value === undefined) {
+    return "";
+  }
+
+  const text = String(value).trim();
+  if (!text) {
+    return "";
+  }
+
+  const date = dayjs(text);
+  if (date.isValid()) {
+    return date.format("YYYY-MM-DD");
+  }
+
+  return text;
+}
+
+function normalizeYearCycleDateValue(cycleDate) {
+  return splitCycleDateText(cycleDate)
+    .map((item) => normalizeYearCycleDateItem(item))
+    .filter(Boolean);
+}
+
+function normalizeCycleDateValue(cycleType, cycleDate) {
+  if (cycleType === "WEEK") {
+    return normalizeWeekCycleDateValue(cycleDate);
+  }
+
+  if (cycleType === "MONTH") {
+    return normalizeMonthCycleDateValue(cycleDate);
+  }
+
+  if (cycleType === "YEAR") {
+    return normalizeYearCycleDateValue(cycleDate);
+  }
+
+  return [];
+}
+
+function serializeMonthCycleDateItem(value) {
+  const normalized = normalizeMonthCycleDateItem(value);
+  return normalized === "" ? "" : String(normalized);
+}
+
+function serializeYearCycleDateItem(value) {
+  if (value === "" || value === null || value === undefined) {
+    return "";
+  }
+
+  const text = String(value).trim();
+  if (!text) {
+    return "";
+  }
+
+  const date = dayjs(text);
+  if (date.isValid()) {
+    return date.format("YYYY-MM-DD");
+  }
+
+  return text;
 }
 
 function serializeCycleDateValue(cycleType, cycleDate) {
-  if (Array.isArray(cycleDate)) {
-    return cycleDate.filter(Boolean).join(",");
-  }
-
   if (cycleType === "DAY") {
     return "";
   }
 
-  return cycleDate || "";
+  const values = Array.isArray(cycleDate) ? cycleDate : splitCycleDateText(cycleDate);
+  return values
+    .map((item) => {
+      if (cycleType === "MONTH") {
+        return serializeMonthCycleDateItem(item);
+      }
+
+      if (cycleType === "YEAR") {
+        return serializeYearCycleDateItem(item);
+      }
+
+      return String(item ?? "").trim();
+    })
+    .filter(Boolean)
+    .join(",");
 }
 
 function formatDateTime(value) {
   return dayjs(value || undefined).format("YYYY-MM-DD HH:mm:ss");
+}
+
+function formatMonthCycleDateSummaryItem(value) {
+  const normalized = normalizeMonthCycleDateItem(value);
+  return normalized === "" ? "" : String(normalized);
+}
+
+function formatYearCycleDateSummaryItem(value) {
+  if (value === "" || value === null || value === undefined) {
+    return "";
+  }
+
+  const text = String(value).trim();
+  if (!text) {
+    return "";
+  }
+
+  const date = dayjs(text);
+  if (date.isValid()) {
+    return date.format("M月D日");
+  }
+
+  return text;
+}
+
+function formatCycleDateSummaryValue(cycleType, cycleDate) {
+  const values = Array.isArray(cycleDate) ? cycleDate : splitCycleDateText(cycleDate);
+  const list = values.filter((item) => item !== "" && item !== null && item !== undefined);
+
+  if (!list.length) {
+    return "";
+  }
+
+  if (cycleType === "WEEK") {
+    return list.map((item) => String(item).trim()).filter(Boolean).join(", ");
+  }
+
+  if (cycleType === "MONTH") {
+    return list.map((item) => formatMonthCycleDateSummaryItem(item)).filter(Boolean).join(", ");
+  }
+
+  if (cycleType === "YEAR") {
+    return list.map((item) => formatYearCycleDateSummaryItem(item)).filter(Boolean).join(", ");
+  }
+
+  return "";
 }
 
 export function createEmptyTaskForm() {
@@ -62,7 +239,7 @@ export function createEmptyTaskForm() {
     cycleRule: "",
     cycleType: "DAY",
     cycleFrequency: 1,
-    cycleDate: "",
+    cycleDate: [],
     cycleCount: 1,
     executionDuration: 1,
     startTime: "09:00:00",
@@ -103,17 +280,10 @@ export function parseStartTimeValue(value) {
 
 export function buildCycleRuleSummary(form = {}) {
   const cycleType = form.cycleType || "";
-  const cycleFrequency = Number(form.cycleFrequency);
-  const cycleCount = Number(form.cycleCount);
-  const cycleDateValue = Array.isArray(form.cycleDate)
-    ? form.cycleDate.join("、")
-    : String(form.cycleDate || "");
+  const cycleFrequency = getPositiveIntegerValue(form.cycleFrequency);
+  const cycleCount = getPositiveIntegerValue(form.cycleCount);
 
-  if (!cycleType || !cycleFrequency || !cycleCount) {
-    return "";
-  }
-
-  if (cycleType !== "DAY" && !cycleDateValue) {
+  if (!cycleType || cycleFrequency === null || cycleCount === null) {
     return "";
   }
 
@@ -132,18 +302,22 @@ export function buildCycleRuleSummary(form = {}) {
 
   const typeLabel = typeLabelMap[cycleType] || "周期";
   const unitLabel = unitLabelMap[cycleType] || "次";
-  const frequencyText =
-    cycleType === "DAY" && cycleFrequency === 1
-      ? "每天"
-      : cycleFrequency === 1
-        ? `${typeLabel}执行`
-        : `每${cycleFrequency}${unitLabel}执行`;
+  const baseSummary = `${typeLabel}，每 ${cycleFrequency} ${unitLabel} ${cycleCount} 频次`;
 
   if (cycleType === "DAY") {
-    return `${frequencyText}，共执行${cycleCount}次`;
+    return baseSummary;
   }
 
-  return `${frequencyText}，执行日期 ${cycleDateValue}，共执行${cycleCount}次`;
+  const cycleDateText = formatCycleDateSummaryValue(cycleType, form.cycleDate);
+  if (cycleType === "YEAR") {
+    return cycleDateText ? `${baseSummary}，${typeLabel}：${cycleDateText}` : baseSummary;
+  }
+
+  if (!cycleDateText) {
+    return "";
+  }
+
+  return `${baseSummary}，${typeLabel}：${cycleDateText}`;
 }
 
 export function normalizeTaskForm(source = {}) {
@@ -153,11 +327,11 @@ export function normalizeTaskForm(source = {}) {
   };
 
   form.cycleType = form.cycleType || "DAY";
-  form.cycleFrequency = normalizeNumericValue(form.cycleFrequency, 1);
-  form.cycleCount = normalizeNumericValue(form.cycleCount, 1);
-  form.executionDuration = normalizeNumericValue(form.executionDuration, 1);
-  form.planRemindHours = normalizeNumericValue(form.planRemindHours, 24);
-  form.taskRemindHours = normalizeNumericValue(form.taskRemindHours, 24);
+  form.cycleFrequency = normalizePositiveIntegerValue(form.cycleFrequency, 1);
+  form.cycleCount = normalizePositiveIntegerValue(form.cycleCount, 1);
+  form.executionDuration = normalizePositiveIntegerValue(form.executionDuration, 1);
+  form.planRemindHours = normalizeNonNegativeIntegerValue(form.planRemindHours, 24);
+  form.taskRemindHours = normalizeNonNegativeIntegerValue(form.taskRemindHours, 24);
   form.startTime = formatStartTimeValue(source.startTime ?? form.startTime);
   form.cycleDate = normalizeCycleDateValue(form.cycleType, source.cycleDate ?? form.cycleDate);
   form.cycleRule = buildCycleRuleSummary(form);
@@ -169,11 +343,11 @@ export function buildTaskPayload(form = {}) {
 
   payload.startTime = parseStartTimeValue(payload.startTime);
   payload.cycleType = payload.cycleType || "DAY";
-  payload.cycleFrequency = normalizeNumericValue(payload.cycleFrequency, 1);
-  payload.cycleCount = normalizeNumericValue(payload.cycleCount, 1);
-  payload.executionDuration = normalizeNumericValue(payload.executionDuration, 1);
-  payload.planRemindHours = normalizeNumericValue(payload.planRemindHours, 24);
-  payload.taskRemindHours = normalizeNumericValue(payload.taskRemindHours, 24);
+  payload.cycleFrequency = normalizePositiveIntegerValue(payload.cycleFrequency, 1);
+  payload.cycleCount = normalizePositiveIntegerValue(payload.cycleCount, 1);
+  payload.executionDuration = normalizePositiveIntegerValue(payload.executionDuration, 1);
+  payload.planRemindHours = normalizeNonNegativeIntegerValue(payload.planRemindHours, 24);
+  payload.taskRemindHours = normalizeNonNegativeIntegerValue(payload.taskRemindHours, 24);
   payload.cycleDate = serializeCycleDateValue(payload.cycleType, payload.cycleDate);
   payload.cycleRule = undefined;
 

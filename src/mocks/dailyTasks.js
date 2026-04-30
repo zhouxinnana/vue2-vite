@@ -373,11 +373,64 @@ function createTaskNo(taskId) {
   return `JCRW${String(taskId).padStart(3, "0")}`;
 }
 
-function formatCycleDate(cycleDate) {
+function splitCycleDateList(cycleDate) {
   if (Array.isArray(cycleDate)) {
-    return cycleDate.join("、");
+    return cycleDate;
   }
-  return cycleDate || "";
+
+  if (!cycleDate) {
+    return [];
+  }
+
+  return String(cycleDate)
+    .split(/[,\n，、]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function formatMonthCycleDateLabel(value) {
+  const text = String(value ?? "").trim();
+  if (!text) {
+    return "";
+  }
+
+  const match = text.match(/(\d{1,2})/);
+  if (match) {
+    return String(Number(match[1]));
+  }
+
+  return text;
+}
+
+function formatYearCycleDateLabel(value) {
+  const text = String(value ?? "").trim();
+  if (!text) {
+    return "";
+  }
+
+  const date = dayjs(text);
+  if (date.isValid()) {
+    return `${date.month() + 1}月${date.date()}日`;
+  }
+
+  return text;
+}
+
+function formatCycleDate(cycleType, cycleDate) {
+  const list = splitCycleDateList(cycleDate);
+  if (!list.length) {
+    return "";
+  }
+
+  if (cycleType === "YEAR") {
+    return list.map((item) => formatYearCycleDateLabel(item)).filter(Boolean).join("、");
+  }
+
+  if (cycleType === "MONTH") {
+    return list.map((item) => formatMonthCycleDateLabel(item)).filter(Boolean).join("、");
+  }
+
+  return list.join("、");
 }
 
 function cloneTaskRow(task) {
@@ -616,7 +669,7 @@ const MAINTENANCE_EXPORT_COLUMNS = [
   { label: "任务类别", value: (row) => getTaskTypeLabel(row.taskType) },
   { label: "周期类型", value: (row) => getCycleTypeLabel(row.cycleType) },
   { label: "周期频率", value: (row) => row.cycleFrequency },
-  { label: "执行日期", value: (row) => formatCycleDate(row.cycleDate) },
+  { label: "执行日期", value: (row) => formatCycleDate(row.cycleType, row.cycleDate) },
   { label: "周期频次", value: (row) => row.cycleCount },
   { label: "单次任务执行时长", value: (row) => `${row.executionDuration}h` },
   { label: "计划到期提醒", value: (row) => `${row.planRemindHours}h` },

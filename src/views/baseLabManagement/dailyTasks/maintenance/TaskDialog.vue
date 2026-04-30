@@ -1,139 +1,266 @@
 <template>
   <imc-dialog :visible="visible" :title="title" width="880px" class="task-dialog">
-    <customForm
+    <el-form
       ref="form"
-      v-model="form"
-      :columns="formColumns"
-      :span="12"
-      :gutter="20"
+      :model="form"
+      :rules="formRules"
       label-width="150px"
-      @change="handleFormChange"
+      class="task-form"
     >
-      <template #cycleRule>
-        <div class="cycle-rule-editor">
-          <el-select
-            v-model="form.cycleType"
-            class="cycle-type-select"
-            placeholder="请选择"
-            @change="handleCycleTypeChange"
-          >
-            <el-option
-              v-for="item in cycleTypeOptions"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
-          </el-select>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="任务名称" prop="taskName">
+            <el-input v-model="form.taskName" placeholder="请输入任务名称" />
+          </el-form-item>
+        </el-col>
 
-          <span class="rule-text">每</span>
-
-          <el-input-number
-            v-model="form.cycleFrequency"
-            class="cycle-number"
-            :min="1"
-            :controls="false"
-            @change="syncCycleRule"
-          />
-
-          <span class="rule-text">{{ cycleFrequencyUnitLabel }}</span>
-
-          <template v-if="form.cycleType !== 'DAY'">
+        <el-col :span="12">
+          <el-form-item label="指派人" prop="assignee">
             <el-select
-              v-if="form.cycleType === 'WEEK'"
-              v-model="form.cycleDate"
-              class="cycle-date-select"
-              multiple
-              collapse-tags
-              placeholder="请选择周几"
-              @change="syncCycleRule"
+              v-model="form.assignee"
+              placeholder="请选择指派人"
+              :popper-append-to-body="false"
             >
               <el-option
-                v-for="item in weekDayOptions"
+                v-for="item in assigneeOptions"
                 :key="item.value"
                 :label="item.label"
                 :value="item.value"
               />
             </el-select>
+          </el-form-item>
+        </el-col>
 
-            <el-date-picker
-              v-else
-              v-model="form.cycleDate"
-              class="cycle-date-picker"
-              type="date"
-              value-format="yyyy-MM-dd"
-              format="yyyy-MM-dd"
-              placeholder="请选择日期"
-              @change="syncCycleRule"
+        <el-col :span="12">
+          <el-form-item label="所属实验室" prop="laboratory">
+            <el-select
+              v-model="form.laboratory"
+              placeholder="请选择所属实验室"
+              :popper-append-to-body="false"
+            >
+              <el-option
+                v-for="item in laboratoryOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="12">
+          <el-form-item label="任务类别" prop="taskType">
+            <el-select
+              v-model="form.taskType"
+              placeholder="请选择任务类别"
+              :popper-append-to-body="false"
+            >
+              <el-option
+                v-for="item in taskTypeOptions"
+                :key="item.value"
+                :label="item.label"
+                :value="item.value"
+              />
+            </el-select>
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="24">
+          <el-form-item label="周期规则配置" prop="cycleRule" class="cycle-rule-item">
+            <div class="cycle-rule-body">
+              <div class="cycle-rule-editor">
+                <el-select
+                  v-model="form.cycleType"
+                  class="cycle-type-select"
+                  placeholder="请选择"
+                  :popper-append-to-body="false"
+                  @change="handleCycleTypeChange"
+                >
+                  <el-option
+                    v-for="item in cycleTypeOptions"
+                    :key="item.value"
+                    :label="item.label"
+                    :value="item.value"
+                  />
+                </el-select>
+
+                <span class="rule-text">每</span>
+
+                <el-input-number
+                  v-model="form.cycleFrequency"
+                  class="cycle-number"
+                  :min="1"
+                  :controls="false"
+                  placeholder="1"
+                  @change="syncCycleRule"
+                />
+
+                <span class="rule-text">{{ cycleFrequencySuffixLabel }}</span>
+
+                <template v-if="form.cycleType !== 'DAY'">
+                  <span class="rule-text">{{ cycleDateLabel }}</span>
+
+                  <el-select
+                    v-if="form.cycleType === 'WEEK'"
+                    v-model="form.cycleDate"
+                    class="cycle-date-select"
+                    multiple
+                    collapse-tags
+                    placeholder="请选择周几"
+                    :popper-append-to-body="false"
+                    @change="syncCycleRule"
+                  >
+                    <el-option
+                      v-for="item in weekDayOptions"
+                      :key="item.value"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+
+                  <el-select
+                    v-else-if="form.cycleType === 'MONTH'"
+                    v-model="form.cycleDate"
+                    class="cycle-date-select"
+                    multiple
+                    collapse-tags
+                    placeholder="请选择日期"
+                    :popper-append-to-body="false"
+                    @change="syncCycleRule"
+                  >
+                    <el-option
+                      v-for="item in monthDateOptions"
+                      :key="`month-${item.value}`"
+                      :label="item.label"
+                      :value="item.value"
+                    />
+                  </el-select>
+
+                  <el-date-picker
+                    v-else
+                    v-model="form.cycleDate"
+                    class="cycle-date-picker"
+                    type="dates"
+                    value-format="yyyy-MM-dd"
+                    format="M月d日"
+                    placeholder="请选择日期"
+                    clearable
+                    :popper-append-to-body="false"
+                    :picker-options="yearPickerOptions"
+                    :default-value="yearPickerDefaultValue"
+                    @change="syncCycleRule"
+                  />
+                </template>
+
+                <el-input-number
+                  v-model="form.cycleCount"
+                  class="cycle-number"
+                  :min="1"
+                  :controls="false"
+                  placeholder="1"
+                  @change="syncCycleRule"
+                />
+
+                <span class="rule-text">频次</span>
+              </div>
+
+              <div class="cycle-summary" :class="{ empty: !cycleRuleSummary }">
+                {{ cycleRuleSummary || cycleRulePlaceholder }}
+              </div>
+
+              <div v-if="showMonthWarning" class="cycle-warning">
+                提示：31 日在部分月份中不存在，请确认实际生效日期。
+              </div>
+
+              <div class="cycle-hint">
+                {{ cycleTypeHint }}
+              </div>
+            </div>
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="12">
+          <el-form-item label="单次任务执行时长" prop="executionDuration">
+            <div class="inline-unit-field">
+              <el-input-number
+                v-model="form.executionDuration"
+                :min="1"
+                :controls="false"
+                class="inline-number"
+                @change="syncCycleRule"
+              />
+              <span class="unit-text">h</span>
+            </div>
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="12">
+          <el-form-item label="单次任务开始时间" prop="startTime">
+            <el-time-picker
+              v-model="form.startTime"
+              placeholder="请选择开始时间"
+              format="HH:mm:ss"
+              value-format="HH:mm:ss"
+              clearable
+              :editable="false"
+              :popper-append-to-body="false"
             />
-          </template>
+          </el-form-item>
+        </el-col>
 
-          <span class="rule-text">频次</span>
+        <el-col :span="12">
+          <el-form-item label="计划到期提醒" prop="planRemindHours">
+            <div class="inline-unit-field">
+              <el-input-number
+                v-model="form.planRemindHours"
+                :min="0"
+                :controls="false"
+                class="inline-number"
+              />
+              <span class="unit-text">h</span>
+            </div>
+          </el-form-item>
+        </el-col>
 
-          <el-input-number
-            v-model="form.cycleCount"
-            class="cycle-number"
-            :min="1"
-            :controls="false"
-            @change="syncCycleRule"
-          />
+        <el-col :span="12">
+          <el-form-item label="任务到期提醒" prop="taskRemindHours">
+            <div class="inline-unit-field">
+              <el-input-number
+                v-model="form.taskRemindHours"
+                :min="0"
+                :controls="false"
+                class="inline-number"
+              />
+              <span class="unit-text">h</span>
+            </div>
+          </el-form-item>
+        </el-col>
 
-          <span class="rule-text">次</span>
-        </div>
-
-        <div class="cycle-summary" :class="{ empty: !cycleRuleSummary }">
-          {{ cycleRuleSummary || cycleRulePlaceholder }}
-        </div>
-
-        <div class="cycle-hint">
-          {{ cycleTypeHint }}
-        </div>
-      </template>
-
-      <template #executionDuration>
-        <div class="inline-unit-field">
-          <el-input-number
-            v-model="form.executionDuration"
-            :min="1"
-            :controls="false"
-            class="inline-number"
-            @change="syncCycleRule"
-          />
-          <span class="unit-text">h</span>
-        </div>
-      </template>
-
-      <template #planRemindHours>
-        <div class="inline-unit-field">
-          <el-input-number
-            v-model="form.planRemindHours"
-            :min="0"
-            :controls="false"
-            class="inline-number"
-          />
-          <span class="unit-text">h</span>
-        </div>
-      </template>
-
-      <template #taskRemindHours>
-        <div class="inline-unit-field">
-          <el-input-number
-            v-model="form.taskRemindHours"
-            :min="0"
-            :controls="false"
-            class="inline-number"
-          />
-          <span class="unit-text">h</span>
-        </div>
-      </template>
-    </customForm>
+        <el-col :span="24">
+          <el-form-item label="备注" prop="remark">
+            <el-input
+              v-model="form.remark"
+              type="textarea"
+              :rows="3"
+              resize="none"
+              placeholder="请输入备注"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+    </el-form>
   </imc-dialog>
 </template>
 
 <script>
 import { BaseDialog } from "@/mixins";
-import customForm from "@/components/custom/custom-form/index.vue";
-import { cycleTypeOptions, weekDayOptions } from "@/constants/dailyTasks";
-import { taskFormColumns } from "./data";
+import {
+  assigneeOptions,
+  laboratoryOptions,
+  taskTypeOptions,
+  cycleTypeOptions,
+  weekDayOptions,
+} from "@/constants/dailyTasks";
 import {
   buildCycleRuleSummary,
   buildTaskPayload,
@@ -146,21 +273,73 @@ import {
 } from "@/api/baseLabManagement/dailyTasks";
 import { callWithErrorMsg } from "@/utils";
 
-function cloneColumns(columns) {
-  return columns.map((column) => ({
-    ...column,
-    attrs: column.attrs ? { ...column.attrs } : column.attrs,
-    rules: Array.isArray(column.rules)
-      ? column.rules.map((rule) => ({ ...rule }))
-      : column.rules,
-  }));
+function createFormRules() {
+  return {
+    taskName: [{ required: true, message: "请输入任务名称", trigger: "blur" }],
+    assignee: [{ required: true, message: "请选择指派人", trigger: "change" }],
+    laboratory: [{ required: true, message: "请选择所属实验室", trigger: "change" }],
+    taskType: [{ required: true, message: "请选择任务类别", trigger: "change" }],
+    cycleRule: [
+      {
+        required: true,
+        message: "请完善周期类型、频率、执行日期和频次规则配置",
+        trigger: "change",
+      },
+    ],
+    executionDuration: [
+      { required: true, message: "请输入单次任务执行时长", trigger: "change" },
+    ],
+    startTime: [
+      { required: true, message: "请选择单次任务开始时间", trigger: "change" },
+    ],
+    planRemindHours: [
+      { required: true, message: "请输入计划到期提醒", trigger: "change" },
+    ],
+    taskRemindHours: [
+      { required: true, message: "请输入任务到期提醒", trigger: "change" },
+    ],
+  };
+}
+
+function createMonthDateOptions(selectedValues = []) {
+  const options = Array.from({ length: 31 }, (_, index) => {
+    const value = index + 1;
+    return {
+      label: String(value),
+      value,
+    };
+  });
+
+  selectedValues.forEach((value) => {
+    const exists = options.some((item) => String(item.value) === String(value));
+    if (!exists && value !== null && value !== undefined && String(value).trim()) {
+      options.push({
+        label: String(value),
+        value,
+      });
+    }
+  });
+
+  return options;
+}
+
+function createYearPickerOptions() {
+  const currentYear = new Date().getFullYear();
+
+  return {
+    disabledDate(date) {
+      return date.getFullYear() !== currentYear;
+    },
+  };
+}
+
+function createYearPickerDefaultValue() {
+  const currentYear = new Date().getFullYear();
+  return new Date(currentYear, 0, 1);
 }
 
 export default {
   name: "TaskDialog",
-  components: {
-    customForm,
-  },
   mixins: [BaseDialog],
   props: {
     data: {
@@ -171,17 +350,21 @@ export default {
   data() {
     return {
       form: createEmptyTaskForm(),
+      formRules: createFormRules(),
       formLoading: false,
+      assigneeOptions,
+      laboratoryOptions,
+      taskTypeOptions,
+      cycleTypeOptions,
+      yearPickerOptions: createYearPickerOptions(),
+      yearPickerDefaultValue: createYearPickerDefaultValue(),
     };
   },
   computed: {
-    formColumns() {
-      return cloneColumns(taskFormColumns);
-    },
     cycleRuleSummary() {
       return buildCycleRuleSummary(this.form);
     },
-    cycleFrequencyUnitLabel() {
+    cycleFrequencySuffixLabel() {
       const unitMap = {
         DAY: "天/次",
         WEEK: "周/次",
@@ -190,15 +373,34 @@ export default {
       };
       return unitMap[this.form.cycleType] || "次";
     },
+    cycleDateLabel() {
+      const labelMap = {
+        WEEK: "每周",
+        MONTH: "每月",
+        YEAR: "每年",
+      };
+      return labelMap[this.form.cycleType] || "";
+    },
+    monthDateOptions() {
+      return createMonthDateOptions(this.form.cycleDate);
+    },
+    showMonthWarning() {
+      if (this.form.cycleType !== "MONTH") {
+        return false;
+      }
+
+      const values = Array.isArray(this.form.cycleDate) ? this.form.cycleDate : [];
+      return values.some((value) => String(value) === "31");
+    },
     cycleRulePlaceholder() {
       return "请完善周期类型、频率、执行日期和频次规则配置";
     },
     cycleTypeHint() {
       const hintMap = {
-        DAY: "每天模式不需要选择执行日期，填写频率和频次后会自动生成规则描述。",
-        WEEK: "每周模式支持多选周几，适合周一到周日中的多个执行日。",
-        MONTH: "每月模式请选择月内的执行日期，例如每月最后一天或具体日期。",
-        YEAR: "每年模式请选择对应的执行日期，保存后会生成周期规则。",
+        DAY: "每天模式只需配置间隔和频次，执行日期不展示。",
+        WEEK: "每周模式支持多选周一到周日，至少选择一个执行日。",
+        MONTH: "每月模式支持选择 1~31 的多个日期，选择 31 日时会提示部分月份可能不存在该日期。",
+        YEAR: "每年模式可不选日期，也可以选择多个当前年日期，日期选择器仅限当前年。",
       };
       return hintMap[this.form.cycleType] || "";
     },
@@ -207,32 +409,54 @@ export default {
     onShow() {
       this.title = this.data && this.data.id ? "编辑日常任务" : "新增日常任务";
       this.form = normalizeTaskForm(this.data || {});
+
       this.$nextTick(() => {
-        if (this.$refs.form && this.$refs.form.$refs && this.$refs.form.$refs.formRef) {
-          this.$refs.form.$refs.formRef.clearValidate();
+        if (this.$refs.form) {
+          this.$refs.form.clearValidate();
         }
       });
     },
-    handleFormChange({ column, value }) {
-      if (column.fieldEnName === "cycleType") {
-        this.handleCycleTypeChange(value);
-      }
+    handleCycleTypeChange() {
+      this.form.cycleFrequency = 1;
+      this.form.cycleDate = [];
+      this.form.cycleCount = 1;
+      this.syncCycleRule(false);
+
+      this.$nextTick(() => {
+        if (this.$refs.form && this.$refs.form.clearValidate) {
+          this.$refs.form.clearValidate("cycleRule");
+        }
+      });
     },
-    handleCycleTypeChange(nextType) {
-      if (nextType === "WEEK") {
-        this.form.cycleDate = Array.isArray(this.form.cycleDate)
-          ? this.form.cycleDate
-          : [];
-      } else if (nextType === "DAY") {
-        this.form.cycleDate = "";
-      } else if (Array.isArray(this.form.cycleDate)) {
-        this.form.cycleDate = this.form.cycleDate[0] || "";
+    syncCycleRule(validate = true) {
+      this.form.cycleRule = buildCycleRuleSummary(this.form);
+
+      if (!validate) {
+        return;
       }
 
-      this.syncCycleRule();
+      this.$nextTick(() => {
+        if (this.$refs.form && this.$refs.form.validateField) {
+          this.$refs.form.validateField("cycleRule");
+        }
+      });
     },
-    syncCycleRule() {
-      this.form.cycleRule = buildCycleRuleSummary(this.form);
+    validateForm() {
+      return new Promise((resolve, reject) => {
+        if (!this.$refs.form) {
+          reject(new Error("form not ready"));
+          return;
+        }
+
+        this.$refs.form.validate((valid) => {
+          if (valid) {
+            resolve(this.form);
+            return;
+          }
+
+          reject(new Error("validation failed"));
+        });
+      });
     },
     async handleSure() {
       if (this.formLoading) return;
@@ -241,7 +465,7 @@ export default {
 
       let formState;
       try {
-        formState = await this.$refs.form.validate();
+        formState = await this.validateForm();
       } catch (error) {
         return;
       }
@@ -272,7 +496,21 @@ export default {
     .el-dialog__body {
       padding-top: 12px;
     }
+
+    .task-form {
+      .el-input,
+      .el-select,
+      .el-date-editor {
+        width: 100%;
+      }
+    }
   }
+}
+
+.cycle-rule-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .cycle-rule-editor {
@@ -295,7 +533,7 @@ export default {
 }
 
 .cycle-date-picker {
-  width: 220px;
+  width: 240px;
 }
 
 .rule-text {
@@ -304,7 +542,6 @@ export default {
 }
 
 .cycle-summary {
-  margin-top: 12px;
   min-height: 40px;
   border: 1px solid #8bc34a;
   border-radius: 4px;
@@ -325,8 +562,13 @@ export default {
   }
 }
 
+.cycle-warning {
+  color: #e6a23c;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
 .cycle-hint {
-  margin-top: 8px;
   color: #909399;
   font-size: 12px;
   line-height: 1.6;
