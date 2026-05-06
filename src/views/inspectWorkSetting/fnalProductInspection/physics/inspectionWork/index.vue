@@ -26,22 +26,24 @@
         </ImcUnderlineTabs>
 
         <div class="inspection-work-main">
-          <el-radio-group
-            v-model="inspectType"
-            class="inspect-type-tabs"
-            @change="handleInspectTypeChange"
-          >
-            <el-radio v-for="item in inspectTypeTabs" :key="item.value" :label="item.value">
-              {{ item.label }}
-            </el-radio>
-          </el-radio-group>
-
           <customSearchForm
             v-model="query"
             :columns="searchColumns"
             @search="handleSearch"
             @reset="handleReset"
-          />
+          >
+            <template #extra>
+              <el-radio-group
+                v-model="inspectType"
+                class="inspect-type-tabs"
+                @change="handleInspectTypeChange"
+              >
+                <el-radio v-for="item in inspectTypeTabs" :key="item.value" :label="item.value">
+                  {{ item.label }}
+                </el-radio>
+              </el-radio-group>
+            </template>
+          </customSearchForm>
 
           <div class="tool-wrapp">
             <div class="table-header-button">
@@ -109,12 +111,12 @@ import {
   DEFAULT_EXPERIMENT_PROJECT,
   DEFAULT_INSPECT_TYPE,
   DEFAULT_ROLL_TYPE,
-  INSPECTION_WORK_SEARCH_COLUMNS,
   INSPECT_TYPE_OPTIONS,
   ROLL_TYPE_OPTIONS,
   buildExperimentProjectTabs,
 } from "./constants/index.js";
 import { INSPECTION_WORK_TABLE_COLUMNS } from "./constants/columns.js";
+import { formData as INSPECTION_WORK_SEARCH_COLUMNS } from "./data.js";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import RetentionDialog from "./RetentionDialog.vue";
@@ -164,14 +166,13 @@ export default {
       this.tableRef?.clearSelection?.();
     },
     buildQueryPayload() {
-      const payload = { ...this.query };
-      const range = Array.isArray(payload.inspectionTimeRange) ? payload.inspectionTimeRange : [];
-      delete payload.inspectionTimeRange;
-
       return {
-        ...payload,
-        inspectionTimeStart: range[0],
-        inspectionTimeEnd: range[1],
+        entrustCode: this.query.entrustmentCode || "",
+        steelGrade: this.query.steelGrade || "",
+        batchNo: this.query.batchNo || "",
+        makeNo: this.query.coilNumber || "",
+        makeCode: this.query.samplePreparationCode || "",
+        testCategory: this.query.testCategory || "",
       };
     },
     loadExperimentProjectCount() {
@@ -236,9 +237,8 @@ export default {
     },
     handleReset() {
       this.query = {};
-      this.clearSelection();
-      this.pageNum = 1;
-      return this.updateTable();
+      this.inspectType = DEFAULT_INSPECT_TYPE;
+      return this.refreshWorkData({ resetPage: true });
     },
     handleBatchSubmit() {
       return this.handleSubmit(this.selectedRows, "批量提交");
@@ -366,7 +366,9 @@ export default {
 }
 
 .inspect-type-tabs {
-  margin-bottom: 12px;
+  display: flex;
+  gap: 28px;
+  margin: 8px 0 12px;
 }
 
 .tool-wrapp {

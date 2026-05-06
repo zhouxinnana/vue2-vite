@@ -5,10 +5,13 @@ import {
   ROLL_TYPE_OPTIONS,
   SAMPLE_STATUS_OPTIONS,
 } from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionWork/constants/index.js";
+import { TestCategoryEnum } from "../constants/finalProductInspection";
 
 const PROJECT_LABEL_MAP = Object.fromEntries(
   EXPERIMENT_PROJECT_OPTIONS.map((item) => [String(item.value), item.label]),
 );
+const STEEL_GRADE_VALUES = ["Q235B", "Q355B", "SPHC", "DC01", "HC340LA", "HC420LA"];
+const TEST_CATEGORY_VALUES = (TestCategoryEnum.options || []).map((item) => item.value);
 const SAMPLE_STATUS_PENDING = SAMPLE_STATUS_OPTIONS[0]?.value || "1";
 const SAMPLE_STATUS_SUBMITTED = SAMPLE_STATUS_OPTIONS[1]?.value || "2";
 const SAMPLE_STATUS_RETURNED = SAMPLE_STATUS_OPTIONS[2]?.value || "4";
@@ -77,6 +80,8 @@ function buildMockRows() {
             experimentProject: String(project.value),
             experimentProjectName: project.label,
             experimentType: `${project.label}-${seq === 1 ? "标准" : "复核"}`,
+            steelGrade: STEEL_GRADE_VALUES[(rollIndex + projectIndex + seq - 1) % STEEL_GRADE_VALUES.length],
+            testCategory: TEST_CATEGORY_VALUES[(projectIndex + seq - 1) % TEST_CATEGORY_VALUES.length] || "",
             entrustDept: inspectIndex === 1 ? "1" : "2",
             entrustDeptCode: `ED-${rollIndex + 1}${inspectIndex + 1}${projectIndex + 1}`,
             entrustCode: `EC-${rollType.value}${inspectType.value}${project.value}${seq}`,
@@ -182,6 +187,8 @@ function filterRowsForPage(payload = {}, experimentProject, inspectType, rollTyp
     if (String(row.inspectType) !== String(inspectType)) return false;
     if (String(row.rollType) !== String(rollType)) return false;
     if (!includesText(row.entrustCode, payload.entrustCode)) return false;
+    if (!includesText(row.steelGrade, payload.steelGrade)) return false;
+    if (!includesText(row.testCategory, payload.testCategory)) return false;
     if (!includesText(row.entrustDept, payload.entrustDept)) return false;
     if (!includesText(row.entrustDeptCode, payload.entrustDeptCode)) return false;
     if (!includesText(row.makeNo, payload.makeNo)) return false;
