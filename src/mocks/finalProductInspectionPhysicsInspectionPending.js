@@ -20,16 +20,20 @@ const PROJECT_META = [
   { experimentProject: "7", experimentProjectName: "杯突试验", experimentType: "常规杯突" },
   { experimentProject: "8", experimentProjectName: "非金属夹杂检验", experimentType: "非金属夹杂" },
   { experimentProject: "9", experimentProjectName: "低倍检验", experimentType: "常规低倍" },
-  { experimentProject: "10", experimentProjectName: "硫印", experimentType: "硫印" },
+  { experimentProject: "10", experimentProjectName: "嵌印", experimentType: "嵌印" },
 ];
 
 const SAMPLE_DIRECTION_VALUES = ["LONGITUDINAL", "TRANSVERSE"];
-const SAMPLE_LOCATION_LENGTH_VALUES = ["0", "1", "2", "3"];
-const SAMPLE_LOCATION_WIDTH_VALUES = ["0", "1", "2", "3", "4", "5", "6"];
-const SAMPLE_LOCATION_THICKNESS_VALUES = ["0", "1", "2", "3", "4", "5", "6"];
+const SAMPLE_POSITION_LENGTH_VALUES = ["ANY", "HEAD", "MIDDLE", "TAIL"];
+const SAMPLE_POSITION_WIDTH_VALUES = ["ANY", "OPERATION_SIDE", "CENTER", "DRIVE_SIDE"];
+const SAMPLE_POSITION_THICKNESS_VALUES = ["ANY", "UPPER", "CENTER", "LOWER"];
 const SAMPLE_TEMPERATURE_VALUES = ["20℃", "-20℃", "25℃", "200℃"];
-const GRADE_VALUES = ["Q235B", "SPHC", "DC01", "Q355B", "HC340LA"];
-const COIL_LINES = ["热轧1线", "热轧2线", "冷轧1线", "冷轧2线"];
+const NOTCH_TYPE_VALUES = ["V_TYPE", "U_TYPE", "NONE"];
+const TEST_CATEGORY_VALUES = ["高温拉伸", "常规冲击", "常规拉伸", "冷酸", "热酸", "硫印"];
+const STEEL_GRADE_VALUES = ["Q235B", "SPHC", "DC01", "Q355B", "HC340LA"];
+const PRODUCTION_LINES = ["热轧1线", "热轧2线", "冷轧1线", "冷轧2线"];
+const THICKNESS_VALUES = ["1.20", "1.50", "2.00", "2.50", "3.00"];
+const RETURN_REASONS = ["样品信息不完整", "样品状态异常", "需要补充委托信息"];
 
 function createMockResponse(data = {}, message = "success") {
   return {
@@ -55,14 +59,18 @@ function parseRequestBody(body) {
   return body;
 }
 
+function normalizeValue(value) {
+  return String(value ?? "");
+}
+
 function includesText(value, keyword) {
   if (keyword === undefined || keyword === null || keyword === "") return true;
-  return String(value ?? "").includes(String(keyword));
+  return normalizeValue(value).includes(normalizeValue(keyword));
 }
 
 function toMillis(value) {
   if (!value) return Number.NaN;
-  const normalized = String(value).replace(/-/g, "/");
+  const normalized = normalizeValue(value).replace(/-/g, "/");
   const time = new Date(normalized).getTime();
   return Number.isNaN(time) ? Number.NaN : time;
 }
@@ -96,110 +104,70 @@ const PENDING_ROWS = Array.from({ length: 96 }).map((_, index) => {
   const rollType = id % 2 === 0 ? ROLL_TYPE_ENUM.HOT_ROLLING : ROLL_TYPE_ENUM.COLD_ROLLING;
   const inspectType = id % 4 === 0 ? INSPECT_TYPE_ENUM.TEMPORARY_SAMPLE : INSPECT_TYPE_ENUM.RAW_FUEL_AUXILIARY;
   const experimentProject = projectMeta.experimentProject;
-  const entrustDept = id % 2 === 0 ? "1" : "2";
+  const samplePreparationCompletedAt = makeDate(day, 7, (id % 6) * 10);
 
   return {
     id,
-    entrustId: 100000 + id,
+    rollType,
+    inspectType,
+    experimentProject,
+    experimentProjectName: projectMeta.experimentProjectName,
+    experimentType: projectMeta.experimentType,
+    testCategory: TEST_CATEGORY_VALUES[index % TEST_CATEGORY_VALUES.length],
+    testItem: projectMeta.experimentProjectName,
     entrustCode: `WT${String(300000 + id)}`,
+    entrustmentCode: `WT${String(300000 + id)}`,
     makeNo: `MNO${String(240000 + id)}`,
     makeCode: `MK${String(240000 + id)}`,
+    samplePreparationCode: `ZY${String(240000 + id)}`,
     batchNo: `B${String(900000 + id)}`,
-    entrustDept,
-    entrustDeptCode: `DEPT${String(5000 + (id % 12))}`,
-    inspectType,
-    rollType,
+    coilNo: `${rollType === ROLL_TYPE_ENUM.HOT_ROLLING ? "HR" : "CR"}${String(540000 + id)}`,
+    coilNumber: `${rollType === ROLL_TYPE_ENUM.HOT_ROLLING ? "HR" : "CR"}${String(540000 + id)}`,
+    grade: STEEL_GRADE_VALUES[index % STEEL_GRADE_VALUES.length],
+    steelGrade: STEEL_GRADE_VALUES[index % STEEL_GRADE_VALUES.length],
+    equipmentName: PRODUCTION_LINES[index % PRODUCTION_LINES.length],
+    productionLine: PRODUCTION_LINES[index % PRODUCTION_LINES.length],
+    thickness: THICKNESS_VALUES[index % THICKNESS_VALUES.length],
+    testQuantity: (index % 3) + 1,
+    sampleCode: `SY${String(780000 + id)}`,
+    sampleDirection: SAMPLE_DIRECTION_VALUES[index % SAMPLE_DIRECTION_VALUES.length],
+    sampleTemperature: SAMPLE_TEMPERATURE_VALUES[index % SAMPLE_TEMPERATURE_VALUES.length],
+    testTemperature: SAMPLE_TEMPERATURE_VALUES[index % SAMPLE_TEMPERATURE_VALUES.length],
+    notchType: NOTCH_TYPE_VALUES[index % NOTCH_TYPE_VALUES.length],
+    samplePositionLength: SAMPLE_POSITION_LENGTH_VALUES[index % SAMPLE_POSITION_LENGTH_VALUES.length],
+    samplePositionWidth: SAMPLE_POSITION_WIDTH_VALUES[index % SAMPLE_POSITION_WIDTH_VALUES.length],
+    samplePositionThickness: SAMPLE_POSITION_THICKNESS_VALUES[index % SAMPLE_POSITION_THICKNESS_VALUES.length],
+    sampleLocationLength: SAMPLE_POSITION_LENGTH_VALUES[index % SAMPLE_POSITION_LENGTH_VALUES.length],
+    sampleLocationWidth: SAMPLE_POSITION_WIDTH_VALUES[index % SAMPLE_POSITION_WIDTH_VALUES.length],
+    sampleLocationThickness: SAMPLE_POSITION_THICKNESS_VALUES[index % SAMPLE_POSITION_THICKNESS_VALUES.length],
+    samplePreparationCompletedAt,
+    makeupSubmitTime: samplePreparationCompletedAt,
+    inspectionSubmitTime: makeDate(day, 9, (id % 6) * 10),
+    sampleStatus: "0",
     sampleFlag: id % 3 === 0 ? "1" : "0",
     tagPrintFlag: id % 4 === 0 ? "1" : "0",
-    gwpTypeNum: ["V型", "U型", "无"][index % 3],
-    sampleStatus: "0",
-    experimentProjectName: projectMeta.experimentProjectName,
-    experimentProject,
-    experimentType: projectMeta.experimentType,
-    determineResult: id % 5 === 0 ? "1" : "0",
     returnFlag: "0",
-    returnReason: "",
+    returnReason: id % 7 === 0 ? RETURN_REASONS[index % RETURN_REASONS.length] : "",
     returnName: "",
     returnId: "",
     returnTime: "",
-    makeupSubmitTime: makeDate(day, 7, (id % 6) * 10),
-    makeupSubmitId: `makeup-${id}`,
-    makeupSubmitName: `制样员${(id % 8) + 1}`,
-    inspectionSubmitTime: makeDate(day, 9, (id % 6) * 10),
-    inspectionSubmitId: `submit-${id}`,
-    inspectionSubmitName: `提交人${(id % 8) + 1}`,
-    inspectSendId: `send-${id}`,
-    inspectSendName: `送样人${(id % 6) + 1}`,
     inspectReceiveNumber: "0",
     inspectReceiveTime: "",
     inspectReceiveId: "",
     inspectReceiveName: "",
-    sampleDirection: SAMPLE_DIRECTION_VALUES[index % SAMPLE_DIRECTION_VALUES.length],
-    sampleLocationLength: SAMPLE_LOCATION_LENGTH_VALUES[index % SAMPLE_LOCATION_LENGTH_VALUES.length],
-    sampleLocationWidth: SAMPLE_LOCATION_WIDTH_VALUES[index % SAMPLE_LOCATION_WIDTH_VALUES.length],
-    sampleLocationThickness: SAMPLE_LOCATION_THICKNESS_VALUES[index % SAMPLE_LOCATION_THICKNESS_VALUES.length],
-    sampleTemperature: SAMPLE_TEMPERATURE_VALUES[index % SAMPLE_TEMPERATURE_VALUES.length],
-    coilNo: `${rollType === ROLL_TYPE_ENUM.HOT_ROLLING ? "HR" : "CR"}${String(540000 + id)}`,
+    makeupSubmitId: `makeup-${id}`,
+    makeupSubmitName: `制样员${(id % 8) + 1}`,
+    inspectionSubmitId: `submit-${id}`,
+    inspectionSubmitName: `提交人${(id % 8) + 1}`,
+    inspectSendId: `send-${id}`,
+    inspectSendName: `送样人${(id % 6) + 1}`,
     remark: id % 7 === 0 ? "需要复核委托信息" : "",
-    grade: GRADE_VALUES[index % GRADE_VALUES.length],
-    equipmentName: COIL_LINES[index % COIL_LINES.length],
-    testingMachineCode: `TM${String(7000 + (id % 16))}`,
     auditAccount: "",
     auditName: "",
     auditTime: "",
     auditRejectReason: "",
   };
 });
-
-function normalizePathValue(value) {
-  return String(value ?? "");
-}
-
-function filterPendingRows(payload = {}, context = {}) {
-  return PENDING_ROWS.filter((row) => {
-    if (row.sampleStatus !== "0") return false;
-    if (context.experimentProject && normalizePathValue(row.experimentProject) !== normalizePathValue(context.experimentProject)) {
-      return false;
-    }
-    if (context.inspectType && normalizePathValue(row.inspectType) !== normalizePathValue(context.inspectType)) {
-      return false;
-    }
-    if (context.rollType && normalizePathValue(row.rollType) !== normalizePathValue(context.rollType)) {
-      return false;
-    }
-
-    if (payload.experimentProject && normalizePathValue(row.experimentProject) !== normalizePathValue(payload.experimentProject)) {
-      return false;
-    }
-    if (payload.inspectType && normalizePathValue(row.inspectType) !== normalizePathValue(payload.inspectType)) {
-      return false;
-    }
-    if (payload.entrustId && !includesText(row.entrustId, payload.entrustId)) return false;
-    if (payload.entrustCode && !includesText(row.entrustCode, payload.entrustCode)) return false;
-    if (payload.makeNo && !includesText(row.makeNo, payload.makeNo)) return false;
-    if (payload.makeCode && !includesText(row.makeCode, payload.makeCode)) return false;
-    if (payload.batchNo && !includesText(row.batchNo, payload.batchNo)) return false;
-    if (payload.entrustDept && !includesText(row.entrustDept, payload.entrustDept)) return false;
-    if (payload.entrustDeptCode && !includesText(row.entrustDeptCode, payload.entrustDeptCode)) return false;
-    if (
-      !inDateTimeRange(
-        row.inspectionSubmitTime,
-        payload.inspectionTimeStart,
-        payload.inspectionTimeEnd,
-      )
-    ) {
-      return false;
-    }
-
-    return true;
-  });
-}
-
-function findRowsByIds(ids = []) {
-  return ids
-    .map((id) => PENDING_ROWS.find((item) => String(item.id) === String(id)))
-    .filter(Boolean);
-}
 
 function resolveIds(reqBody = {}) {
   if (Array.isArray(reqBody.idList)) return reqBody.idList;
@@ -212,6 +180,29 @@ function resolveCodes(reqBody = {}) {
   if (Array.isArray(reqBody.codes)) return reqBody.codes;
   if (Array.isArray(reqBody.codeList)) return reqBody.codeList;
   return [];
+}
+
+function findRowsByIds(ids = []) {
+  return ids
+    .map((id) => PENDING_ROWS.find((item) => String(item.id) === String(id)))
+    .filter(Boolean);
+}
+
+function findRowByCode(code) {
+  return PENDING_ROWS.find((row) =>
+    [
+      row.sampleCode,
+      row.samplePreparationCode,
+      row.makeCode,
+      row.makeNo,
+      row.entrustmentCode,
+      row.entrustCode,
+    ].some((item) => normalizeValue(item) === normalizeValue(code)),
+  );
+}
+
+function findRowsByCodes(codes = []) {
+  return codes.map((code) => findRowByCode(code)).filter(Boolean);
 }
 
 function updateReceivedRows(rows, reqBody = {}) {
@@ -249,11 +240,60 @@ function updateReturnedRows(rows, reqBody = {}) {
   });
 }
 
+function filterPendingRows(payload = {}, context = {}) {
+  return PENDING_ROWS.filter((row) => {
+    if (row.sampleStatus !== "0") return false;
+    if (context.experimentProject && normalizeValue(row.experimentProject) !== normalizeValue(context.experimentProject)) {
+      return false;
+    }
+    if (context.inspectType && normalizeValue(row.inspectType) !== normalizeValue(context.inspectType)) {
+      return false;
+    }
+    if (context.rollType && normalizeValue(row.rollType) !== normalizeValue(context.rollType)) {
+      return false;
+    }
+
+    if (payload.experimentProject && normalizeValue(row.experimentProject) !== normalizeValue(payload.experimentProject)) {
+      return false;
+    }
+    if (payload.inspectType && normalizeValue(row.inspectType) !== normalizeValue(payload.inspectType)) {
+      return false;
+    }
+    if (payload.rollType && normalizeValue(row.rollType) !== normalizeValue(payload.rollType)) {
+      return false;
+    }
+    if (payload.samplePreparationCode && !includesText(row.samplePreparationCode, payload.samplePreparationCode)) return false;
+    if (payload.entrustmentCode && !includesText(row.entrustmentCode, payload.entrustmentCode)) return false;
+    if (payload.coilNumber && !includesText(row.coilNumber, payload.coilNumber)) return false;
+    if (payload.batchNo && !includesText(row.batchNo, payload.batchNo)) return false;
+    if (payload.steelGrade && !includesText(row.steelGrade, payload.steelGrade)) return false;
+    if (payload.productionLine && !includesText(row.productionLine, payload.productionLine)) return false;
+    if (payload.thickness && !includesText(row.thickness, payload.thickness)) return false;
+    if (payload.testCategory && !includesText(row.testCategory, payload.testCategory)) return false;
+    if (payload.testItem && !includesText(row.testItem, payload.testItem)) return false;
+    if (payload.sampleCode && !includesText(row.sampleCode, payload.sampleCode)) return false;
+    if (payload.sampleDirection && !includesText(row.sampleDirection, payload.sampleDirection)) return false;
+    if (payload.testTemperature && !includesText(row.testTemperature, payload.testTemperature)) return false;
+    if (payload.notchType && !includesText(row.notchType, payload.notchType)) return false;
+    if (
+      !inDateTimeRange(
+        row.samplePreparationCompletedAt,
+        payload.inspectionTimeStart,
+        payload.inspectionTimeEnd,
+      )
+    ) {
+      return false;
+    }
+
+    return true;
+  });
+}
+
 function buildProjectCounts(context = {}) {
   const filtered = PENDING_ROWS.filter((row) => {
     if (row.sampleStatus !== "0") return false;
-    if (context.inspectType && normalizePathValue(row.inspectType) !== normalizePathValue(context.inspectType)) return false;
-    if (context.rollType && normalizePathValue(row.rollType) !== normalizePathValue(context.rollType)) return false;
+    if (context.inspectType && normalizeValue(row.inspectType) !== normalizeValue(context.inspectType)) return false;
+    if (context.rollType && normalizeValue(row.rollType) !== normalizeValue(context.rollType)) return false;
     return true;
   });
 
@@ -261,7 +301,7 @@ function buildProjectCounts(context = {}) {
     experimentProjectName: item.experimentProjectName,
     experimentProject: item.experimentProject,
     experimentProjectCount: filtered.filter(
-      (row) => normalizePathValue(row.experimentProject) === normalizePathValue(item.experimentProject),
+      (row) => normalizeValue(row.experimentProject) === normalizeValue(item.experimentProject),
     ).length,
   }));
 }
@@ -295,10 +335,12 @@ const mock = [
     method: "get",
     response: ({ url }) => {
       const match = url.match(/experimentProjectCount\/([^/]+)\/([^/]+)$/);
-      return createMockResponse(buildProjectCounts({
-        inspectType: match?.[1],
-        rollType: match?.[2],
-      }));
+      return createMockResponse(
+        buildProjectCounts({
+          inspectType: match?.[1],
+          rollType: match?.[2],
+        }),
+      );
     },
   },
   {
@@ -309,15 +351,20 @@ const mock = [
       const ids = resolveIds(reqBody);
       const codes = resolveCodes(reqBody);
       const match = url.match(/batchAccept\/([^/]+)$/);
-      const rows = findRowsByIds(ids.length ? ids : codes.map((code) => PENDING_ROWS.find((row) => row.makeCode === code || row.makeNo === code)?.id).filter(Boolean));
-      const filteredRows = rows.filter((row) => normalizePathValue(row.sampleStatus) === "0" && normalizePathValue(row.rollType) === normalizePathValue(match?.[1]));
+      const matchedRows = ids.length ? findRowsByIds(ids) : findRowsByCodes(codes);
+      const rows = matchedRows.filter(
+        (row) => normalizeValue(row.sampleStatus) === "0" && normalizeValue(row.rollType) === normalizeValue(match?.[1]),
+      );
 
-      updateReceivedRows(filteredRows, reqBody);
+      updateReceivedRows(rows, reqBody);
 
-      return createMockResponse({
-        ids,
-        codes,
-      }, "接样成功");
+      return createMockResponse(
+        {
+          ids,
+          codes,
+        },
+        "接样成功",
+      );
     },
   },
   {
@@ -328,15 +375,18 @@ const mock = [
       const ids = resolveIds(reqBody);
       const match = url.match(/batchReturn\/([^/]+)$/);
       const rows = findRowsByIds(ids).filter(
-        (row) => normalizePathValue(row.sampleStatus) === "0" && normalizePathValue(row.rollType) === normalizePathValue(match?.[1]),
+        (row) => normalizeValue(row.sampleStatus) === "0" && normalizeValue(row.rollType) === normalizeValue(match?.[1]),
       );
 
       updateReturnedRows(rows, reqBody);
 
-      return createMockResponse({
-        idList: ids,
-        returnReason: reqBody.returnReason || "",
-      }, "退回成功");
+      return createMockResponse(
+        {
+          idList: ids,
+          returnReason: reqBody.returnReason || "",
+        },
+        "退回成功",
+      );
     },
   },
 ];

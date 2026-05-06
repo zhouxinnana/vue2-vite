@@ -55,7 +55,7 @@
             </div>
           </div>
 
-          <imc-table class="pending-table" :data="tableData" border useSelection useIndex row-key="id">
+          <imc-table class="pending-table" :data="tableData" border useSelection row-key="id">
             <TableColumnItem
               v-for="item in tableColumns"
               :key="item.fieldEnName"
@@ -94,7 +94,7 @@ import {
   getPendingSamplesTableColumns,
   rollingTabs,
   sampleTabs,
-} from "@/constants/finalProductInspectionPendingSamples";
+} from "./data";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import ImportDialog from "./ImportDialog.vue";
@@ -159,7 +159,16 @@ export default {
       return payload;
     },
     getRowCode(row) {
-      return row?.makeCode || row?.makeNo || row?.entrustCode || "-";
+      return (
+        row?.sampleCode ||
+        row?.samplePreparationCode ||
+        row?.testCode ||
+        row?.makeCode ||
+        row?.makeNo ||
+        row?.entrustmentCode ||
+        row?.entrustCode ||
+        "-"
+      );
     },
     async loadProjectCounts() {
       await callWithErrorMsg(
@@ -224,10 +233,10 @@ export default {
       this.importFormVisible = false;
     },
     handleScanReceive() {
-      this.$message.info("扫码接样功能暂未开放，当前仅保留按钮样式");
+      this.$message.info("扫码接样功能暂未开放，当前仅保留按钮样式。");
     },
     handleReprintLabel() {
-      this.$message.info("补打样品标签功能暂未开放，当前仅保留按钮样式");
+      this.$message.info("补打样品标签功能暂未开放，当前仅保留按钮样式。");
     },
     handleBatchReceive() {
       this.handleReceiveRows(this.selectedRows, "批量接样");
@@ -241,7 +250,7 @@ export default {
       const codes = rows.map((row) => this.getRowCode(row));
       const message =
         rows.length === 1
-          ? `制样编码：${codes[0]}，是否确认接样？`
+          ? `试样编码：${codes[0]}，是否确认接样？`
           : `共 ${rows.length} 条数据，是否确认批量接样？`;
 
       return confirm(
