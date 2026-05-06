@@ -1,67 +1,73 @@
-﻿<template>
-  <div ref="parentBoxRef">
+<template>
+  <div class="inspection-work-page">
     <imc-main-container>
       <ImcUnderlineTabs
-        v-model="rollingType"
-        :options="rollingTabs"
+        v-model="rollType"
+        :options="rollTypeTabs"
         direction="horizontal"
         size="default"
-        class="rolling-filter"
-        @change="handleQueryChange"
+        class="roll-type-tabs"
+        @change="handleRollTypeChange"
       />
 
-      <div class="pending-layout">
+      <div class="inspection-work-layout">
         <ImcUnderlineTabs
-          v-model="projectType"
-          :options="projectTabs"
+          v-model="selectedExperimentProject"
+          :options="experimentProjectTabs"
           direction="vertical"
           indicator-position="left"
           size="default"
-          class="left-tabs"
-          @change="handleProjectTypeChange"
-        />
+          class="project-tabs"
+          @change="handleProjectChange"
+        >
+          <template #suffix="{ item }">
+            <span class="project-count">({{ item.count || 0 }})</span>
+          </template>
+        </ImcUnderlineTabs>
 
-        <div class="right-content">
-          <el-radio-group v-model="inspectionType" class="sample-type" @change="handleQueryChange">
-            <el-radio v-for="item in sampleTabs" :key="item.value" :label="item.value">
+        <div class="inspection-work-main">
+          <el-radio-group
+            v-model="inspectType"
+            class="inspect-type-tabs"
+            @change="handleInspectTypeChange"
+          >
+            <el-radio v-for="item in inspectTypeTabs" :key="item.value" :label="item.value">
               {{ item.label }}
             </el-radio>
           </el-radio-group>
 
           <customSearchForm
             v-model="query"
-            :columns="formData"
+            :columns="searchColumns"
             @search="handleSearch"
             @reset="handleReset"
           />
 
           <div class="tool-wrapp">
             <div class="table-header-button">
-              <el-button type="primary" size="small" @click="handleOpenImportDialog">导入</el-button>
-              <el-button type="primary" size="small" @click="handleScanSubmit">扫码提交</el-button>
               <el-button plain size="small" :disabled="!selectedRows.length" @click="handleRetention">
                 留样
               </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
+              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
                 批量提交
-              </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleReprintLabel">
-                补打样品标签
               </el-button>
               <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReturn">
                 批量退回
               </el-button>
             </div>
+
+            <div class="table-summary">共 {{ total }} 条</div>
           </div>
 
-          <imc-table class="pending-table" :data="tableData" border useSelection height="auto" row-key="id">
+          <imc-table class="inspection-work-table" :data="tableData" border useSelection height="auto" row-key="id">
             <TableColumnItem
-              v-for="item in TableColumn"
+              v-for="item in tableColumns"
               :key="item.fieldEnName"
               :column="item"
               :dict="dict"
             />
-            <el-table-column fixed="right" label="操作" width="120" align="center">
+
+            <el-table-column fixed="right" label="操作" width="150" align="center">
               <template #default="{ row }">
                 <imc-button type="text" @click.stop="handleSubmit([row], '提交')">提交</imc-button>
                 <imc-button type="text" @click.stop="openReturnDialog([row], '退回')">退回</imc-button>
@@ -76,170 +82,178 @@
       </div>
     </imc-main-container>
 
-    <BatchReturn
-      :visible.sync="returnFormVisible"
-      :title="returnTitle"
-      :data="returnData"
-      @success="updateTable"
-    />
     <RetentionDialog
-      :visible.sync="retentionFormVisible"
+      :visible.sync="retentionVisible"
       :title="retentionTitle"
       :data="retentionData"
-      @success="updateTable"
+      :roll-type="rollType"
+      @success="handleActionSuccess"
     />
-    <ImportDialog :visible.sync="importFormVisible" title="导入" @close="handleImportClose" />
-    <PrintDialog
-      :visible.sync="printFormVisible"
-      title="补打样品标签"
-      :barcodes="printData"
-      @print-confirm="handlePrint"
-      @cancel="printFormVisible = false"
+    <BatchReturn
+      :visible.sync="returnVisible"
+      :title="returnTitle"
+      :data="returnData"
+      :roll-type="rollType"
+      @success="handleActionSuccess"
     />
   </div>
 </template>
 
 <script>
-import { BaseFormController, BasePager } from "@/mixins";
+import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
-import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import PrintDialog from "@/components/print/PrintDialog.vue";
 import { dict } from "@/utils/constants";
-import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
+import customSearchForm from "@/components/custom/custom-search-form/index.vue";
+import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
-  formData,
-  TableColumn,
-  projectTabs,
-  rollingTabs,
-  sampleTabs,
-} from "./data";
+  DEFAULT_EXPERIMENT_PROJECT,
+  DEFAULT_INSPECT_TYPE,
+  DEFAULT_ROLL_TYPE,
+  INSPECTION_WORK_SEARCH_COLUMNS,
+  INSPECTION_WORK_TABLE_COLUMNS,
+  INSPECT_TYPE_OPTIONS,
+  ROLL_TYPE_OPTIONS,
+  buildExperimentProjectTabs,
+} from "./constants";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import RetentionDialog from "./RetentionDialog.vue";
-import ImportDialog from "./ImportDialog.vue";
-import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
-  getPhysicsInspectionWorkListApi,
-  batchPhysicsInspectionWorkSubmitApi,
-  updatePhysicsInspectionWorkPrintFlagApi,
-} from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionWork";
+  getPhysicsInspectionWorkExperimentProjectCountApi,
+  getPhysicsInspectionWorkPageListApi,
+  postPhysicsInspectionWorkSubmitApi,
+} from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
 export default {
   name: "PhysicsInspectionWork",
-  mixins: [BasePager, BaseFormController],
   components: {
     customSearchForm,
+    ImcUnderlineTabs,
     TableColumnItem,
     BatchReturn,
     RetentionDialog,
-    ImportDialog,
-    PrintDialog,
-    ImcUnderlineTabs,
   },
+  mixins: [BasePager],
   data() {
     return {
       query: {},
-      formData,
-      TableColumn,
-      rollingTabs,
-      sampleTabs,
-      projectTabs,
-      rollingType: RollingTypeEnum.HOT_ROLLING,
-      inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
-      projectType: "TENSILE",
-      returnTitle: "",
+      searchColumns: INSPECTION_WORK_SEARCH_COLUMNS,
+      tableColumns: INSPECTION_WORK_TABLE_COLUMNS,
+      rollTypeTabs: ROLL_TYPE_OPTIONS,
+      inspectTypeTabs: INSPECT_TYPE_OPTIONS,
+      experimentProjectTabs: buildExperimentProjectTabs(),
+      rollType: DEFAULT_ROLL_TYPE,
+      inspectType: DEFAULT_INSPECT_TYPE,
+      selectedExperimentProject: DEFAULT_EXPERIMENT_PROJECT,
+      returnVisible: false,
+      returnTitle: "退回",
       returnData: [],
-      returnFormVisible: false,
-      retentionTitle: "",
+      retentionVisible: false,
+      retentionTitle: "留样",
       retentionData: [],
-      retentionFormVisible: false,
-      importFormVisible: false,
-      printFormVisible: false,
-      printData: [],
     };
   },
   computed: {
     dict: () => dict,
-    selectedPrintIds() {
-      return this.selectedRows.map((item) => item.id);
-    },
   },
   methods: {
-    getTableData() {
+    clearSelection() {
+      this.selectionMap = {};
+      this.curSelectionLen = 0;
+      this.$sortIndex = 1;
+      this.tableRef?.clearSelection?.();
+    },
+    buildQueryPayload() {
+      const payload = { ...this.query };
+      const range = Array.isArray(payload.inspectionTimeRange) ? payload.inspectionTimeRange : [];
+      delete payload.inspectionTimeRange;
+
+      return {
+        ...payload,
+        inspectionTimeStart: range[0],
+        inspectionTimeEnd: range[1],
+      };
+    },
+    loadExperimentProjectCount() {
       return callWithErrorMsg(
-        getPhysicsInspectionWorkListApi,
-        makePagerQuery(this, {
-          ...this.query,
-          rollingType: this.rollingType,
-          inspectionType: this.inspectionType,
-          testType: this.projectType,
-        }),
+        getPhysicsInspectionWorkExperimentProjectCountApi,
+        {
+          inspectType: this.inspectType,
+          rollType: this.rollType,
+        },
         (data) => {
-          this.tableData = data.list;
-          this.total = data.count;
+          this.experimentProjectTabs = buildExperimentProjectTabs(Array.isArray(data) ? data : []);
         },
       );
     },
+    getTableData() {
+      return callWithErrorMsg(
+        getPhysicsInspectionWorkPageListApi,
+        {
+          ...makePagerQuery(this, this.buildQueryPayload()),
+          experimentProject: this.selectedExperimentProject,
+          inspectType: this.inspectType,
+          rollType: this.rollType,
+        },
+        (data) => {
+          const list = Array.isArray(data?.list) ? data.list : [];
+          const total = Number(data?.count || 0);
+          const maxPage = Math.max(1, Math.ceil(total / this.pageSize || 1));
+
+          if (!list.length && this.pageNum > maxPage) {
+            this.pageNum = maxPage;
+            return this.getTableData();
+          }
+
+          this.tableData = list;
+          this.total = total;
+        },
+      );
+    },
+    refreshWorkData({ resetPage = false } = {}) {
+      this.clearSelection();
+      if (resetPage) {
+        this.pageNum = 1;
+      }
+
+      return Promise.all([this.loadExperimentProjectCount(), this.updateTable()]);
+    },
+    handleRollTypeChange() {
+      return this.refreshWorkData({ resetPage: true });
+    },
+    handleInspectTypeChange() {
+      return this.refreshWorkData({ resetPage: true });
+    },
+    handleProjectChange() {
+      this.clearSelection();
+      this.pageNum = 1;
+      return this.updateTable();
+    },
     handleSearch() {
-      this.updateTable();
+      this.clearSelection();
+      this.pageNum = 1;
+      return this.updateTable();
     },
     handleReset() {
       this.query = {};
-      this.updateTable();
-    },
-    handleQueryChange() {
-      this.updateTable();
-    },
-    handleProjectTypeChange(value) {
-      this.projectType = value;
-      this.updateTable();
-    },
-    handleScanSubmit() {
-      this.$message.info("扫码提交功能暂未开放，当前仅保留按钮样式");
+      this.clearSelection();
+      this.pageNum = 1;
+      return this.updateTable();
     },
     handleBatchSubmit() {
-      this.handleSubmit(this.selectedRows, "批量提交");
-    },
-    handleBatchReturn() {
-      this.openReturnDialog(this.selectedRows, "批量退回");
+      return this.handleSubmit(this.selectedRows, "批量提交");
     },
     handleRetention() {
-      this.openRetentionDialog(this.selectedRows, "留样");
-    },
-    handleOpenImportDialog() {
-      this.importFormVisible = true;
-    },
-    handleImportClose() {
-      this.importFormVisible = false;
-    },
-    handleSubmit(rows, title) {
-      if (!rows.length) {
+      if (!this.selectedRows.length) {
         this.$message.warning("请选择数据");
         return;
       }
-      const sampleCode = rows[0]?.testCode || rows[0]?.samplePreparationCode || "-";
-      const message =
-        rows.length === 1
-          ? `提交编码：${sampleCode}，是否确认提交？`
-          : `共 ${rows.length} 条数据，是否确认批量提交？`;
-      return confirm(
-        message,
-        async () => {
-          return callWithErrorMsg(
-            batchPhysicsInspectionWorkSubmitApi,
-            {
-              sampleIds: rows.map((item) => item.id),
-            },
-            () => {
-              this.$message.success("提交成功");
-              this.updateTable();
-            },
-          );
-        },
-        {
-          title,
-        },
-      );
+      this.retentionTitle = "留样";
+      this.retentionData = this.selectedRows;
+      this.retentionVisible = true;
+    },
+    handleBatchReturn() {
+      return this.openReturnDialog(this.selectedRows, "批量退回");
     },
     openReturnDialog(rows, title) {
       if (!rows.length) {
@@ -248,58 +262,86 @@ export default {
       }
       this.returnTitle = title;
       this.returnData = rows;
-      this.returnFormVisible = true;
+      this.returnVisible = true;
     },
-    openRetentionDialog(rows, title) {
+    buildSubmitRowPayload(row) {
+      return {
+        id: row.id,
+        equipmentName: row.equipmentName || "",
+        testingMachineCode: row.testingMachineCode || "",
+        resultList: this.buildResultList(row),
+        fileIds: [],
+      };
+    },
+    buildResultList(row) {
+      const sourceList = Array.isArray(row.projectList)
+        ? row.projectList
+        : Array.isArray(row.resultList)
+          ? row.resultList
+          : [];
+
+      return sourceList.map((item, index) => ({
+        id: item.id || `${row.id}-${index + 1}`,
+        projectCode: item.projectCode || "",
+        checkedOptions: item.checkedOptions || "",
+        originInspectionResult: item.originInspectionResult || "",
+        modifyInspectionResult: item.modifyInspectionResult || "",
+      }));
+    },
+    handleSubmit(rows, title) {
       if (!rows.length) {
         this.$message.warning("请选择数据");
         return;
       }
-      this.retentionTitle = title;
-      this.retentionData = rows;
-      this.retentionFormVisible = true;
-    },
-    handleReprintLabel() {
-      if (!this.selectedRows.length) {
-        this.$message.warning("请选择数据");
-        return;
-      }
-      this.printData = this.selectedRows.map((item) => ({
-        code: item.testCode || item.samplePreparationCode,
-        material: item.steelGrade,
-        date: item.samplePreparationCompletedAt,
-      }));
-      this.printFormVisible = true;
-    },
-    handlePrint() {
-      return callWithErrorMsg(
-        updatePhysicsInspectionWorkPrintFlagApi,
+
+      const sampleCode = rows[0]?.makeCode || rows[0]?.makeNo || rows[0]?.entrustCode || rows[0]?.id;
+      const message =
+        rows.length === 1
+          ? `提交编码：${sampleCode}，是否确认提交？`
+          : `共 ${rows.length} 条数据，是否确认批量提交？`;
+
+      return confirm(
+        message,
+        async () =>
+          callWithErrorMsg(
+            postPhysicsInspectionWorkSubmitApi,
+            {
+              rollType: this.rollType,
+              data: rows.map((row) => this.buildSubmitRowPayload(row)),
+            },
+            async () => {
+              this.$message.success("提交成功");
+              await this.handleActionSuccess();
+            },
+          ),
         {
-          sampleIds: this.selectedPrintIds,
-        },
-        () => {
-          this.$message.success("标签状态更新成功");
-          this.printFormVisible = false;
-          this.updateTable();
+          title,
         },
       );
     },
+    handleActionSuccess() {
+      return this.refreshWorkData();
+    },
   },
   mounted() {
-    this.updateTable();
+    this.refreshWorkData({ resetPage: true });
   },
   activated() {
-    this.updateTable();
+    this.refreshWorkData({ resetPage: true });
   },
 };
 </script>
 
 <style lang="scss" scoped>
-.rolling-filter {
+.inspection-work-page {
+  width: 100%;
+}
+
+.roll-type-tabs {
   margin-bottom: 16px;
 }
 
-.pending-layout {
+.inspection-work-layout {
   display: flex;
   align-items: flex-start;
   width: 100%;
@@ -307,18 +349,23 @@ export default {
   overflow: hidden;
 }
 
-.left-tabs {
-  width: 96px;
+.project-tabs {
+  width: 180px;
   margin-right: 20px;
 }
 
-.right-content {
+.project-count {
+  color: #909399;
+  font-size: 13px;
+}
+
+.inspection-work-main {
   flex: 1;
   min-width: 0;
   overflow: hidden;
 }
 
-.sample-type {
+.inspect-type-tabs {
   margin-bottom: 12px;
 }
 
@@ -332,6 +379,11 @@ export default {
 .table-header-button {
   display: flex;
   gap: 12px;
+}
+
+.table-summary {
+  color: #909399;
+  font-size: 13px;
 }
 
 .pagination-wrapper {

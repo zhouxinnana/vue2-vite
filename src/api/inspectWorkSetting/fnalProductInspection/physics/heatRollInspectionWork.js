@@ -1,0 +1,84 @@
+import http from "@/http";
+
+const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? "false").toLowerCase() === "true";
+
+function resolveHeatRollInspectionWorkPath(path) {
+  return USE_MOCK ? `/mocks${path}` : path;
+}
+
+function buildHeatRollInspectionWorkPath(path) {
+  return resolveHeatRollInspectionWorkPath(`/web/heatRollInspectionManuf/inspectionWork${path}`);
+}
+
+/**
+ * 检验作业 - 分页查询
+ */
+export function getPhysicsInspectionWorkPageListApi(params = {}) {
+  const {
+    experimentProject,
+    inspectType,
+    rollType,
+    current,
+    size,
+    payload = {},
+  } = params;
+
+  return http.post(
+    buildHeatRollInspectionWorkPath(`/pageList/${experimentProject}/${inspectType}/${rollType}`),
+    {
+      current,
+      size,
+      payload,
+    },
+  );
+}
+
+/**
+ * 检验作业 - 左侧类型数量
+ */
+export function getPhysicsInspectionWorkExperimentProjectCountApi(params = {}) {
+  const { inspectType, rollType } = params;
+
+  return http.get(buildHeatRollInspectionWorkPath(`/experimentProjectCount/${inspectType}/${rollType}`));
+}
+
+/**
+ * 检验作业 - 批量留样
+ */
+export function postPhysicsInspectionWorkRetentionSampleApi(params = {}) {
+  const { rollType, ...payload } = params;
+  return http.post(buildHeatRollInspectionWorkPath(`/retentionSample/${rollType}`), payload);
+}
+
+/**
+ * 检验作业 - 批量退回
+ */
+export function postPhysicsInspectionWorkBatchReturnApi(params = {}) {
+  const { rollType, ...payload } = params;
+  return http.post(buildHeatRollInspectionWorkPath(`/batchReturn/${rollType}`), payload);
+}
+
+/**
+ * 检验作业 - 提交
+ */
+export function postPhysicsInspectionWorkSubmitApi(params = {}) {
+  const { rollType, data = [] } = params;
+  return http.post(buildHeatRollInspectionWorkPath(`/submit/${rollType}`), data);
+}
+
+/**
+ * 检验作业 - 子表查询（预留，当前页面不接入）
+ */
+export function getPhysicsInspectionWorkSubListApi(params = {}) {
+  const { makeupId, rollType } = params;
+  return http.post(buildHeatRollInspectionWorkPath(`/subList/${makeupId}/${rollType}`));
+}
+
+export default {
+  getPhysicsInspectionWorkPageListApi,
+  getPhysicsInspectionWorkExperimentProjectCountApi,
+  postPhysicsInspectionWorkRetentionSampleApi,
+  postPhysicsInspectionWorkBatchReturnApi,
+  postPhysicsInspectionWorkSubmitApi,
+  getPhysicsInspectionWorkSubListApi,
+};
