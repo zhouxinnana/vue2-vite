@@ -1,0 +1,442 @@
+import dayjs from "dayjs";
+import { withMockDelay } from "./delay";
+import {
+  BinaryFlagEnum,
+  DetermineResultEnum,
+  InspectionTypeEnum,
+  NotchTypeEnum,
+  SampleDirectionEnum,
+  SamplePositionLengthEnum,
+  SamplePositionThicknessEnum,
+  SamplePositionWidthEnum,
+  SampleStatusEnum,
+  TestTypeEnum,
+  experimentProjectTabs,
+  normalizeQueryPayload,
+  RollingTypeEnum,
+} from "@/views/inspectWorkSetting/fnalProductInspection/physics/inspectionQuery/constants.js";
+
+const BASE_TIME = dayjs("2026-05-06T08:00:00");
+const DEPARTMENTS = ["技术中心", "生产部", "质量部", "实验室"];
+const TRUSTED_BY = ["张三", "李四", "王五", "赵六"];
+const GRADES = ["Q235B", "Q355B", "SPHC", "DC01", "Q460C"];
+const TEMPERATURES = ["20℃", "-20℃", "常温"];
+const PROJECT_TYPES = [
+  TestTypeEnum.TENSILE,
+  TestTypeEnum.BEND,
+  TestTypeEnum.IMPACT,
+  TestTypeEnum.HARDNESS,
+  TestTypeEnum.METALLOGRAPHY,
+  TestTypeEnum.DROP_WEIGHT,
+  TestTypeEnum.INCLUSION,
+  TestTypeEnum.GAS,
+  TestTypeEnum.LOW_POWER,
+  TestTypeEnum.ROUGHNESS,
+];
+const SAMPLE_DIRECTIONS = [SampleDirectionEnum.TRANSVERSE, SampleDirectionEnum.LONGITUDINAL];
+const SAMPLE_LENGTHS = [
+  SamplePositionLengthEnum.ANY,
+  SamplePositionLengthEnum.HEAD,
+  SamplePositionLengthEnum.MIDDLE,
+  SamplePositionLengthEnum.TAIL,
+];
+const SAMPLE_WIDTHS = [
+  SamplePositionWidthEnum.ANY,
+  SamplePositionWidthEnum.OPERATION_SIDE,
+  SamplePositionWidthEnum.CENTER,
+  SamplePositionWidthEnum.DRIVE_SIDE,
+];
+const SAMPLE_THICKNESSES = [
+  SamplePositionThicknessEnum.ANY,
+  SamplePositionThicknessEnum.UPPER,
+  SamplePositionThicknessEnum.CENTER,
+  SamplePositionThicknessEnum.LOWER,
+];
+const NOTCH_TYPES = [NotchTypeEnum.V_TYPE, NotchTypeEnum.U_TYPE, NotchTypeEnum.NONE];
+
+function createMockResponse(data = {}, message = "success") {
+  return {
+    code: "200",
+    message,
+    traceId: `mock-${Date.now()}`,
+    possibleReason: null,
+    suggestMeasure: null,
+    data,
+    success: true,
+  };
+}
+
+function parseRequestBody(body) {
+  if (!body) return {};
+  if (typeof body === "string") {
+    try {
+      return JSON.parse(body);
+    } catch (error) {
+      return {};
+    }
+  }
+  return body;
+}
+
+function parseQueryFromUrl(url = "") {
+  const queryIndex = url.indexOf("?");
+  if (queryIndex < 0) return {};
+  const query = new URLSearchParams(url.slice(queryIndex + 1));
+  const result = {};
+  for (const [key, value] of query.entries()) {
+    result[key] = value;
+  }
+  return result;
+}
+
+function parseQueryDTOFromUrl(url = "") {
+  const query = parseQueryFromUrl(url);
+  const result = {};
+  Object.entries(query).forEach(([key, value]) => {
+    if (!key.startsWith("queryDTO.")) return;
+    result[key.slice("queryDTO.".length)] = value;
+  });
+  return result;
+}
+
+function includesText(value, keyword) {
+  if (!keyword) return true;
+  return String(value ?? "").includes(String(keyword));
+}
+
+function withinRange(value, start, end) {
+  const text = String(value ?? "");
+  if (start && text < start) return false;
+  if (end && text > end) return false;
+  return true;
+}
+
+function paginateRows(list, current = 1, size = 15) {
+  const page = Math.max(Number(current) || 1, 1);
+  const pageSize = Math.max(Number(size) || 15, 1);
+  const start = (page - 1) * pageSize;
+  return list.slice(start, start + pageSize);
+}
+
+function makeDateTime(offsetDays, hour, minute, second = 0) {
+  return BASE_TIME.add(offsetDays, "day").hour(hour).minute(minute).second(second).format("YYYY-MM-DD HH:mm:ss");
+}
+
+function buildProjectList(row, projectMeta, rowIndex) {
+  const subNames = ["主项", "复核", "备注"];
+  return subNames.map((suffix, index) => {
+    const qualified = (rowIndex + index) % 2 === 0 ? DetermineResultEnum.QUALIFIED : DetermineResultEnum.UNQUALIFIED;
+    const originInspectionResult = qualified === DetermineResultEnum.QUALIFIED ? "原始合格" : "原始不合格";
+    const modifyInspectionResult = qualified === DetermineResultEnum.QUALIFIED ? "最终合格" : "最终不合格";
+    return {
+      id: Number(`${row.id}${index + 1}`),
+      entrustId: row.entrustId,
+      sampleId: row.id,
+      resultId: Number(`${row.id}${index + 3}`),
+      standardId: `${projectMeta.value}-STD-${index + 1}`,
+      projectId: `${projectMeta.value}-P-${index + 1}`,
+      projectCode: `${projectMeta.value}-${String(index + 1).padStart(2, "0")}`,
+      parentProjectName: projectMeta.label,
+      projectName: `${projectMeta.label}${suffix}`,
+      roundDigits: 2,
+      roundRule: 1,
+      valueType: 1,
+      passOptions: "",
+      checkedOptions: "",
+      rangeType: 0,
+      lowOpValue: 0,
+      lowOpType: 1,
+      upOpValue: 100,
+      upOpType: 1,
+      qualified,
+      valueNum: Number((rowIndex + index + 1.23).toFixed(2)),
+      valueText: `${projectMeta.label}-${suffix}-${index + 1}`,
+      upOpOptionKey: "",
+      lowOpOptionKey: "",
+      giveResult: 1,
+      originInspectionResult,
+      modifyInspectionResult,
+      inspectionTime: makeDateTime(rowIndex, 10 + index, (rowIndex * 7 + index * 13) % 60),
+      inspectionId: `inspector-${row.id}-${index + 1}`,
+      inspectionName: `检验员${(rowIndex + index) % 4 + 1}`,
+      modifyRule: "四舍五入",
+      orderNum: index + 1,
+      projectFlag: index === 0 ? 2 : index === 1 ? 3 : 1,
+      projectLTPFlag: rowIndex + index + 1,
+      makeupId: row.makeupId,
+      makeupCode: row.makeupCode,
+      remark: index === 2 ? "辅助说明" : "",
+    };
+  });
+}
+
+function buildHistoryList(row) {
+  return [
+    {
+      id: Number(`${row.id}01`),
+      dataId: row.id,
+      dataName: row.experimentProjectName,
+      content: "完成检验结果录入",
+      remark: row.remark || "",
+      operateName: row.inspectionSubmitName,
+      operateModuleName: "检验结果",
+      rowCreate: row.inspectionSubmitTime,
+    },
+    {
+      id: Number(`${row.id}02`),
+      dataId: row.id,
+      dataName: row.experimentProjectName,
+      content: row.determineResult === DetermineResultEnum.QUALIFIED ? "审核通过" : "审核不通过",
+      remark: row.auditRejectReason || "",
+      operateName: row.auditName,
+      operateModuleName: "结果审核",
+      rowCreate: row.auditTime,
+    },
+    {
+      id: Number(`${row.id}03`),
+      dataId: row.id,
+      dataName: row.experimentProjectName,
+      content: "附件已同步到结果查询",
+      remark: "",
+      operateName: "system",
+      operateModuleName: "附件管理",
+      rowCreate: makeDateTime(row.seedIndex, 18, (row.seedIndex * 9) % 60),
+    },
+  ];
+}
+
+function buildAttachments(row) {
+  return [
+    `/mock/heatRollInspectionManuf/result/${row.id}/检验报告.pdf`,
+    `/mock/heatRollInspectionManuf/result/${row.id}/原始记录.xlsx`,
+    `/mock/heatRollInspectionManuf/result/${row.id}/曲线图.png`,
+  ];
+}
+
+function buildRow(projectMeta, rollType, inspectType, variant, rowIndex) {
+  const id = 1000 + rowIndex;
+  const entrustCode = `EC${String(id).padStart(5, "0")}`;
+  const makeupCode = `MP${String(id).padStart(5, "0")}`;
+  const makeNo = `MN${String(id).padStart(5, "0")}`;
+  const batchNo = `B202605${String((rowIndex % 20) + 1).padStart(2, "0")}`;
+  const coilNo = `${rollType === RollingTypeEnum.HOT_ROLLING ? "HR" : "CR"}-${projectMeta.value}-${String(rowIndex).padStart(3, "0")}`;
+  const grade = GRADES[rowIndex % GRADES.length];
+  const entrustedBy = TRUSTED_BY[rowIndex % TRUSTED_BY.length];
+  const entrustDept = DEPARTMENTS[rowIndex % DEPARTMENTS.length];
+  const experimentType = projectMeta.experimentType;
+  const inspectionSubmitTime = makeDateTime(rowIndex, 9 + (rowIndex % 8), (rowIndex * 11) % 60);
+  const determineResult = variant === 0 ? DetermineResultEnum.QUALIFIED : DetermineResultEnum.UNQUALIFIED;
+  const sampleFlag = variant === 0 ? BinaryFlagEnum.YES : BinaryFlagEnum.NO;
+  const tagPrintFlag = rowIndex % 2 === 0 ? BinaryFlagEnum.YES : BinaryFlagEnum.NO;
+  const sampleStatus =
+    inspectType === InspectionTypeEnum.RAW_FUEL_AUXILIARY
+      ? variant === 0
+        ? SampleStatusEnum.INSPECTED
+        : SampleStatusEnum.TO_INSPECT
+      : variant === 0
+        ? SampleStatusEnum.RETURNED
+        : SampleStatusEnum.INPUT_RETURNED;
+  const returnFlag =
+    sampleStatus === SampleStatusEnum.RETURNED || sampleStatus === SampleStatusEnum.INPUT_RETURNED
+      ? BinaryFlagEnum.YES
+      : BinaryFlagEnum.NO;
+  const makeupSubmitTime = makeDateTime(rowIndex - 1, 8 + (rowIndex % 5), (rowIndex * 7) % 60);
+  const inspectReceiveTime = makeDateTime(rowIndex - 1, 7 + (rowIndex % 3), (rowIndex * 5) % 60);
+  const auditTime = makeDateTime(rowIndex, 15 + (rowIndex % 3), (rowIndex * 13) % 60);
+  const inspectTypeName =
+    inspectType === InspectionTypeEnum.RAW_FUEL_AUXILIARY ? "常规样" : "临时样";
+  const rollTypeName = rollType === RollingTypeEnum.HOT_ROLLING ? "热轧" : "冷轧";
+
+  const row = {
+    id,
+    entrustId: id + 5000,
+    entrustCode,
+    entrustedCode: entrustCode,
+    entrustmentCode: entrustCode,
+    grade,
+    steelGrade: grade,
+    makeupCode,
+    samplePreparationCode: makeupCode,
+    makeNo,
+    makeupNo: makeNo,
+    batchNo,
+    coilNo,
+    coilNumber: coilNo,
+    entrustedBy,
+    entrustDept,
+    experimentProject: projectMeta.value,
+    experimentProjectName: projectMeta.label,
+    experimentType,
+    experimentTypeName: TestTypeEnum.options.find((item) => item.value === experimentType)?.label || experimentType,
+    inspectType,
+    inspectTypeName,
+    rollType,
+    rollTypeName,
+    inspectionSubmitTime,
+    inspectionSubmitId: `inspect-submit-${id}`,
+    inspectionSubmitName: `检验员${(rowIndex % 5) + 1}`,
+    sampleFlag,
+    tagPrintFlag,
+    sampleStatus,
+    determineResult,
+    returnFlag,
+    returnReason: returnFlag === BinaryFlagEnum.YES ? "样品退回，需重新确认" : "",
+    returnName: returnFlag === BinaryFlagEnum.YES ? `退回员${(rowIndex % 3) + 1}` : "",
+    returnId: returnFlag === BinaryFlagEnum.YES ? `return-${id}` : "",
+    returnTime: returnFlag === BinaryFlagEnum.YES ? makeDateTime(rowIndex, 14, (rowIndex * 3) % 60) : "",
+    makeupSubmitTime,
+    makeupSubmitId: `makeup-submit-${id}`,
+    makeupSubmitName: `制样员${(rowIndex % 4) + 1}`,
+    inspectSendId: `send-${id}`,
+    inspectSendName: `送样员${(rowIndex % 4) + 1}`,
+    inspectReceiveNumber: (rowIndex % 3) + 1,
+    inspectReceiveTime,
+    inspectReceiveId: `receive-${id}`,
+    inspectReceiveName: `接样员${(rowIndex % 4) + 1}`,
+    sampleDirection: SAMPLE_DIRECTIONS[rowIndex % SAMPLE_DIRECTIONS.length],
+    sampleLocationLength: SAMPLE_LENGTHS[rowIndex % SAMPLE_LENGTHS.length],
+    sampleLocationWidth: SAMPLE_WIDTHS[rowIndex % SAMPLE_WIDTHS.length],
+    sampleLocationThickness: SAMPLE_THICKNESSES[rowIndex % SAMPLE_THICKNESSES.length],
+    sampleTemperature: TEMPERATURES[rowIndex % TEMPERATURES.length],
+    notchType: NOTCH_TYPES[rowIndex % NOTCH_TYPES.length],
+    equipmentName: `${projectMeta.label}试验机${String((rowIndex % 3) + 1).padStart(2, "0")}`,
+    testingMachineCode: `TM-${projectMeta.value}-${String(rowIndex).padStart(3, "0")}`,
+    auditAccount: `audit_${String(id).slice(-4)}`,
+    auditName: `审核员${(rowIndex % 4) + 1}`,
+    auditTime,
+    auditRejectReason: determineResult === DetermineResultEnum.UNQUALIFIED ? "指标不满足要求" : "",
+    remark: rowIndex % 3 === 0 ? "重点关注" : "",
+    seedIndex: rowIndex,
+  };
+
+  row.projectList = buildProjectList(row, projectMeta, rowIndex);
+  row.historyList = buildHistoryList(row);
+  row.fileList = buildAttachments(row);
+  return row;
+}
+
+const MOCK_ROWS = [];
+experimentProjectTabs.forEach((projectMeta, projectIndex) => {
+  const experimentType = PROJECT_TYPES[projectIndex] || PROJECT_TYPES[0];
+  const project = {
+    value: projectMeta.value,
+    label: projectMeta.label,
+    experimentType,
+  };
+  [RollingTypeEnum.HOT_ROLLING, RollingTypeEnum.COLD_ROLLING].forEach((rollType) => {
+    [InspectionTypeEnum.RAW_FUEL_AUXILIARY, InspectionTypeEnum.TEMPORARY_SAMPLE].forEach((inspectType) => {
+      [0, 1].forEach((variant) => {
+        MOCK_ROWS.push(
+          buildRow(project, rollType, inspectType, variant, MOCK_ROWS.length + 1),
+        );
+      });
+    });
+  });
+});
+
+function filterRows(list, payload = {}, { ignoreExperimentProject = false } = {}) {
+  return list.filter((row) => {
+    if (!ignoreExperimentProject && payload.experimentProject && String(row.experimentProject) !== String(payload.experimentProject)) {
+      return false;
+    }
+    if (payload.rollType && String(row.rollType) !== String(payload.rollType)) return false;
+    if (payload.inspectType && String(row.inspectType) !== String(payload.inspectType)) return false;
+    if (!includesText(row.entrustCode, payload.entrustCode)) return false;
+    if (!includesText(row.grade, payload.grade)) return false;
+    if (!includesText(row.makeupCode, payload.makeupCode)) return false;
+    if (!includesText(row.makeNo, payload.makeNo)) return false;
+    if (!includesText(row.batchNo, payload.batchNo)) return false;
+    if (!includesText(row.coilNo, payload.coilNo)) return false;
+    if (!includesText(row.entrustedBy, payload.entrustedBy)) return false;
+    if (!includesText(row.entrustDept, payload.entrustDept)) return false;
+    if (payload.experimentType && String(row.experimentType) !== String(payload.experimentType)) return false;
+    if (!withinRange(row.inspectionSubmitTime, payload.inspectionTimeStart, payload.inspectionTimeEnd)) return false;
+    return true;
+  });
+}
+
+function toCountList(rows) {
+  return experimentProjectTabs.map((project) => {
+    const count = rows.filter((row) => String(row.experimentProject) === String(project.value)).length;
+    return {
+      experimentProject: project.value,
+      experimentProjectName: project.label,
+      experimentProjectCount: count,
+    };
+  });
+}
+
+function findRowById(id) {
+  return MOCK_ROWS.find((row) => String(row.id) === String(id)) || null;
+}
+
+const mock = [
+  {
+    url: /\/mocks\/web\/heatRollInspectionManuf\/result\/pageList\/([^/]+)\/([^/]+)\/([^/?]+)(?:\?.*)?$/,
+    method: "post",
+    response: ({ body, url }) => {
+      const match = url.match(/pageList\/([^/]+)\/([^/]+)\/([^/?]+)(?:\?.*)?$/);
+      const rollType = decodeURIComponent(match?.[3] || "");
+      const inspectType = decodeURIComponent(match?.[2] || "");
+      const experimentProject = decodeURIComponent(match?.[1] || "");
+      const reqBody = parseRequestBody(body);
+      const current = Number(reqBody.current || 1);
+      const size = Number(reqBody.size || 15);
+      const payload = normalizeQueryPayload(reqBody.payload || {});
+      const filtered = filterRows(MOCK_ROWS, {
+        ...payload,
+        experimentProject,
+        rollType,
+        inspectType,
+      });
+
+      return createMockResponse({
+        list: paginateRows(filtered, current, size),
+        count: filtered.length,
+      });
+    },
+  },
+  {
+    url: /\/mocks\/web\/heatRollInspectionManuf\/result\/listHistory\/([^/]+)\/([^/?]+)(?:\?.*)?$/,
+    method: "post",
+    response: ({ url }) => {
+      const match = url.match(/listHistory\/([^/]+)\/([^/?]+)(?:\?.*)?$/);
+      const id = decodeURIComponent(match?.[2] || "");
+      const row = findRowById(id);
+      return createMockResponse(row?.historyList ? row.historyList.map((item) => ({ ...item })) : []);
+    },
+  },
+  {
+    url: /\/mocks\/web\/heatRollInspectionManuf\/result\/experimentProjectCount\/([^/?]+)\/([^/?]+)(?:\?.*)?$/,
+    method: "get",
+    response: ({ url }) => {
+      const match = url.match(/experimentProjectCount\/([^/?]+)\/([^/?]+)(?:\?.*)?$/);
+      const inspectType = decodeURIComponent(match?.[1] || "");
+      const rollType = decodeURIComponent(match?.[2] || "");
+      const queryDTO = normalizeQueryPayload(parseQueryDTOFromUrl(url));
+      const filtered = filterRows(
+        MOCK_ROWS,
+        {
+          ...queryDTO,
+          rollType,
+          inspectType,
+        },
+        { ignoreExperimentProject: true },
+      );
+
+      return createMockResponse(toCountList(filtered));
+    },
+  },
+  {
+    url: /\/mocks\/web\/heatRollInspectionManuf\/result\/listFile\/([^/]+)\/([^/?]+)(?:\?.*)?$/,
+    method: "post",
+    response: ({ url }) => {
+      const match = url.match(/listFile\/([^/]+)\/([^/?]+)(?:\?.*)?$/);
+      const id = decodeURIComponent(match?.[2] || "");
+      const row = findRowById(id);
+      return createMockResponse(row?.fileList ? [...row.fileList] : []);
+    },
+  },
+];
+
+export default withMockDelay(mock);
