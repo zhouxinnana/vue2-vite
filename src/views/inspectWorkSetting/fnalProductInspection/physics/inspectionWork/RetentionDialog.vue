@@ -30,9 +30,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg } from "@/utils";
-import {
-  RETENTION_LOCATION_OPTIONS,
-} from "./constants";
+import { RETENTION_LOCATION_OPTIONS } from "./constants/index.js";
 import { postPhysicsInspectionWorkRetentionSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
 export default {
