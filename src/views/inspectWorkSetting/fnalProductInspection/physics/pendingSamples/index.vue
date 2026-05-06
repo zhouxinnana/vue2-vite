@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div ref="parentBoxRef">
     <imc-main-container>
       <ImcUnderlineTabs
@@ -7,7 +7,7 @@
         direction="horizontal"
         size="default"
         class="rolling-filter"
-        @change="handleQueryChange"
+        @change="handleRollingTypeChange"
       />
 
       <div class="pending-layout">
@@ -19,10 +19,14 @@
           size="default"
           class="left-tabs"
           @change="handleProjectTypeChange"
-        />
+        >
+          <template #suffix="{ item }">
+            <span class="project-count">{{ item.count || 0 }}</span>
+          </template>
+        </ImcUnderlineTabs>
 
         <div class="right-content">
-          <el-radio-group v-model="inspectionType" class="sample-type" @change="handleQueryChange">
+          <el-radio-group v-model="inspectionType" class="sample-type" @change="handleInspectionTypeChange">
             <el-radio v-for="item in sampleTabs" :key="item.value" :label="item.value">
               {{ item.label }}
             </el-radio>
@@ -30,7 +34,7 @@
 
           <customSearchForm
             v-model="query"
-            :columns="formData"
+            :columns="searchColumns"
             @search="handleSearch"
             @reset="handleReset"
           />
@@ -50,6 +54,16 @@
               </el-button>
             </div>
           </div>
+
+          <imc-table class="pending-table" :data="tableData" border useSelection useIndex row-key="id">
+            <TableColumnItem
+              v-for="item in tableColumns"
+              :key="item.fieldEnName"
+              :column="item"
+              :dict="dict"
+            />
+          </imc-table>
+
           <div class="pagination-wrapper">
             <imc-pagination :page-sizes="[15, 20, 50, 100]" />
           </div>
@@ -61,118 +75,147 @@
       :visible.sync="returnFormVisible"
       :title="returnTitle"
       :data="returnData"
-      @success="updateTable"
+      :roll-type="rollingType"
+      @success="handleBatchReturnSuccess"
     />
     <ImportDialog :visible.sync="importFormVisible" title="导入" @close="handleImportClose" />
-    <PrintDialog
-      :visible.sync="printFormVisible"
-      title="补打样品标签"
-      :barcodes="printData"
-      @print-confirm="handlePrint"
-      @cancel="printFormVisible = false"
-    />
   </div>
 </template>
 
 <script>
-import { BaseFormController, BasePager } from "@/mixins";
+import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import PrintDialog from "@/components/print/PrintDialog.vue";
 import { dict } from "@/utils/constants";
-import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
+import { ExperimentProjectEnum, InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
 import {
-  formData,
-  TableColumn,
-  projectTabs,
+  buildProjectTabs,
+  getPendingSamplesSearchColumns,
+  getPendingSamplesTableColumns,
   rollingTabs,
   sampleTabs,
-} from "./data";
+} from "@/constants/finalProductInspectionPendingSamples";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import ImportDialog from "./ImportDialog.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
-  getPhysicsPendingReceiveListApi,
-  batchPhysicsPendingReceiveApi,
-  updatePhysicsPendingReceivePrintFlagApi,
-} from "@/api/inspectWorkSetting/fnalProductInspection/physics/pendingSamples";
+  batchPhysicsInspectionPendingAcceptApi,
+  getPhysicsInspectionPendingListApi,
+  getPhysicsInspectionPendingProjectCountApi,
+} from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionPending";
 
 export default {
   name: "PhysicsPendingSamples",
-  mixins: [BasePager, BaseFormController],
+  mixins: [BasePager],
   inject: ["userInfo"],
   components: {
     customSearchForm,
     TableColumnItem,
     BatchReturn,
     ImportDialog,
-    PrintDialog,
     ImcUnderlineTabs,
   },
   data() {
     return {
       query: {},
-      formData,
-      TableColumn,
+      searchColumns: getPendingSamplesSearchColumns(),
+      tableColumns: getPendingSamplesTableColumns(),
       rollingTabs,
       sampleTabs,
-      projectTabs,
+      projectTabs: buildProjectTabs(),
       rollingType: RollingTypeEnum.HOT_ROLLING,
       inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
-      projectType: "TENSILE",
-      returnTitle: "",
+      projectType: ExperimentProjectEnum.TENSILE,
+      returnTitle: "批量退回",
       returnData: [],
       returnFormVisible: false,
       importFormVisible: false,
-      printFormVisible: false,
-      printData: [],
     };
   },
   computed: {
     dict: () => dict,
-    selectedPrintIds() {
-      return this.selectedRows.map((item) => item.id);
-    },
   },
   methods: {
+    clearSelection() {
+      this.selectionMap = {};
+      this.curSelectionLen = 0;
+      this.$sortIndex = 1;
+      this.tableRef?.clearSelection?.();
+    },
+    buildQueryPayload() {
+      const payload = {
+        ...this.query,
+        inspectType: this.inspectionType,
+      };
+      const inspectionTime = payload.inspectionTime;
+      delete payload.inspectionTime;
+
+      if (Array.isArray(inspectionTime) && inspectionTime.length) {
+        payload.inspectionTimeStart = inspectionTime[0];
+        payload.inspectionTimeEnd = inspectionTime[1];
+      }
+
+      return payload;
+    },
+    getRowCode(row) {
+      return row?.makeCode || row?.makeNo || row?.entrustCode || "-";
+    },
+    async loadProjectCounts() {
+      await callWithErrorMsg(
+        getPhysicsInspectionPendingProjectCountApi,
+        this.inspectionType,
+        this.rollingType,
+        (data) => {
+          const nextTabs = buildProjectTabs(Array.isArray(data) ? data : []);
+          this.projectTabs = nextTabs;
+
+          if (!nextTabs.some((item) => item.value === this.projectType)) {
+            this.projectType = nextTabs[0]?.value || ExperimentProjectEnum.TENSILE;
+          }
+        },
+      );
+    },
+    async refreshContext() {
+      this.pageNum = 1;
+      this.clearSelection();
+      await this.loadProjectCounts();
+      await this.updateTable();
+    },
+    async refreshTable() {
+      this.pageNum = 1;
+      this.clearSelection();
+      await this.updateTable();
+    },
     getTableData() {
       return callWithErrorMsg(
-        getPhysicsPendingReceiveListApi,
-        makePagerQuery(this, {
-          ...this.query,
-          rollingType: this.rollingType,
-          inspectionType: this.inspectionType,
-          testType: this.projectType,
-        }),
+        getPhysicsInspectionPendingListApi,
+        this.projectType,
+        this.inspectionType,
+        this.rollingType,
+        makePagerQuery(this, this.buildQueryPayload()),
         (data) => {
-          this.tableData = data.list;
-          this.total = data.count;
+          this.tableData = Array.isArray(data?.list) ? data.list : [];
+          this.total = Number(data?.count ?? data?.list?.length ?? 0);
         },
       );
     },
     handleSearch() {
-      this.updateTable();
+      this.refreshTable();
     },
     handleReset() {
       this.query = {};
-      this.updateTable();
+      this.refreshTable();
     },
-    handleQueryChange() {
-      this.updateTable();
+    handleRollingTypeChange() {
+      this.refreshContext();
+    },
+    handleInspectionTypeChange() {
+      this.refreshContext();
     },
     handleProjectTypeChange(value) {
       this.projectType = value;
-      this.updateTable();
-    },
-    handleScanReceive() {
-      this.$message.info("扫码接样功能暂未开放，当前仅保留按钮样式");
-    },
-    handleBatchReceive() {
-      this.handleReceive(this.selectedRows, "批量接样");
-    },
-    handleBatchReturn() {
-      this.openReturnDialog(this.selectedRows, "批量退回");
+      this.refreshTable();
     },
     handleOpenImportDialog() {
       this.importFormVisible = true;
@@ -180,28 +223,42 @@ export default {
     handleImportClose() {
       this.importFormVisible = false;
     },
-    handleReceive(rows, title) {
+    handleScanReceive() {
+      this.$message.info("扫码接样功能暂未开放，当前仅保留按钮样式");
+    },
+    handleReprintLabel() {
+      this.$message.info("补打样品标签功能暂未开放，当前仅保留按钮样式");
+    },
+    handleBatchReceive() {
+      this.handleReceiveRows(this.selectedRows, "批量接样");
+    },
+    handleReceiveRows(rows, title) {
       if (!rows.length) {
         this.$message.warning("请选择数据");
         return;
       }
-      const sampleCode = rows[0]?.testCode || rows[0]?.samplePreparationCode || "-";
+
+      const codes = rows.map((row) => this.getRowCode(row));
       const message =
         rows.length === 1
-          ? `接样编码：${sampleCode}，是否确认接样？`
+          ? `制样编码：${codes[0]}，是否确认接样？`
           : `共 ${rows.length} 条数据，是否确认批量接样？`;
+
       return confirm(
         message,
         async () => {
           return callWithErrorMsg(
-            batchPhysicsPendingReceiveApi,
+            batchPhysicsInspectionPendingAcceptApi,
+            this.rollingType,
             {
-              sampleIds: rows.map((item) => item.id),
-              operator: this.userInfo?.userName || "system",
+              sampleReceiptPersonAccount: "system",
+              sampleReceiptPersonName: this.userInfo?.userName || "system",
+              codes,
+              ids: rows.map((row) => row.id),
             },
             () => {
               this.$message.success("接样成功");
-              this.updateTable();
+              this.refreshContext();
             },
           );
         },
@@ -210,46 +267,25 @@ export default {
         },
       );
     },
-    openReturnDialog(rows, title) {
-      if (!rows.length) {
-        this.$message.warning("请选择数据");
-        return;
-      }
-      this.returnTitle = title;
-      this.returnData = rows;
-      this.returnFormVisible = true;
-    },
-    handleReprintLabel() {
+    handleBatchReturn() {
       if (!this.selectedRows.length) {
         this.$message.warning("请选择数据");
         return;
       }
-      this.printData = this.selectedRows.map((item) => ({
-        code: item.testCode || item.samplePreparationCode,
-        material: item.steelGrade,
-        date: item.samplePreparationCompletedAt,
-      }));
-      this.printFormVisible = true;
+
+      this.returnTitle = "批量退回";
+      this.returnData = this.selectedRows;
+      this.returnFormVisible = true;
     },
-    handlePrint() {
-      return callWithErrorMsg(
-        updatePhysicsPendingReceivePrintFlagApi,
-        {
-          sampleIds: this.selectedPrintIds,
-        },
-        () => {
-              this.$message.success("接样成功");
-          this.printFormVisible = false;
-          this.updateTable();
-        },
-      );
+    handleBatchReturnSuccess() {
+      this.refreshContext();
     },
   },
   mounted() {
-    this.updateTable();
+    this.refreshContext();
   },
   activated() {
-    this.updateTable();
+    this.refreshContext();
   },
 };
 </script>
@@ -268,8 +304,23 @@ export default {
 }
 
 .left-tabs {
-  width: 96px;
+  width: 140px;
   margin-right: 20px;
+}
+
+.project-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  margin-left: 6px;
+  border-radius: 10px;
+  background: rgba(64, 158, 255, 0.12);
+  color: #409eff;
+  font-size: 12px;
+  line-height: 20px;
 }
 
 .right-content {
@@ -292,6 +343,11 @@ export default {
 .table-header-button {
   display: flex;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pending-table {
+  width: 100%;
 }
 
 .pagination-wrapper {
@@ -300,6 +356,3 @@ export default {
   margin-top: 12px;
 }
 </style>
-
-
-
