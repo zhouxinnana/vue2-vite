@@ -1,110 +1,73 @@
 <template>
   <div class="inspection-query-page">
     <imc-main-container>
-      <div class="page-layout">
-        <aside class="left-panel">
-          <div class="panel-head">
-            <div class="panel-title">实验项目</div>
-            <div class="panel-tip">共 10 项</div>
-          </div>
+      <ImcUnderlineTabs
+        v-model="rollingType"
+        :options="rollingTabs"
+        direction="horizontal"
+        size="default"
+        class="rolling-filter"
+        @change="handleRollingTypeChange"
+      />
 
+      <div class="query-layout">
+        <aside class="left-panel">
           <ImcUnderlineTabs
             v-model="experimentProject"
-            class="project-tabs"
+            class="left-tabs"
             :options="experimentProjectTabs"
             direction="vertical"
             indicator-position="left"
             size="default"
-            item-width="100%"
             @change="handleProjectChange"
           >
             <template #suffix="{ value }">
-              <span class="project-count">{{ projectCountMap[value] ?? 0 }}</span>
+              <span class="project-count">({{ projectCountMap[value] || 0 }})</span>
             </template>
           </ImcUnderlineTabs>
         </aside>
 
-        <section class="right-panel">
-          <div class="filter-card">
-            <div class="filter-row">
-              <div class="filter-block">
-                <div class="filter-label">滚动类型</div>
-                <el-radio-group
-                  v-model="rollingType"
-                  class="rolling-group"
-                  size="small"
-                  @change="handleRollingTypeChange"
-                >
-                  <el-radio-button
-                    v-for="item in rollingTabs"
-                    :key="item.value"
-                    :label="item.value"
-                  >
-                    {{ item.label }}
-                  </el-radio-button>
-                </el-radio-group>
-              </div>
+        <section class="right-content">
+          <el-radio-group v-model="inspectType" class="sample-type" @change="handleInspectTypeChange">
+            <el-radio v-for="item in inspectionTypeTabs" :key="item.value" :label="item.value">
+              {{ item.label }}
+            </el-radio>
+          </el-radio-group>
 
-              <div class="filter-block">
-                <div class="filter-label">检验类型</div>
-                <el-radio-group
-                  v-model="inspectType"
-                  class="inspect-group"
-                  @change="handleInspectTypeChange"
-                >
-                  <el-radio v-for="item in inspectionTypeTabs" :key="item.value" :label="item.value">
-                    {{ item.label }}
-                  </el-radio>
-                </el-radio-group>
-              </div>
+          <customSearchForm
+            v-model="query"
+            class="search-form"
+            :columns="queryColumns"
+            @search="handleSearch"
+            @reset="handleReset"
+          />
+
+          <div class="tool-wrapp">
+            <div class="table-header-button">
+              <span class="table-title">检验结果列表</span>
             </div>
-
-            <customSearchForm
-              v-model="query"
-              class="search-form"
-              :columns="queryColumns"
-              @search="handleSearch"
-              @reset="handleReset"
-            />
+            <div class="table-summary">共 {{ total }} 条</div>
           </div>
 
-          <div class="table-card">
-            <div class="tool-wrapp">
-              <div class="table-header-button">
-                <span class="table-title">检验结果列表</span>
-              </div>
-              <div class="table-summary">共 {{ total }} 条数据</div>
-            </div>
+          <imc-table class="result-table" :data="tableData" border row-key="id" useIndex height="auto">
+            <TableColumnItem
+              v-for="item in resultTableColumns"
+              :key="item.fieldEnName"
+              :column="item"
+              :dict="dict"
+            />
 
-            <imc-table
-              class="result-table"
-              :data="tableData"
-              border
-              row-key="id"
-              highlight-current-row
-              height="calc(100vh - var(--safe-area-vertical) - 430px)"
-            >
-              <el-table-column type="index" label="序号" width="60" align="center" />
+            <el-table-column label="操作" width="110" align="center" fixed="right">
+              <template #default="{ row }">
+                <el-button type="text" size="small" @click.stop="handleViewDetail(row)">
+                  查看详情
+                </el-button>
+              </template>
+            </el-table-column>
+          </imc-table>
 
-              <TableColumnItem
-                v-for="item in resultTableColumns"
-                :key="item.fieldEnName"
-                :column="item"
-                :dict="dict"
-              />
-
-              <el-table-column label="操作" width="110" align="center" fixed="right">
-                <template #default="{ row }">
-                  <el-button type="text" @click.stop="handleViewDetail(row)">
-                    查看详情
-                  </el-button>
-                </template>
-              </el-table-column>
-            </imc-table>
-
-            <div class="pagination-row">
-              <imc-pagination :page-sizes="[15, 20, 50, 100]" />
-            </div>
+          <div class="pagination-wrapper">
+            <imc-pagination :page-sizes="[15, 20, 50, 100]" />
           </div>
         </section>
       </div>
@@ -249,21 +212,33 @@ export default {
         ),
       ]);
     },
+    refreshTable() {
+      return this.updateTable();
+    },
+    refreshContext() {
+      this.pageNum = 1;
+      this.updateTable();
+    },
     handleSearch() {
-      this.$handleCurrentChange(1);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleReset() {
       this.query = createDefaultQuery();
-      this.$handleCurrentChange(1);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleRollingTypeChange() {
-      this.$handleCurrentChange(1);
+      this.pageNum = 1;
+      this.refreshContext();
     },
     handleInspectTypeChange() {
-      this.$handleCurrentChange(1);
+      this.pageNum = 1;
+      this.refreshContext();
     },
     handleProjectChange() {
-      this.$handleCurrentChange(1);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleViewDetail(row) {
       const rowCopy = cloneRow(row);
@@ -278,14 +253,14 @@ export default {
     },
   },
   mounted() {
-    this.updateTable();
+    this.refreshContext();
   },
   activated() {
     if (this.skipActivatedRefresh) {
       this.skipActivatedRefresh = false;
       return;
     }
-    this.updateTable();
+    this.refreshContext();
   },
 };
 </script>
@@ -295,131 +270,58 @@ export default {
   width: 100%;
 }
 
-.page-layout {
+.rolling-filter {
+  margin-bottom: 16px;
+}
+
+.query-layout {
   display: flex;
   align-items: flex-start;
-  gap: 20px;
   width: 100%;
   min-width: 0;
+  overflow: hidden;
 }
 
 .left-panel {
-  flex: 0 0 220px;
-  min-width: 220px;
-  padding: 16px 14px 18px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #ffffff 0%, #f7f9ff 100%);
-  border: 1px solid #e6ebf5;
-  box-shadow: 0 8px 28px rgba(56, 72, 110, 0.06);
+  margin-right: 20px;
+  flex-shrink: 0;
 }
 
-.panel-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.panel-title {
-  font-size: 16px;
-  font-weight: 600;
-  color: #1f2937;
-}
-
-.panel-tip {
-  font-size: 12px;
-  color: #8b95a7;
-}
-
-.project-tabs {
-  width: 100%;
+.left-tabs {
+  width: 180px;
 }
 
 .project-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 30px;
-  padding: 0 8px;
-  margin-left: 8px;
-  border-radius: 999px;
-  background: rgba(79, 108, 247, 0.1);
-  color: #4f6cf7;
-  font-size: 12px;
-  font-weight: 600;
+  color: #909399;
+  font-size: 13px;
 }
 
-.right-panel {
+.right-content {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
+  overflow: hidden;
 }
 
-.filter-card,
-.table-card {
-  border-radius: 14px;
-  background: #fff;
-  border: 1px solid #e6ebf5;
-  box-shadow: 0 8px 28px rgba(56, 72, 110, 0.05);
-}
-
-.filter-card {
-  padding: 16px 18px 10px;
-}
-
-.filter-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px 28px;
+.sample-type {
   margin-bottom: 12px;
 }
 
-.filter-block {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.filter-label {
-  font-size: 13px;
-  color: #52607a;
-  font-weight: 600;
-}
-
-.rolling-group :deep(.el-radio-button__inner) {
-  min-width: 72px;
-}
-
-.inspect-group {
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
 .search-form {
-  margin-top: 4px;
-}
-
-.table-card {
-  padding: 14px 16px 16px;
+  margin-bottom: 12px;
 }
 
 .tool-wrapp {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 12px;
+  gap: 16px;
+  padding: 0 0 10px;
 }
 
 .table-header-button {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .table-title {
@@ -429,33 +331,19 @@ export default {
 }
 
 .table-summary {
+  flex-shrink: 0;
+  color: #909399;
   font-size: 13px;
-  color: #6b7280;
 }
 
 .result-table {
   width: 100%;
 }
 
-.pagination-row {
+.pagination-wrapper {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
-}
-
-:deep(.el-radio-button:first-child .el-radio-button__inner) {
-  border-top-left-radius: 8px;
-  border-bottom-left-radius: 8px;
-}
-
-:deep(.el-radio-button:last-child .el-radio-button__inner) {
-  border-top-right-radius: 8px;
-  border-bottom-right-radius: 8px;
-}
-
-:deep(.el-radio-button__inner) {
-  height: 34px;
-  line-height: 32px;
 }
 
 :deep(.imc-underline-tabs.is-vertical .imc-underline-tabs__item) {

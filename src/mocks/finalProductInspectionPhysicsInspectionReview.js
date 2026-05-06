@@ -1,5 +1,5 @@
 import { withMockDelay } from "./delay";
-import { reviewFieldAliasMap } from "@/constants/finalProductInspectionReview";
+import { reviewFieldAliasMap } from "../constants/finalProductInspectionReview";
 
 const PROJECTS = [
   { experimentProject: "1", experimentProjectName: "拉伸试验" },

@@ -100,10 +100,10 @@ import BatchReturn from "./BatchReturn.vue";
 import ImportDialog from "./ImportDialog.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
-  batchPhysicsInspectionPendingAcceptApi,
-  getPhysicsInspectionPendingListApi,
-  getPhysicsInspectionPendingProjectCountApi,
-} from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionPending";
+  batchPendingSamplesAcceptApi,
+  getPendingSamplesListApi,
+  getPendingSamplesProjectCountApi,
+} from "@/api/inspectWorkSetting/fnalProductInspection/physics/pendingSamples";
 
 export default {
   name: "PhysicsPendingSamples",
@@ -172,7 +172,7 @@ export default {
     },
     async loadProjectCounts() {
       await callWithErrorMsg(
-        getPhysicsInspectionPendingProjectCountApi,
+        getPendingSamplesProjectCountApi,
         this.inspectionType,
         this.rollingType,
         (data) => {
@@ -198,7 +198,7 @@ export default {
     },
     getTableData() {
       return callWithErrorMsg(
-        getPhysicsInspectionPendingListApi,
+        getPendingSamplesListApi,
         this.projectType,
         this.inspectionType,
         this.rollingType,
@@ -257,7 +257,7 @@ export default {
         message,
         async () => {
           return callWithErrorMsg(
-            batchPhysicsInspectionPendingAcceptApi,
+            batchPendingSamplesAcceptApi,
             this.rollingType,
             {
               sampleReceiptPersonAccount: "system",

@@ -22,7 +22,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg, dayjs, makeRequiredRules } from "@/utils";
-import { batchPhysicsInspectionPendingReturnApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionPending";
+import { batchPendingSamplesReturnApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/pendingSamples";
 
 export default {
   name: "PendingSamplesBatchReturn",
@@ -73,7 +73,7 @@ export default {
     },
     doSave() {
       return callWithErrorMsg(
-        batchPhysicsInspectionPendingReturnApi,
+        batchPendingSamplesReturnApi,
         this.rollType,
         {
           idList: this.data.map((item) => item.id),

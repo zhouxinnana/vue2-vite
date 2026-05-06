@@ -14,7 +14,7 @@ import {
   experimentProjectTabs,
   normalizeQueryPayload,
   RollingTypeEnum,
-} from "@/views/inspectWorkSetting/fnalProductInspection/physics/inspectionQuery/constants.js";
+} from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionQuery/constants.js";
 
 const BASE_TIME = dayjs("2026-05-06T08:00:00");
 const DEPARTMENTS = ["技术中心", "生产部", "质量部", "实验室"];

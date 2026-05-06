@@ -22,7 +22,7 @@
             @change="handleProjectTypeChange"
           >
             <template #suffix="{ item }">
-              <span class="project-count">{{ item.count }}</span>
+              <span class="project-count">({{ item.count || 0 }})</span>
             </template>
           </ImcUnderlineTabs>
         </div>
@@ -328,27 +328,17 @@ export default {
 }
 
 .left-panel {
-  width: 132px;
   margin-right: 20px;
   flex-shrink: 0;
 }
 
 .left-tabs {
-  width: 100%;
+  width: 180px;
 }
 
 .project-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 20px;
-  padding: 0 6px;
-  border-radius: 10px;
-  background: rgba(64, 158, 255, 0.12);
-  color: #409eff;
-  font-size: 12px;
-  line-height: 1;
+  color: #909399;
+  font-size: 13px;
 }
 
 .right-content {
