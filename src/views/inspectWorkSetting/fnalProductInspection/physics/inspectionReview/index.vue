@@ -1,5 +1,5 @@
-﻿<template>
-  <div ref="parentBoxRef">
+<template>
+  <div ref="parentBoxRef" class="inspection-review-page">
     <imc-main-container>
       <ImcUnderlineTabs
         v-model="rollingType"
@@ -10,16 +10,22 @@
         @change="handleQueryChange"
       />
 
-      <div class="pending-layout">
-        <ImcUnderlineTabs
-          v-model="projectType"
-          :options="projectTabs"
-          direction="vertical"
-          indicator-position="left"
-          size="default"
-          class="left-tabs"
-          @change="handleProjectTypeChange"
-        />
+      <div class="review-layout">
+        <div class="left-panel">
+          <ImcUnderlineTabs
+            v-model="currentProject"
+            :options="projectTabsWithCount"
+            direction="vertical"
+            indicator-position="left"
+            size="default"
+            class="left-tabs"
+            @change="handleProjectTypeChange"
+          >
+            <template #suffix="{ item }">
+              <span class="project-count">{{ item.count }}</span>
+            </template>
+          </ImcUnderlineTabs>
+        </div>
 
         <div class="right-content">
           <el-radio-group v-model="inspectionType" class="sample-type" @change="handleQueryChange">
@@ -30,29 +36,61 @@
 
           <customSearchForm
             v-model="query"
-            :columns="formData"
+            :columns="searchColumns"
             @search="handleSearch"
             @reset="handleReset"
           />
 
           <div class="tool-wrapp">
             <div class="table-header-button">
-              <el-button type="primary" size="small" @click="handleOpenImportDialog">导入</el-button>
-              <el-button type="primary" size="small" @click="handleScanSubmit">扫码提交</el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleRetention">
-                留样
+              <el-button
+                type="primary"
+                size="small"
+                :disabled="!selectedRows.length"
+                @click="handleBatchApprove"
+              >
+                批量通过
               </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
-                批量提交
-              </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleReprintLabel">
-                补打样品标签
-              </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReturn">
-                批量退回
+              <el-button
+                plain
+                size="small"
+                :disabled="!selectedRows.length"
+                @click="handleBatchReject"
+              >
+                批量不通过
               </el-button>
             </div>
+
+            <div v-if="selectedRows.length" class="selected-summary">
+              已选 {{ selectedRows.length }} 条
+            </div>
           </div>
+
+          <imc-table
+            :data="tableData"
+            border
+            useSelection
+            useIndex
+            row-key="id"
+            reserve-selection
+            height="auto"
+          >
+            <TableColumnItem
+              v-for="column in tableColumns"
+              :key="column.fieldEnName"
+              :column="column"
+              :dict="dict"
+            />
+
+            <el-table-column fixed="right" label="操作" width="110" align="center">
+              <template #default="{ row }">
+                <el-button type="text" size="small" @click.stop="handleSingleReview(row)">
+                  审核
+                </el-button>
+              </template>
+            </el-table-column>
+          </imc-table>
+
           <div class="pagination-wrapper">
             <imc-pagination :page-sizes="[15, 20, 50, 100]" />
           </div>
@@ -60,109 +98,128 @@
       </div>
     </imc-main-container>
 
-    <BatchReturn
-      :visible.sync="returnFormVisible"
-      :title="returnTitle"
-      :data="returnData"
-      @success="updateTable"
-    />
-    <RetentionDialog
-      :visible.sync="retentionFormVisible"
-      :title="retentionTitle"
-      :data="retentionData"
-      @success="updateTable"
-    />
-    <ImportDialog :visible.sync="importFormVisible" title="导入" @close="handleImportClose" />
-    <PrintDialog
-      :visible.sync="printFormVisible"
-      title="补打样品标签"
-      :barcodes="printData"
-      @print-confirm="handlePrint"
-      @cancel="printFormVisible = false"
+    <BatchRejectDialog
+      :visible.sync="rejectFormVisible"
+      :title="rejectTitle"
+      :data="rejectData"
+      :roll-type="rollingType"
+      @success="handleRejectSuccess"
     />
   </div>
 </template>
 
 <script>
-import { BaseFormController, BasePager } from "@/mixins";
+import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import PrintDialog from "@/components/print/PrintDialog.vue";
+import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
+import TableColumnItem from "./TableColumnItem.vue";
+import BatchRejectDialog from "./BatchRejectDialog.vue";
 import { dict } from "@/utils/constants";
 import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
 import {
-  formData,
-  TableColumn,
+  formData as reviewFormData,
   projectTabs,
+  reviewMessage,
   rollingTabs,
   sampleTabs,
-} from "./data";
-import TableColumnItem from "./TableColumnItem.vue";
-import BatchReturn from "./BatchReturn.vue";
-import RetentionDialog from "./RetentionDialog.vue";
-import ImportDialog from "./ImportDialog.vue";
-import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
+  TableColumn as reviewTableColumn,
+} from "@/constants/finalProductInspectionReview";
 import {
-  getPhysicsInspectionWorkListApi,
-  batchPhysicsInspectionWorkSubmitApi,
-  updatePhysicsInspectionWorkPrintFlagApi,
-} from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionWork";
+  batchPhysicsInspectionReviewApproveApi,
+  getPhysicsInspectionReviewExperimentProjectCountApi,
+  getPhysicsInspectionReviewListApi,
+} from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionReview";
+
+function cloneColumns(columns) {
+  return columns.map((column) => ({
+    ...column,
+    attrs: column.attrs ? { ...column.attrs } : column.attrs,
+  }));
+}
 
 export default {
-  name: "PhysicsInspectionWork",
-  mixins: [BasePager, BaseFormController],
+  name: "PhysicsInspectionReview",
+  mixins: [BasePager],
   components: {
     customSearchForm,
-    TableColumnItem,
-    BatchReturn,
-    RetentionDialog,
-    ImportDialog,
-    PrintDialog,
     ImcUnderlineTabs,
+    TableColumnItem,
+    BatchRejectDialog,
   },
   data() {
     return {
       query: {},
-      formData,
-      TableColumn,
+      searchColumns: cloneColumns(reviewFormData),
+      tableColumns: reviewTableColumn,
       rollingTabs,
       sampleTabs,
       projectTabs,
+      projectCountList: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
       inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
-      projectType: "TENSILE",
-      returnTitle: "",
-      returnData: [],
-      returnFormVisible: false,
-      retentionTitle: "",
-      retentionData: [],
-      retentionFormVisible: false,
-      importFormVisible: false,
-      printFormVisible: false,
-      printData: [],
+      currentProject: projectTabs[0].value,
+      rejectTitle: "审核不通过",
+      rejectData: [],
+      rejectFormVisible: false,
     };
   },
   computed: {
     dict: () => dict,
-    selectedPrintIds() {
-      return this.selectedRows.map((item) => item.id);
+    projectTabsWithCount() {
+      const countMap = this.projectCountList.reduce((map, item) => {
+        map[String(item.experimentProject)] = Number(item.experimentProjectCount || 0);
+        return map;
+      }, {});
+
+      return this.projectTabs.map((item) => ({
+        ...item,
+        count: countMap[String(item.value)] || 0,
+      }));
     },
   },
   methods: {
+    buildQueryPayload() {
+      const payload = {
+        ...this.query,
+        experimentProject: this.currentProject,
+        inspectType: this.inspectionType,
+        rollType: this.rollingType,
+      };
+      const inspectionTime = Array.isArray(payload.inspectionTime) ? payload.inspectionTime : [];
+      delete payload.inspectionTime;
+
+      if (inspectionTime.length === 2) {
+        payload.inspectionTimeStart = inspectionTime[0];
+        payload.inspectionTimeEnd = inspectionTime[1];
+      }
+
+      return payload;
+    },
     getTableData() {
-      return callWithErrorMsg(
-        getPhysicsInspectionWorkListApi,
-        makePagerQuery(this, {
-          ...this.query,
-          rollingType: this.rollingType,
-          inspectionType: this.inspectionType,
-          testType: this.projectType,
-        }),
-        (data) => {
-          this.tableData = data.list;
-          this.total = data.count;
-        },
-      );
+      const payload = this.buildQueryPayload();
+
+      return Promise.all([
+        callWithErrorMsg(
+          getPhysicsInspectionReviewExperimentProjectCountApi,
+          this.inspectionType,
+          this.rollingType,
+          (data) => {
+            this.projectCountList = Array.isArray(data) ? data : [];
+          },
+        ),
+        callWithErrorMsg(
+          getPhysicsInspectionReviewListApi,
+          this.currentProject,
+          this.inspectionType,
+          this.rollingType,
+          makePagerQuery(this, payload),
+          (data) => {
+            this.tableData = data.list || [];
+            this.total = data.count || 0;
+          },
+        ),
+      ]);
     },
     handleSearch() {
       this.updateTable();
@@ -175,98 +232,54 @@ export default {
       this.updateTable();
     },
     handleProjectTypeChange(value) {
-      this.projectType = value;
+      this.currentProject = value;
       this.updateTable();
     },
-    handleScanSubmit() {
-      this.$message.info("扫码提交功能暂未开放，当前仅保留按钮样式");
+    handleSingleReview() {
+      this.$message.info(reviewMessage.singleReviewTip);
     },
-    handleBatchSubmit() {
-      this.handleSubmit(this.selectedRows, "批量提交");
-    },
-    handleBatchReturn() {
-      this.openReturnDialog(this.selectedRows, "批量退回");
-    },
-    handleRetention() {
-      this.openRetentionDialog(this.selectedRows, "留样");
-    },
-    handleOpenImportDialog() {
-      this.importFormVisible = true;
-    },
-    handleImportClose() {
-      this.importFormVisible = false;
-    },
-    handleSubmit(rows, title) {
+    handleBatchApprove() {
+      const rows = this.selectedRows.slice();
       if (!rows.length) {
-        this.$message.warning("请选择数据");
+        this.$message.warning(reviewMessage.noSelection);
         return;
       }
-      const sampleCode = rows[0]?.testCode || rows[0]?.samplePreparationCode || "-";
-      const message =
-        rows.length === 1
-          ? `提交编码：${sampleCode}，是否确认提交？`
-          : `共 ${rows.length} 条数据，是否确认批量提交？`;
+
       return confirm(
-        message,
+        reviewMessage.batchApproveConfirm,
         async () => {
           return callWithErrorMsg(
-            batchPhysicsInspectionWorkSubmitApi,
+            batchPhysicsInspectionReviewApproveApi,
+            this.rollingType,
             {
-              sampleIds: rows.map((item) => item.id),
+              idList: rows.map((item) => item.id),
+              auditRejectReason: "",
             },
             () => {
-              this.$message.success("提交成功");
+              this.$message.success(reviewMessage.batchApproveSuccess);
+              this.resetSelection([]);
               this.updateTable();
             },
           );
         },
         {
-          title,
+          title: "批量通过",
         },
       );
     },
-    openReturnDialog(rows, title) {
-      if (!rows.length) {
-        this.$message.warning("请选择数据");
-        return;
-      }
-      this.returnTitle = title;
-      this.returnData = rows;
-      this.returnFormVisible = true;
-    },
-    openRetentionDialog(rows, title) {
-      if (!rows.length) {
-        this.$message.warning("请选择数据");
-        return;
-      }
-      this.retentionTitle = title;
-      this.retentionData = rows;
-      this.retentionFormVisible = true;
-    },
-    handleReprintLabel() {
+    handleBatchReject() {
       if (!this.selectedRows.length) {
-        this.$message.warning("请选择数据");
+        this.$message.warning(reviewMessage.noSelection);
         return;
       }
-      this.printData = this.selectedRows.map((item) => ({
-        code: item.testCode || item.samplePreparationCode,
-        material: item.steelGrade,
-        date: item.samplePreparationCompletedAt,
-      }));
-      this.printFormVisible = true;
+
+      this.rejectTitle = "批量审核不通过";
+      this.rejectData = this.selectedRows.slice();
+      this.rejectFormVisible = true;
     },
-    handlePrint() {
-      return callWithErrorMsg(
-        updatePhysicsInspectionWorkPrintFlagApi,
-        {
-          sampleIds: this.selectedPrintIds,
-        },
-        () => {
-              this.$message.success("提交成功");
-          this.printFormVisible = false;
-          this.updateTable();
-        },
-      );
+    handleRejectSuccess() {
+      this.resetSelection([]);
+      this.updateTable();
     },
   },
   mounted() {
@@ -279,11 +292,15 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.inspection-review-page {
+  width: 100%;
+}
+
 .rolling-filter {
   margin-bottom: 16px;
 }
 
-.pending-layout {
+.review-layout {
   display: flex;
   align-items: flex-start;
   width: 100%;
@@ -291,9 +308,28 @@ export default {
   overflow: hidden;
 }
 
-.left-tabs {
-  width: 96px;
+.left-panel {
+  width: 132px;
   margin-right: 20px;
+  flex-shrink: 0;
+}
+
+.left-tabs {
+  width: 100%;
+}
+
+.project-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgba(64, 158, 255, 0.12);
+  color: #409eff;
+  font-size: 12px;
+  line-height: 1;
 }
 
 .right-content {
@@ -307,15 +343,22 @@ export default {
 }
 
 .tool-wrapp {
-  padding: 0 0 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  padding: 0 0 10px;
 }
 
 .table-header-button {
   display: flex;
   gap: 12px;
+}
+
+.selected-summary {
+  flex-shrink: 0;
+  color: #909399;
+  font-size: 13px;
 }
 
 .pagination-wrapper {
@@ -324,6 +367,3 @@ export default {
   margin-top: 12px;
 }
 </style>
-
-
-
