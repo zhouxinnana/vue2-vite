@@ -1,19 +1,20 @@
-﻿<template>
-  <imc-dialog width="600px" :title="title">
+<template>
+  <imc-dialog width="560px" :title="title">
     <el-form ref="form" size="small" :model="form" :rules="rules" label-width="120px">
-      <el-form-item label="到期时间" prop="date">
-        <el-date-picker
-          v-model="form.date"
-          :append-to-body="false"
-          type="datetimerange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="yyyy-MM-dd HH:mm:ss"
+      <el-form-item label="制样编码">
+        <el-input type="textarea" :rows="2" :value="sampleCodes" disabled />
+      </el-form-item>
+      <el-form-item label="留样时长(天)" prop="retentionDuration">
+        <el-input-number
+          v-model="form.retentionDuration"
+          :min="1"
+          :step="1"
+          controls-position="right"
+          style="width: 100%"
         />
       </el-form-item>
       <el-form-item label="留样位置" prop="location">
-        <el-select v-model="form.location" placeholder="请选择留样位置">
+        <el-select v-model="form.location" placeholder="请选择留样位置" style="width: 100%">
           <el-option
             v-for="item in options"
             :key="item.value"
@@ -29,7 +30,10 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg } from "@/utils";
-import { postPhysicsInspectionWorkRetentionSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionWork";
+import {
+  RETENTION_LOCATION_OPTIONS,
+} from "./constants";
+import { postPhysicsInspectionWorkRetentionSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
 export default {
   name: "InspectionWorkRetentionDialog",
@@ -39,38 +43,40 @@ export default {
       type: Array,
       default: () => [],
     },
+    rollType: {
+      type: [String, Number],
+      default: "",
+    },
     title: {
       type: String,
-      default: "留样信息补充",
+      default: "留样",
     },
   },
-  inject: ["userInfo"],
   data() {
     return {
       form: {
-        date: [],
+        retentionDuration: null,
         location: "",
       },
       rules: {
-        date: [{ required: true, message: "请选择到期时间", trigger: "change" }],
+        retentionDuration: [{ required: true, message: "请输入留样时长", trigger: "change" }],
         location: [{ required: true, message: "请选择留样位置", trigger: "change" }],
       },
-      options: [
-        { value: "top", label: "上层" },
-        { value: "middle", label: "中层" },
-        { value: "bottom", label: "下层" },
-      ],
+      options: RETENTION_LOCATION_OPTIONS,
     };
   },
   computed: {
-    userName() {
-      return this.userInfo?.userName || "system";
+    sampleCodes() {
+      return this.data
+        .map((item) => item.makeCode || item.makeNo || item.entrustCode || item.id)
+        .filter(Boolean)
+        .join("、");
     },
   },
   methods: {
     onShow() {
       this.form = {
-        date: [],
+        retentionDuration: null,
         location: "",
       };
     },
@@ -78,10 +84,10 @@ export default {
       return callWithErrorMsg(
         postPhysicsInspectionWorkRetentionSampleApi,
         {
+          rollType: this.rollType,
           ids: this.data.map((item) => item.id),
+          retentionDuration: this.form.retentionDuration,
           location: this.form.location,
-          expireTime: this.form.date,
-          operator: this.userName,
         },
         () => {
           this.$message.success("留样成功");
