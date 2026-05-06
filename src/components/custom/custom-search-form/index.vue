@@ -4,15 +4,21 @@
     class="custom-search-form"
     @submit.prevent="$emit('search')"
   >
-    <customForm
-      v-bind="$attrs"
-      :columns="columns"
-      @change="$emit('change', $event)"
-    >
-      <template #[item]="data" v-for="item in Object.keys($slots)">
-        <slot :name="item" :data="data" />
-      </template>
-    </customForm>
+    <div class="custom-search-form-main">
+      <customForm
+        v-bind="$attrs"
+        :columns="columns"
+        @change="$emit('change', $event)"
+      >
+        <template #[item]="data" v-for="item in Object.keys($slots)">
+          <slot :name="item" :data="data" />
+        </template>
+      </customForm>
+
+      <div v-if="$slots.extra" class="custom-search-form-extra">
+        <slot name="extra" />
+      </div>
+    </div>
 
     <div class="custom-search-form-controls">
       <el-button type="primary" @click="$emit('search')">查询</el-button>
@@ -77,8 +83,24 @@ export default {
   display: grid;
   grid-template-columns: 1fr auto;
 
+  .custom-search-form-main {
+    min-width: 0;
+  }
+
+  .custom-search-form-extra {
+    margin-top: 8px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
   .custom-search-form-controls {
     padding-left: 20px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    align-self: center;
   }
 }
 

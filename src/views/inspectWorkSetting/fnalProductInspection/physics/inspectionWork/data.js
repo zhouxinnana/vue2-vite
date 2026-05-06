@@ -39,7 +39,25 @@ export const formData = [
   },
   {
     fieldEnName: "steelGrade",
-    fieldName: "钢种牌号",
+    fieldName: "炼钢牌号",
+    isHide: false,
+    type: "input",
+  },
+  {
+    fieldEnName: "batchNo",
+    fieldName: "批次号",
+    isHide: false,
+    type: "input",
+  },
+  {
+    fieldEnName: "coilNumber",
+    fieldName: "钢卷号",
+    isHide: false,
+    type: "input",
+  },
+  {
+    fieldEnName: "samplePreparationCode",
+    fieldName: "制样编码",
     isHide: false,
     type: "input",
   },
@@ -52,24 +70,6 @@ export const formData = [
       ...selectProps,
       options: TestCategoryEnum.options,
     },
-  },
-  {
-    fieldEnName: "samplePreparationCode",
-    fieldName: "制样编码",
-    isHide: false,
-    type: "input",
-  },
-  {
-    fieldEnName: "coilNumber",
-    fieldName: "钢卷号",
-    isHide: false,
-    type: "input",
-  },
-  {
-    fieldEnName: "batchNo",
-    fieldName: "批次号",
-    isHide: false,
-    type: "input",
   },
 ];
 
