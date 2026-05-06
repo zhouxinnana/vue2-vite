@@ -1,15 +1,15 @@
 <template>
   <imc-dialog width="620px" :title="title">
     <el-form ref="form" :model="form" :rules="rules" label-width="120px" size="small">
-      <el-form-item label="待审核样品">
+      <el-form-item :label="reviewMessage.batchRejectSelectedLabel">
         <el-input :value="selectedCodes" type="textarea" :rows="3" disabled />
       </el-form-item>
-      <el-form-item label="审核不通过原因" prop="auditRejectReason">
+      <el-form-item :label="reviewMessage.batchRejectReasonLabel" prop="auditRejectReason">
         <el-input
           v-model.trim="form.auditRejectReason"
           type="textarea"
           :rows="4"
-          placeholder="请输入审核不通过原因"
+          :placeholder="reviewMessage.batchRejectReasonPlaceholder"
         />
       </el-form-item>
     </el-form>
@@ -19,7 +19,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg, makeRequiredRules } from "@/utils";
-import { reviewMessage } from "@/constants/finalProductInspectionReview";
+import { reviewMessage } from "./data";
 import { batchPhysicsInspectionReviewRejectApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionReview";
 
 export default {
@@ -36,17 +36,18 @@ export default {
     },
     title: {
       type: String,
-      default: "审核不通过",
+      default: reviewMessage.batchRejectTitle,
     },
   },
   data() {
     return {
+      reviewMessage,
       form: {
         auditRejectReason: "",
       },
       rules: {
         ...makeRequiredRules({
-          auditRejectReason: "请输入审核不通过原因",
+          auditRejectReason: reviewMessage.batchRejectReasonPlaceholder,
         }),
       },
     };
@@ -54,9 +55,9 @@ export default {
   computed: {
     selectedCodes() {
       return this.data
-        .map((item) => item.makeupCode || item.entrustCode || item.id)
+        .map((item) => item.samplePreparationCode || item.makeupCode || item.entrustmentCode || item.id)
         .filter(Boolean)
-        .join("，");
+        .join("、");
     },
   },
   methods: {

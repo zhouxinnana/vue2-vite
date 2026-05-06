@@ -34,29 +34,14 @@
             </el-radio>
           </el-radio-group>
 
-          <customSearchForm
-            v-model="query"
-            :columns="searchColumns"
-            @search="handleSearch"
-            @reset="handleReset"
-          />
+          <customSearchForm v-model="query" :columns="searchColumns" @search="handleSearch" @reset="handleReset" />
 
           <div class="tool-wrapp">
             <div class="table-header-button">
-              <el-button
-                type="primary"
-                size="small"
-                :disabled="!selectedRows.length"
-                @click="handleBatchApprove"
-              >
+              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchApprove">
                 批量通过
               </el-button>
-              <el-button
-                plain
-                size="small"
-                :disabled="!selectedRows.length"
-                @click="handleBatchReject"
-              >
+              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReject">
                 批量不通过
               </el-button>
             </div>
@@ -75,12 +60,7 @@
             reserve-selection
             height="auto"
           >
-            <TableColumnItem
-              v-for="column in tableColumns"
-              :key="column.fieldEnName"
-              :column="column"
-              :dict="dict"
-            />
+            <TableColumnItem v-for="column in tableColumns" :key="column.fieldEnName" :column="column" :dict="dict" />
 
             <el-table-column fixed="right" label="操作" width="110" align="center">
               <template #default="{ row }">
@@ -124,18 +104,54 @@ import {
   rollingTabs,
   sampleTabs,
   TableColumn as reviewTableColumn,
-} from "@/constants/finalProductInspectionReview";
+} from "./data";
 import {
   batchPhysicsInspectionReviewApproveApi,
   getPhysicsInspectionReviewExperimentProjectCountApi,
   getPhysicsInspectionReviewListApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionReview";
+import { reviewFieldAliasMap, reviewFieldMap } from "@/constants/finalProductInspectionReview";
 
 function cloneColumns(columns) {
   return columns.map((column) => ({
     ...column,
     attrs: column.attrs ? { ...column.attrs } : column.attrs,
   }));
+}
+
+function normalizeRow(row) {
+  const normalized = { ...row };
+
+  Object.entries(reviewFieldAliasMap).forEach(([backendField, uiField]) => {
+    if (row[backendField] !== undefined && normalized[uiField] === undefined) {
+      normalized[uiField] = row[backendField];
+    }
+  });
+
+  return normalized;
+}
+
+function normalizeRows(rows) {
+  return Array.isArray(rows) ? rows.map((row) => normalizeRow(row)) : [];
+}
+
+function buildQueryPayload(sourceQuery) {
+  const payload = {};
+
+  Object.entries(sourceQuery || {}).forEach(([key, value]) => {
+    if (value === undefined || value === null || value === "") return;
+
+    if (key === "inspectionTime" && Array.isArray(value) && value.length === 2) {
+      payload.inspectionTimeStart = value[0];
+      payload.inspectionTimeEnd = value[1];
+      return;
+    }
+
+    const targetKey = reviewFieldMap[key] || key;
+    payload[targetKey] = value;
+  });
+
+  return payload;
 }
 
 export default {
@@ -159,7 +175,7 @@ export default {
       rollingType: RollingTypeEnum.HOT_ROLLING,
       inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
       currentProject: projectTabs[0].value,
-      rejectTitle: "审核不通过",
+      rejectTitle: reviewMessage.batchRejectTitle,
       rejectData: [],
       rejectFormVisible: false,
     };
@@ -179,22 +195,16 @@ export default {
     },
   },
   methods: {
+    refreshTable() {
+      return this.updateTable();
+    },
     buildQueryPayload() {
-      const payload = {
-        ...this.query,
+      return {
+        ...buildQueryPayload(this.query),
         experimentProject: this.currentProject,
         inspectType: this.inspectionType,
         rollType: this.rollingType,
       };
-      const inspectionTime = Array.isArray(payload.inspectionTime) ? payload.inspectionTime : [];
-      delete payload.inspectionTime;
-
-      if (inspectionTime.length === 2) {
-        payload.inspectionTimeStart = inspectionTime[0];
-        payload.inspectionTimeEnd = inspectionTime[1];
-      }
-
-      return payload;
     },
     getTableData() {
       const payload = this.buildQueryPayload();
@@ -215,25 +225,34 @@ export default {
           this.rollingType,
           makePagerQuery(this, payload),
           (data) => {
-            this.tableData = data.list || [];
+            const list = normalizeRows(data.list || []);
+            this.tableData = list;
             this.total = data.count || 0;
           },
         ),
       ]);
     },
     handleSearch() {
-      this.updateTable();
+      this.resetSelection([]);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleReset() {
       this.query = {};
-      this.updateTable();
+      this.resetSelection([]);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleQueryChange() {
-      this.updateTable();
+      this.resetSelection([]);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleProjectTypeChange(value) {
       this.currentProject = value;
-      this.updateTable();
+      this.resetSelection([]);
+      this.pageNum = 1;
+      this.refreshTable();
     },
     handleSingleReview() {
       this.$message.info(reviewMessage.singleReviewTip);
@@ -258,12 +277,12 @@ export default {
             () => {
               this.$message.success(reviewMessage.batchApproveSuccess);
               this.resetSelection([]);
-              this.updateTable();
+              this.refreshTable();
             },
           );
         },
         {
-          title: "批量通过",
+          title: reviewMessage.batchApproveTitle,
         },
       );
     },
@@ -273,20 +292,20 @@ export default {
         return;
       }
 
-      this.rejectTitle = "批量审核不通过";
+      this.rejectTitle = reviewMessage.batchRejectTitle;
       this.rejectData = this.selectedRows.slice();
       this.rejectFormVisible = true;
     },
     handleRejectSuccess() {
       this.resetSelection([]);
-      this.updateTable();
+      this.refreshTable();
     },
   },
   mounted() {
-    this.updateTable();
+    this.refreshTable();
   },
   activated() {
-    this.updateTable();
+    this.refreshTable();
   },
 };
 </script>

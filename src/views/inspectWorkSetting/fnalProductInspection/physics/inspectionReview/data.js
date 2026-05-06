@@ -1,34 +1,36 @@
-﻿import {
-  InspectionTypeEnum,
-  RollingTypeEnum,
-  TestCategoryEnum,
-  TestTypeEnum,
-  SampleDirectionEnum,
-  NotchTypeEnum,
-  SamplePositionLengthEnum,
-  SamplePositionWidthEnum,
-  SamplePositionThicknessEnum,
-  RetentionFlagEnum,
-} from "@/constants/finalProductInspection";
-
-const selectProps = {
-  props: {
-    value: "value",
-    fieldName: "fieldName",
-  },
-  "popper-append-to-body": false,
-};
+import { InspectionTypeEnum, RollingTypeEnum, RetentionFlagEnum } from "@/constants/finalProductInspection";
 
 export const rollingTabs = RollingTypeEnum.options;
 
 export const sampleTabs = InspectionTypeEnum.options;
 
 export const projectTabs = [
-  { label: "拉伸", value: "TENSILE" },
-  { label: "冲击", value: "IMPACT" },
-  { label: "弯曲", value: "BEND" },
-  { label: "落锤", value: "DROP_WEIGHT" },
+  { label: "拉伸", value: "1" },
+  { label: "弯曲", value: "2" },
+  { label: "冲击", value: "3" },
+  { label: "硬度", value: "4" },
+  { label: "金相", value: "5" },
+  { label: "落锤", value: "6" },
+  { label: "杯突", value: "7" },
+  { label: "非金属夹杂检验", value: "8" },
+  { label: "低倍检验", value: "9" },
+  { label: "硫印", value: "10" },
+  { label: "超声检验", value: "11" },
+  { label: "磁粉", value: "12" },
 ];
+
+export const reviewMessage = {
+  singleReviewTip: "单条审核入口已保留，当前仅支持批量审核",
+  batchApproveTitle: "批量审核通过",
+  batchApproveConfirm: "是否确认批量审核通过所选数据？",
+  batchApproveSuccess: "审核通过成功",
+  batchRejectTitle: "批量审核不通过",
+  batchRejectSuccess: "审核不通过成功",
+  batchRejectSelectedLabel: "待审核样品",
+  batchRejectReasonLabel: "审核不通过原因",
+  batchRejectReasonPlaceholder: "请输入审核不通过原因",
+  noSelection: "请选择数据",
+};
 
 export const formData = [
   {
@@ -47,11 +49,7 @@ export const formData = [
     fieldEnName: "testCategory",
     fieldName: "试验种类",
     isHide: false,
-    type: "select",
-    attrs: {
-      ...selectProps,
-      options: TestCategoryEnum.options,
-    },
+    type: "input",
   },
   {
     fieldEnName: "samplePreparationCode",
@@ -137,7 +135,6 @@ export const TableColumn = [
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
-    options: TestCategoryEnum,
   },
   {
     fieldEnName: "thickness",
@@ -159,7 +156,7 @@ export const TableColumn = [
   {
     fieldEnName: "testStatus",
     fieldName: "试验状态",
-    columnWidth: 170,
+    columnWidth: 120,
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
@@ -167,9 +164,18 @@ export const TableColumn = [
   {
     fieldEnName: "testResult",
     fieldName: "试验结果",
-    columnWidth: 180,
+    columnWidth: 120,
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
   },
 ];
+
+export default {
+  rollingTabs,
+  sampleTabs,
+  projectTabs,
+  reviewMessage,
+  formData,
+  TableColumn,
+};
