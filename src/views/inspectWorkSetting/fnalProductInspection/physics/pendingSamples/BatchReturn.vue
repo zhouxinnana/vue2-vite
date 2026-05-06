@@ -1,7 +1,7 @@
 <template>
   <imc-dialog width="460px" :title="title">
     <el-form ref="form" :model="form" :rules="rules" label-width="100px" size="small">
-      <el-form-item label="制样编码">
+      <el-form-item label="试样编码">
         <el-input :value="sampleCodes" disabled />
       </el-form-item>
       <el-form-item label="退回人">
@@ -38,7 +38,7 @@ export default {
     },
     title: {
       type: String,
-      default: "退回",
+      default: "批量退回",
     },
   },
   inject: ["userInfo"],
@@ -60,7 +60,7 @@ export default {
     },
     sampleCodes() {
       return this.data
-        .map((item) => item.makeCode || item.makeNo || item.entrustCode)
+        .map((item) => item.sampleCode || item.samplePreparationCode || item.testCode || item.makeCode || item.makeNo || item.entrustmentCode || item.entrustCode)
         .filter(Boolean)
         .join("、");
     },
