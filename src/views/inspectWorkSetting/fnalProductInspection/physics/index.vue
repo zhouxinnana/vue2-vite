@@ -5,7 +5,7 @@
         <el-tab-pane label="制样作业" name="createSample">
           <CreateSample v-if="active === 'createSample'" />
         </el-tab-pane>
-        <el-tab-pane label="待接样" name="pendingSamples">
+        <el-tab-pane label="检验待接样" name="pendingSamples">
           <PendingSamples v-if="active === 'pendingSamples'" />
         </el-tab-pane>
         <el-tab-pane label="检验作业" name="inspectionWork">
