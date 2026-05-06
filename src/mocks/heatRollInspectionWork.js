@@ -4,7 +4,7 @@ import {
   INSPECT_TYPE_OPTIONS,
   ROLL_TYPE_OPTIONS,
   SAMPLE_STATUS_OPTIONS,
-} from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionWork/constants";
+} from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionWork/constants/index.js";
 
 const PROJECT_LABEL_MAP = Object.fromEntries(
   EXPERIMENT_PROJECT_OPTIONS.map((item) => [String(item.value), item.label]),

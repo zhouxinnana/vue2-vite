@@ -110,11 +110,11 @@ import {
   DEFAULT_INSPECT_TYPE,
   DEFAULT_ROLL_TYPE,
   INSPECTION_WORK_SEARCH_COLUMNS,
-  INSPECTION_WORK_TABLE_COLUMNS,
   INSPECT_TYPE_OPTIONS,
   ROLL_TYPE_OPTIONS,
   buildExperimentProjectTabs,
-} from "./constants";
+} from "./constants/index.js";
+import { INSPECTION_WORK_TABLE_COLUMNS } from "./constants/columns.js";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import RetentionDialog from "./RetentionDialog.vue";
