@@ -98,7 +98,7 @@
                   class="cycle-number"
                   :min="1"
                   :controls="false"
-                  placeholder="1"
+                  placeholder="请输入"
                   @change="syncCycleRule"
                 />
 
@@ -165,7 +165,7 @@
                   class="cycle-number"
                   :min="1"
                   :controls="false"
-                  placeholder="1"
+                  placeholder="请输入"
                   @change="syncCycleRule"
                 />
 

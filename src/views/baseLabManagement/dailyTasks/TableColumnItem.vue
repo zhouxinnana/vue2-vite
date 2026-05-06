@@ -56,6 +56,19 @@ export default {
 
       return (row) => {
         const value = row ? row[this.column.fieldEnName] : "";
+
+        if (typeof this.column.formatter === "function") {
+          return this.column.formatter(value, row);
+        }
+
+        if (this.column.fieldEnName === "planRemindHours") {
+          if (value === "" || value === null || value === undefined) {
+            return "";
+          }
+
+          return `提前${value}h`;
+        }
+
         if (this.column.options) {
           return this.dict.getLabel(this.column.options, value);
         }

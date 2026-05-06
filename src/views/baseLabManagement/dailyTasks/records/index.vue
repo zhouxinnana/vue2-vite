@@ -10,10 +10,9 @@
     />
 
     <div class="tool-bar">
-      <div class="tool-left">
-        <el-button plain size="small" @click="handleExport">导出</el-button>
-      </div>
+      <div class="tool-left"></div>
       <div class="tool-right">
+        <el-button circle size="mini" icon="el-icon-download" title="导出" @click="handleExport" />
         <el-button circle size="mini" icon="el-icon-refresh" title="刷新" @click="handleRefresh" />
       </div>
     </div>
@@ -121,6 +120,39 @@ export default {
         rowEndTime,
       };
     },
+    buildExportPayload() {
+      const { createTimeRange, ...rest } = this.query || {};
+      const payload = {};
+
+      Object.keys(rest).forEach((key) => {
+        const value = rest[key];
+
+        if (Array.isArray(value)) {
+          if (value.length) {
+            payload[key] = value;
+          }
+          return;
+        }
+
+        if (value !== "" && value !== null && value !== undefined) {
+          payload[key] = value;
+        }
+      });
+
+      if (Array.isArray(createTimeRange)) {
+        const [rowStartTime, rowEndTime] = createTimeRange;
+
+        if (rowStartTime !== "" && rowStartTime !== null && rowStartTime !== undefined) {
+          payload.rowStartTime = rowStartTime;
+        }
+
+        if (rowEndTime !== "" && rowEndTime !== null && rowEndTime !== undefined) {
+          payload.rowEndTime = rowEndTime;
+        }
+      }
+
+      return payload;
+    },
     getTableData() {
       return callWithErrorMsg(
         getDailyTaskPlanListApi,
@@ -138,10 +170,13 @@ export default {
     handleRefresh() {
       this.updateTable();
     },
-    handleExport() {
-      return exportDailyTaskPlanApi(this.buildQueryPayload()).then((response) =>
-        downloadFile(response),
-      );
+    async handleExport() {
+      const payload = this.buildExportPayload();
+      const response = Object.keys(payload).length
+        ? await exportDailyTaskPlanApi(payload)
+        : await exportDailyTaskPlanApi();
+
+      await downloadFile(response);
     },
     canCompleteAction(row) {
       return this.completablePlanStatusValues.includes(row.planStatus);
