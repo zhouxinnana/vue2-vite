@@ -1,4 +1,5 @@
 import { withMockDelay } from "./delay";
+import { reviewFieldAliasMap } from "@/constants/finalProductInspectionReview";
 
 const PROJECTS = [
   { experimentProject: "1", experimentProjectName: "拉伸试验" },
@@ -18,6 +19,7 @@ const PROJECTS = [
 const GRADE_OPTIONS = ["Q235B", "SPHC", "Q355B", "HC340LA", "DC01", "S355J2"];
 const INSPECTOR_OPTIONS = ["张三", "李四", "王五", "赵六"];
 const ENTRESTED_BY_OPTIONS = ["宝武集团", "鞍钢股份", "首钢集团", "河钢集团", "本钢集团"];
+const PRODUCTION_LINE_OPTIONS = ["热轧1线", "热轧2线", "冷轧1线", "冷轧2线"];
 
 const ROLL_TYPE_MAP = {
   HOT_ROLLING: "0",
@@ -93,8 +95,11 @@ function makeReviewRecord(project, index, rowIndex) {
   const inspectionSubmitName = INSPECTOR_OPTIONS[index % INSPECTOR_OPTIONS.length];
   const sampleStatus = "2";
   const determineResult = rowIndex % 2 === 0 ? "0" : "1";
+  const productionLine = PRODUCTION_LINE_OPTIONS[(projectIndexMap[project.experimentProject] + index) % PRODUCTION_LINE_OPTIONS.length];
+  const testStatus = "待审核";
+  const testResult = determineResult === "0" ? "合格" : "不合格";
 
-  return {
+  const record = {
     id: rowIndex + 1,
     rollType,
     inspectType,
@@ -108,6 +113,12 @@ function makeReviewRecord(project, index, rowIndex) {
     grade,
     coilNo: `${rollType === ROLL_TYPE_MAP.HOT_ROLLING ? "HR" : "CR"}202605${serial}`,
     batchNo: `B202605${serial}`,
+    productionLine,
+    testCode: `TC202605${serial}`,
+    thickness: Number((1.2 + (index % 5) * 0.25).toFixed(2)),
+    retentionFlag: index % 2 === 0 ? "1" : "0",
+    testStatus,
+    testResult,
     sampleStatus,
     determineResult,
     inspectionSubmitName,
@@ -119,6 +130,14 @@ function makeReviewRecord(project, index, rowIndex) {
     auditRejectReason: "",
     auditStatus: "0",
   };
+
+  Object.entries(reviewFieldAliasMap).forEach(([backendField, uiField]) => {
+    if (record[backendField] !== undefined && record[uiField] === undefined) {
+      record[uiField] = record[backendField];
+    }
+  });
+
+  return record;
 }
 
 const projectIndexMap = PROJECTS.reduce((map, project, index) => {
@@ -148,6 +167,16 @@ function parseIdList(input) {
   return [];
 }
 
+function resolvePayloadValue(payload, ...keys) {
+  for (const key of keys) {
+    const value = payload?.[key];
+    if (value !== undefined && value !== null && value !== "") {
+      return value;
+    }
+  }
+  return "";
+}
+
 function toDateValue(value) {
   return String(value ?? "");
 }
@@ -163,19 +192,25 @@ function filterRows(projectValue, inspectType, rollType, payload = {}) {
   const resolvedProject = String(projectValue ?? "");
   const resolvedInspectType = normalizeInspectType(inspectType);
   const resolvedRollType = normalizeRollType(rollType);
-  const inspectionTimeStart = payload.inspectionTimeStart || payload.inspectionTime?.[0] || "";
-  const inspectionTimeEnd = payload.inspectionTimeEnd || payload.inspectionTime?.[1] || "";
+  const inspectionTimeStart = resolvePayloadValue(payload, "inspectionTimeStart");
+  const inspectionTimeEnd = resolvePayloadValue(payload, "inspectionTimeEnd");
+  const entrustCode = resolvePayloadValue(payload, "entrustCode", "entrustmentCode");
+  const grade = resolvePayloadValue(payload, "grade", "steelGrade");
+  const experimentType = resolvePayloadValue(payload, "experimentType", "testCategory");
+  const makeupCode = resolvePayloadValue(payload, "makeupCode", "samplePreparationCode");
+  const coilNo = resolvePayloadValue(payload, "coilNo", "coilNumber");
+  const batchNo = resolvePayloadValue(payload, "batchNo");
 
   return REVIEW_ROWS.filter((row) => {
     if (resolvedProject && String(row.experimentProject) !== resolvedProject) return false;
     if (resolvedInspectType && String(row.inspectType) !== resolvedInspectType) return false;
     if (resolvedRollType && String(row.rollType) !== resolvedRollType) return false;
-    if (!includesText(row.grade, payload.grade)) return false;
-    if (!includesText(row.entrustCode, payload.entrustCode)) return false;
-    if (!includesText(row.coilNo, payload.coilNo)) return false;
-    if (!includesText(row.batchNo, payload.batchNo)) return false;
-    if (!includesText(row.entrustedBy, payload.entrustedBy)) return false;
-    if (!includesText(row.experimentType, payload.experimentType)) return false;
+    if (!includesText(row.grade, grade)) return false;
+    if (!includesText(row.entrustCode, entrustCode)) return false;
+    if (!includesText(row.coilNo, coilNo)) return false;
+    if (!includesText(row.batchNo, batchNo)) return false;
+    if (!includesText(row.makeupCode, makeupCode)) return false;
+    if (!includesText(row.experimentType, experimentType)) return false;
     if (!isWithinRange(row.inspectionSubmitTime, inspectionTimeStart, inspectionTimeEnd)) return false;
     return true;
   });
@@ -218,6 +253,7 @@ function applyApprove(ids) {
     row.auditTime = auditTime;
     row.auditRejectReason = "";
     row.auditStatus = "1";
+    row.testStatus = "已通过";
   });
 }
 
@@ -229,6 +265,7 @@ function applyReject(ids, reason) {
     row.auditTime = auditTime;
     row.auditRejectReason = reason;
     row.auditStatus = "2";
+    row.testStatus = "已驳回";
   });
 }
 
