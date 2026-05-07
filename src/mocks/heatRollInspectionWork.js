@@ -4,7 +4,7 @@ import {
   INSPECT_TYPE_OPTIONS,
   ROLL_TYPE_OPTIONS,
   SAMPLE_STATUS_OPTIONS,
-} from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionWork/constants/index.js";
+} from "../constants/inspectionWork.js";
 import { TestCategoryEnum } from "../constants/finalProductInspection";
 
 const PROJECT_LABEL_MAP = Object.fromEntries(
@@ -90,10 +90,19 @@ function buildMockRows() {
             batchNo: `BATCH-${project.value}-${seq}`,
             equipmentName: `检验设备${project.value}-${seq}`,
             testingMachineCode: `TM-${project.value}-${seq}`,
+            entrustmentCode: `EC-${rollType.value}${inspectType.value}${project.value}${seq}`,
+            samplePreparationCode: `MC-${rollType.value}${inspectType.value}${project.value}${seq}`,
+            coilNumber: `MN-${project.value}-${seq}`,
+            productionLine: `PL-${project.value}-${seq}`,
+            testCode: `TM-${project.value}-${seq}`,
+            thickness: `${(1.5 + projectIndex * 0.1 + seq * 0.05).toFixed(2)}`,
             sampleStatus: SAMPLE_STATUS_PENDING,
+            testStatus: SAMPLE_STATUS_PENDING,
             sampleFlag: "0",
+            retentionFlag: "0",
             returnFlag: "0",
             determineResult: seq === 1 ? "0" : "1",
+            testResult: seq === 1 ? "0" : "1",
             inspectionTime,
             inspectionSubmitTime: "",
             inspectionSubmitName: "",

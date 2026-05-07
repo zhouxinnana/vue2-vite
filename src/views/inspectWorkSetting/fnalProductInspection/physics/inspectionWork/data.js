@@ -1,15 +1,13 @@
-﻿import {
-  InspectionTypeEnum,
-  RollingTypeEnum,
-  TestCategoryEnum,
-  TestTypeEnum,
-  SampleDirectionEnum,
-  NotchTypeEnum,
-  SamplePositionLengthEnum,
-  SamplePositionWidthEnum,
-  SamplePositionThicknessEnum,
-  RetentionFlagEnum,
-} from "@/constants/finalProductInspection";
+﻿import { TestCategoryEnum } from "@/constants/finalProductInspection";
+
+import {
+  ROLL_TYPE_OPTIONS,
+  INSPECT_TYPE_OPTIONS,
+  EXPERIMENT_PROJECT_OPTIONS,
+  SAMPLE_STATUS_OPTIONS,
+  SAMPLE_FLAG_OPTIONS,
+  DETERMINE_RESULT_OPTIONS,
+} from "@/constants/inspectionWork.js";
 
 const selectProps = {
   props: {
@@ -19,9 +17,9 @@ const selectProps = {
   "popper-append-to-body": false,
 };
 
-export const rollingTabs = RollingTypeEnum.options;
+export const rollingTabs = ROLL_TYPE_OPTIONS;
 
-export const sampleTabs = InspectionTypeEnum.options;
+export const sampleTabs = INSPECT_TYPE_OPTIONS;
 
 export const projectTabs = [
   { label: "拉伸", value: "TENSILE" },
@@ -154,7 +152,7 @@ export const TableColumn = [
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
-    options: RetentionFlagEnum,
+    options: SAMPLE_FLAG_OPTIONS,
   },
   {
     fieldEnName: "testStatus",
@@ -163,6 +161,7 @@ export const TableColumn = [
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
+    options: SAMPLE_STATUS_OPTIONS,
   },
   {
     fieldEnName: "testResult",
@@ -171,5 +170,27 @@ export const TableColumn = [
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
+    options: DETERMINE_RESULT_OPTIONS,
   },
 ];
+
+export function buildExperimentProjectTabs(list = []) {
+  const countMap = new Map(
+    (Array.isArray(list) ? list : []).map((item) => [
+      String(item.experimentProject),
+      Number(item.experimentProjectCount || 0),
+    ]),
+  );
+
+  return EXPERIMENT_PROJECT_OPTIONS.map((item) => {
+    const match = Array.isArray(list)
+      ? list.find((entry) => String(entry.experimentProject) === String(item.value))
+      : null;
+
+    return {
+      ...item,
+      label: match?.experimentProjectName || item.label,
+      count: countMap.get(String(item.value)) ?? 0,
+    };
+  });
+}

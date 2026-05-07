@@ -111,12 +111,14 @@ import {
   DEFAULT_EXPERIMENT_PROJECT,
   DEFAULT_INSPECT_TYPE,
   DEFAULT_ROLL_TYPE,
-  INSPECT_TYPE_OPTIONS,
-  ROLL_TYPE_OPTIONS,
+} from "@/constants/inspectionWork.js";
+import {
+  TableColumn as INSPECTION_WORK_TABLE_COLUMNS,
   buildExperimentProjectTabs,
-} from "./constants/index.js";
-import { INSPECTION_WORK_TABLE_COLUMNS } from "./constants/columns.js";
-import { formData as INSPECTION_WORK_SEARCH_COLUMNS } from "./data.js";
+  formData as INSPECTION_WORK_SEARCH_COLUMNS,
+  rollingTabs as ROLL_TYPE_OPTIONS,
+  sampleTabs as INSPECT_TYPE_OPTIONS,
+} from "./data.js";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import RetentionDialog from "./RetentionDialog.vue";
@@ -206,7 +208,7 @@ export default {
             return this.getTableData();
           }
 
-          this.tableData = list;
+          this.tableData = list.map((item) => this.normalizeWorkRow(item));
           this.total = total;
         },
       );
@@ -288,13 +290,42 @@ export default {
         modifyInspectionResult: item.modifyInspectionResult || "",
       }));
     },
+    normalizeWorkRow(row = {}) {
+      return {
+        ...row,
+        entrustCode: row.entrustCode || row.entrustmentCode || "",
+        entrustmentCode: row.entrustmentCode || row.entrustCode || "",
+        samplePreparationCode: row.samplePreparationCode || row.makeCode || "",
+        makeCode: row.makeCode || row.samplePreparationCode || "",
+        coilNumber: row.coilNumber || row.makeNo || "",
+        makeNo: row.makeNo || row.coilNumber || "",
+        productionLine: row.productionLine || row.equipmentName || "",
+        equipmentName: row.equipmentName || row.productionLine || "",
+        testCode: row.testCode || row.testingMachineCode || "",
+        testingMachineCode: row.testingMachineCode || row.testCode || "",
+        thickness: row.thickness || row.retentionDuration || "",
+        sampleFlag: row.sampleFlag || row.retentionFlag || "",
+        retentionFlag: row.retentionFlag || row.sampleFlag || "",
+        sampleStatus: row.sampleStatus || row.testStatus || "",
+        testStatus: row.testStatus || row.sampleStatus || "",
+        determineResult: row.determineResult || row.testResult || "",
+        testResult: row.testResult || row.determineResult || "",
+      };
+    },
     handleSubmit(rows, title) {
       if (!rows.length) {
         this.$message.warning("请选择数据");
         return;
       }
 
-      const sampleCode = rows[0]?.makeCode || rows[0]?.makeNo || rows[0]?.entrustCode || rows[0]?.id;
+      const sampleCode =
+        rows[0]?.samplePreparationCode ||
+        rows[0]?.makeCode ||
+        rows[0]?.coilNumber ||
+        rows[0]?.makeNo ||
+        rows[0]?.entrustmentCode ||
+        rows[0]?.entrustCode ||
+        rows[0]?.id;
       const message =
         rows.length === 1
           ? `提交编码：${sampleCode}，是否确认提交？`
