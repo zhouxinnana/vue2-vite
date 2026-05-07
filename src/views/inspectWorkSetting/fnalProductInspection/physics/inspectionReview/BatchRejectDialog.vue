@@ -19,8 +19,8 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg, makeRequiredRules } from "@/utils";
-import { reviewMessage } from "./data";
 import { batchPhysicsInspectionReviewRejectApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionReview";
+import { reviewMessage } from "@/constants/finalProductInspectionReview";
 
 export default {
   name: "PhysicsInspectionReviewBatchRejectDialog",
@@ -55,7 +55,7 @@ export default {
   computed: {
     selectedCodes() {
       return this.data
-        .map((item) => item.samplePreparationCode || item.makeupCode || item.entrustmentCode || item.id)
+        .map((item) => item.makeupCode || item.entrustCode || item.id)
         .filter(Boolean)
         .join("、");
     },
