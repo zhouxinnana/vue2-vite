@@ -30,12 +30,6 @@ export const formData = [
     type: "input",
   },
   {
-    fieldEnName: "samplePreparationCode",
-    fieldName: "制样编码",
-    isHide: false,
-    type: "input",
-  },
-  {
     fieldEnName: "steelGrade",
     fieldName: "炼钢牌号",
     isHide: false,
