@@ -6,6 +6,7 @@
   SamplePositionLengthEnum,
   SamplePositionWidthEnum,
   SamplePositionThicknessEnum,
+  ExperimentProjectEnum
 } from "@/constants/finalProductInspection";
 
 const selectProps = {
@@ -19,7 +20,7 @@ const selectProps = {
 export const formData = [
   {
     fieldEnName: "entrustedCode",
-    fieldName: "委托号",
+    fieldName: "委托编码",
     isHide: false,
     type: "input",
   },
@@ -35,33 +36,22 @@ export const formData = [
   },
   {
     fieldEnName: "coilNo",
-    fieldName: "卷号",
+    fieldName: "钢卷号",
     isHide: false,
     type: "input",
   },
   {
     fieldEnName: "grade",
-    fieldName: "牌号",
+    fieldName: "炼钢牌号",
     isHide: false,
     type: "input",
-  },
-  {
-    fieldEnName: "tagPrintFlag",
-    fieldName: "是否已打印标签",
-    isHide: false,
-    type: "select",
-    labelWidth: "140px",
-    attrs: {
-      ...selectProps,
-      options: TagPrintFlagEnum.options,
-    },
   },
 ];
 
 export const TableColumn = [
   {
     fieldEnName: "entrustedCode",
-    fieldName: "委托号",
+    fieldName: "委托编码",
     isHide: false,
     columnWidth: 140,
     issort: false,
@@ -91,7 +81,7 @@ export const TableColumn = [
     options: UrgentFlagEnum,
   },
   {
-    fieldName: "卷号",
+    fieldName: "钢卷号",
     columnWidth: 130,
     align: "center",
     fieldEnName: "coilNo",
@@ -101,7 +91,7 @@ export const TableColumn = [
     fixColumn: "unFixed",
   },
   {
-    fieldName: "牌号",
+    fieldName: "炼钢牌号",
     columnWidth: 110,
     align: "center",
     fieldEnName: "grade",
@@ -121,7 +111,7 @@ export const TableColumn = [
     fixColumn: "unFixed",
   },
   {
-    fieldName: "产线名称",
+    fieldName: "生产产线",
     columnWidth: 130,
     align: "center",
     fieldEnName: "productionLineName",
@@ -172,6 +162,7 @@ export const SubTableColumn = [
     fixColumn: "unFixed",
     align: "center",
     showOverflowTooltip: true,
+    options: ExperimentProjectEnum,
   },
   {
     fieldEnName: "experimentType",
@@ -183,7 +174,7 @@ export const SubTableColumn = [
     align: "center",
     showOverflowTooltip: true,
   },
-  // 后端没有提供字段，暂时放在前端
+  //TODO 后端没有提供字段，暂时放在前端
   {
     fieldEnName: "",
     fieldName: "试验数量",
@@ -194,9 +185,9 @@ export const SubTableColumn = [
     align: "center",
     showOverflowTooltip: true,
   },
-  // 后端没有提供字段，暂时放在前端
+  //TODO 后端没有提供字段，暂时放在前端
   {
-    fieldEnName: "",
+    fieldEnName: "makeupSampleNum",
     fieldName: "制样数量",
     isHide: false,
     columnWidth: 120,
@@ -206,7 +197,7 @@ export const SubTableColumn = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "",
+    fieldEnName: "testingMachineCode",
     fieldName: "试样编码",
     isHide: false,
     columnWidth: 120,

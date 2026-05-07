@@ -1,29 +1,26 @@
 <template>
   <imc-dialog width="600px" :title="title" :visible.sync="dialogVisible" @close="handleClose">
     <el-form ref="form" size="small" :model="form" :rules="rules" label-width="120px">
-      <el-form-item label="到期时间" prop="date">
-        <el-date-picker
-          :append-to-body="false"
-          v-model="form.date"
-          type="datetimerange"
-          range-separator="至"
-          start-placeholder="开始日期"
-          end-placeholder="结束日期"
-          value-format="yyyy-MM-dd HH:mm:ss"
-        />
+      <el-form-item label="到期时间" prop="automaticSampleTime">
+        <el-input
+          v-model="form.automaticSampleTime"
+          class="full-width-field"
+          placeholder="请输入到期时间"
+          clearable
+          @input="handleAutomaticSampleTimeInput"
+        >
+          <template slot="append">天</template>
+        </el-input>
       </el-form-item>
       <el-form-item label="入库位置" prop="location">
-        <el-select v-model="form.location" placeholder="请选择入库位置">
-          <el-option
-            v-for="item in options"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </el-select>
+        <el-input
+          v-model="form.location"
+          class="full-width-field"
+          placeholder="请输入入库位置"
+          clearable
+        />
       </el-form-item>
     </el-form>
-
   </imc-dialog>
 </template>
 
@@ -45,31 +42,46 @@ export default {
       default: "留样信息补充",
     },
   },
-  inject: ["userInfo"],
   data() {
     return {
       form: {
-        date: [],
+        automaticSampleTime: "",
         location: "",
       },
       rules: {
-        date: [{ required: true, message: "请选择到期时间", trigger: "change" }],
-        location: [{ required: true, message: "请选择入库位置", trigger: "change" }],
+        automaticSampleTime: [
+          { required: true, message: "请输入到期时间", trigger: "blur" },
+          { validator: this.validateAutomaticSampleTime, trigger: "blur" },
+        ],
+        location: [{ required: true, message: "请输入入库位置", trigger: "blur" }],
       },
-      options: [
-        { value: "top", label: "上层" },
-        { value: "middle", label: "中层" },
-        { value: "bottom", label: "下层" },
-      ],
     };
   },
-  computed: {
-    userName() {
-      return this.userInfo?.userName;
-    },
-  },
   methods: {
-    onShow() {},
+    onShow() {
+      this.form = {
+        automaticSampleTime: "",
+        location: "",
+      };
+    },
+    handleAutomaticSampleTimeInput(value) {
+      this.form.automaticSampleTime = String(value ?? "").replace(/[^\d]/g, "");
+    },
+    validateAutomaticSampleTime(rule, value, callback) {
+      if (value === "" || value === null || value === undefined) {
+        callback(new Error("请输入到期时间"));
+        return;
+      }
+      if (!/^\d+$/.test(String(value))) {
+        callback(new Error("请输入整数"));
+        return;
+      }
+      if (Number(value) <= 0) {
+        callback(new Error("请输入大于0的整数"));
+        return;
+      }
+      callback();
+    },
     async doSave() {
       const valid = await new Promise((resolve) => {
         this.$refs.form.validate((value) => resolve(value));
@@ -83,7 +95,7 @@ export default {
           ids: this.data.map((e) => e.id),
           rollType: this.data[0]?.rollType,
           location: this.form.location,
-          estimatedOutBoundTime: this.form.date?.[1] || this.form.date?.[0] || "",
+          automaticSampleTime: Number(this.form.automaticSampleTime),
         },
         () => {
           success = true;
@@ -102,5 +114,8 @@ export default {
 };
 </script>
 
-<style scoped></style>
-
+<style scoped>
+.full-width-field {
+  width: 100%;
+}
+</style>

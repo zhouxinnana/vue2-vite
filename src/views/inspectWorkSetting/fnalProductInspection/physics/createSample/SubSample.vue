@@ -67,7 +67,7 @@
       :visible.sync="printFormVisible"
       title="补打印一次加密标签"
       :barcodes="printData"
-      @print-confirm="handleUpdatePrintFlag"
+      @print-comfirm="handleUpdatePrintFlag"
       @cancel="handleCancel"
     />
 

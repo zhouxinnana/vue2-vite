@@ -107,6 +107,14 @@ function normalizeInspectType(value) {
   return text;
 }
 
+function normalizeEntrustedType(value) {
+  const text = String(value ?? "");
+  if (!text) return text;
+  if (text === "0") return "1";
+  if (text === "1") return "2";
+  return text;
+}
+
 function parseIdList(input) {
   if (Array.isArray(input)) return input;
   if (Array.isArray(input?.idList)) return input.idList;
@@ -329,7 +337,7 @@ function filterPageRows(payload = {}) {
     if (!includesText(row.batchNo, payload.batchNo)) return false;
     if (!includesText(row.entrustedCode, payload.entrustedCode)) return false;
     if (payload.entrustedType !== undefined && payload.entrustedType !== null) {
-      if (String(row.entrustedType) !== String(payload.entrustedType)) return false;
+      if (String(row.entrustedType) !== String(normalizeEntrustedType(payload.entrustedType))) return false;
     }
     if (payload.entrustedKind !== undefined && payload.entrustedKind !== null) {
       if (String(row.entrustedKind) !== String(payload.entrustedKind)) return false;
