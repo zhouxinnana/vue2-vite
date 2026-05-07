@@ -106,7 +106,7 @@ import {
   detailBasicFields,
   historyTableColumns,
   projectResultColumns,
-} from "./constants";
+} from "./data.js";
 import {
   getPhysicsInspectionResultFileListApi,
   getPhysicsInspectionResultHistoryListApi,

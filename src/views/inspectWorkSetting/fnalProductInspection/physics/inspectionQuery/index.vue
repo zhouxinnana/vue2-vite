@@ -103,7 +103,7 @@ import {
   ExperimentProjectEnum,
   InspectionTypeEnum,
   RollingTypeEnum,
-} from "./constants";
+} from "./data.js";
 import {
   getPhysicsInspectionExperimentProjectCountApi,
   getPhysicsInspectionResultPageListApi,
