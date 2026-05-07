@@ -97,20 +97,20 @@ import TableColumnItem from "./TableColumnItem.vue";
 import BatchRejectDialog from "./BatchRejectDialog.vue";
 import { dict } from "@/utils/constants";
 import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
+import { formData as reviewFormData, TableColumn as reviewTableColumn } from "./data";
 import {
-  formData as reviewFormData,
   projectTabs,
+  reviewFieldMap,
   reviewMessage,
+  reviewTableColumnOptions,
   rollingTabs,
   sampleTabs,
-  TableColumn as reviewTableColumn,
-} from "./data";
+} from "@/constants/finalProductInspectionReview";
 import {
   batchPhysicsInspectionReviewApproveApi,
   getPhysicsInspectionReviewExperimentProjectCountApi,
   getPhysicsInspectionReviewListApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionReview";
-import { reviewFieldAliasMap, reviewFieldMap } from "@/constants/finalProductInspectionReview";
 
 function cloneColumns(columns) {
   return columns.map((column) => ({
@@ -119,12 +119,24 @@ function cloneColumns(columns) {
   }));
 }
 
+function mergeColumnOptions(columns, optionMap) {
+  return cloneColumns(columns).map((column) => {
+    const options = optionMap[column.fieldEnName];
+    return options
+      ? {
+          ...column,
+          options,
+        }
+      : column;
+  });
+}
+
 function normalizeRow(row) {
   const normalized = { ...row };
 
-  Object.entries(reviewFieldAliasMap).forEach(([backendField, uiField]) => {
-    if (row[backendField] !== undefined && normalized[uiField] === undefined) {
-      normalized[uiField] = row[backendField];
+  Object.entries(reviewFieldMap).forEach(([legacyField, semanticField]) => {
+    if (normalized[semanticField] === undefined && normalized[legacyField] !== undefined) {
+      normalized[semanticField] = normalized[legacyField];
     }
   });
 
@@ -147,8 +159,7 @@ function buildQueryPayload(sourceQuery) {
       return;
     }
 
-    const targetKey = reviewFieldMap[key] || key;
-    payload[targetKey] = value;
+    payload[reviewFieldMap[key] || key] = value;
   });
 
   return payload;
@@ -167,7 +178,7 @@ export default {
     return {
       query: {},
       searchColumns: cloneColumns(reviewFormData),
-      tableColumns: reviewTableColumn,
+      tableColumns: mergeColumnOptions(reviewTableColumn, reviewTableColumnOptions),
       rollingTabs,
       sampleTabs,
       projectTabs,
@@ -225,8 +236,7 @@ export default {
           this.rollingType,
           makePagerQuery(this, payload),
           (data) => {
-            const list = normalizeRows(data.list || []);
-            this.tableData = list;
+            this.tableData = normalizeRows(data.list || []);
             this.total = data.count || 0;
           },
         ),

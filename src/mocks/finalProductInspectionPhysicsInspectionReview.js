@@ -1,5 +1,4 @@
 import { withMockDelay } from "./delay";
-import { reviewFieldAliasMap } from "@/constants/finalProductInspectionReview";
 
 const PROJECTS = [
   { experimentProject: "1", experimentProjectName: "拉伸试验" },
@@ -130,12 +129,6 @@ function makeReviewRecord(project, index, rowIndex) {
     auditRejectReason: "",
     auditStatus: "0",
   };
-
-  Object.entries(reviewFieldAliasMap).forEach(([backendField, uiField]) => {
-    if (record[backendField] !== undefined && record[uiField] === undefined) {
-      record[uiField] = record[backendField];
-    }
-  });
 
   return record;
 }

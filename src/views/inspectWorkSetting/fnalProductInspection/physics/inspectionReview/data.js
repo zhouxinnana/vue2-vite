@@ -1,64 +1,30 @@
-import { InspectionTypeEnum, RollingTypeEnum, RetentionFlagEnum } from "@/constants/finalProductInspection";
-
-export const rollingTabs = RollingTypeEnum.options;
-
-export const sampleTabs = InspectionTypeEnum.options;
-
-export const projectTabs = [
-  { label: "拉伸", value: "1" },
-  { label: "弯曲", value: "2" },
-  { label: "冲击", value: "3" },
-  { label: "硬度", value: "4" },
-  { label: "金相", value: "5" },
-  { label: "落锤", value: "6" },
-  { label: "杯突", value: "7" },
-  { label: "非金属夹杂检验", value: "8" },
-  { label: "低倍检验", value: "9" },
-  { label: "硫印", value: "10" },
-  { label: "超声检验", value: "11" },
-  { label: "磁粉", value: "12" },
-];
-
-export const reviewMessage = {
-  singleReviewTip: "单条审核入口已保留，当前仅支持批量审核",
-  batchApproveTitle: "批量审核通过",
-  batchApproveConfirm: "是否确认批量审核通过所选数据？",
-  batchApproveSuccess: "审核通过成功",
-  batchRejectTitle: "批量审核不通过",
-  batchRejectSuccess: "审核不通过成功",
-  batchRejectSelectedLabel: "待审核样品",
-  batchRejectReasonLabel: "审核不通过原因",
-  batchRejectReasonPlaceholder: "请输入审核不通过原因",
-  noSelection: "请选择数据",
-};
-
 export const formData = [
   {
-    fieldEnName: "entrustmentCode",
+    fieldEnName: "entrustCode",
     fieldName: "委托编码",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "grade",
     fieldName: "钢种牌号",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "samplePreparationCode",
+    fieldEnName: "makeupCode",
     fieldName: "制样编码",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "coilNumber",
+    fieldEnName: "coilNo",
     fieldName: "钢卷号",
     isHide: false,
     type: "input",
@@ -73,7 +39,7 @@ export const formData = [
 
 export const TableColumn = [
   {
-    fieldEnName: "samplePreparationCode",
+    fieldEnName: "makeupCode",
     fieldName: "制样编码",
     columnWidth: 150,
     align: "center",
@@ -81,7 +47,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "entrustmentCode",
+    fieldEnName: "entrustCode",
     fieldName: "委托编码",
     columnWidth: 150,
     align: "center",
@@ -97,7 +63,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "coilNumber",
+    fieldEnName: "coilNo",
     fieldName: "钢卷号",
     columnWidth: 140,
     align: "center",
@@ -105,7 +71,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "grade",
     fieldName: "炼钢牌号",
     columnWidth: 130,
     align: "center",
@@ -129,7 +95,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     columnWidth: 150,
     align: "center",
@@ -151,7 +117,6 @@ export const TableColumn = [
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
-    options: RetentionFlagEnum,
   },
   {
     fieldEnName: "testStatus",
@@ -172,10 +137,6 @@ export const TableColumn = [
 ];
 
 export default {
-  rollingTabs,
-  sampleTabs,
-  projectTabs,
-  reviewMessage,
   formData,
   TableColumn,
 };
