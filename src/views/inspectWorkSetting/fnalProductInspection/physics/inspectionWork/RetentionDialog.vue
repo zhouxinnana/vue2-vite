@@ -30,7 +30,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg } from "@/utils";
-import { RETENTION_LOCATION_OPTIONS } from "./constants/index.js";
+import { RETENTION_LOCATION_OPTIONS } from "@/constants/inspectionWork.js";
 import { postPhysicsInspectionWorkRetentionSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
 export default {
@@ -66,7 +66,7 @@ export default {
   computed: {
     sampleCodes() {
       return this.data
-        .map((item) => item.makeCode || item.makeNo || item.entrustCode || item.id)
+        .map((item) => item.samplePreparationCode || item.makeCode || item.coilNumber || item.makeNo || item.entrustmentCode || item.entrustCode || item.id)
         .filter(Boolean)
         .join("、");
     },

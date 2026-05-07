@@ -69,7 +69,7 @@ export default {
     },
     sampleCodes() {
       return this.data
-        .map((item) => item.makeCode || item.makeNo || item.entrustCode || item.id)
+        .map((item) => item.samplePreparationCode || item.makeCode || item.coilNumber || item.makeNo || item.entrustmentCode || item.entrustCode || item.id)
         .filter(Boolean)
         .join("、");
     },
