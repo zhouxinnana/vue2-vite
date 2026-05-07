@@ -43,15 +43,27 @@ export const formData = [
     isHide: false,
     type: "input",
   },
+   {
+    fieldEnName: "batchNo",
+    fieldName: "批次号",
+    isHide: false,
+    type: "input",
+  },
+  {
+    fieldEnName: "coilNumber",
+    fieldName: "钢卷号",
+    isHide: false,
+    type: "input",
+  },
   {
     fieldEnName: "steelGrade",
-    fieldName: "钢种牌号",
+    fieldName: "炼钢牌号",
     isHide: false,
     type: "input",
   },
   {
     fieldEnName: "testCategory",
-    fieldName: "试验种类",
+    fieldName: "审核类型",
     isHide: false,
     type: "select",
     attrs: {
@@ -65,18 +77,8 @@ export const formData = [
     isHide: false,
     type: "input",
   },
-  {
-    fieldEnName: "coilNumber",
-    fieldName: "钢卷号",
-    isHide: false,
-    type: "input",
-  },
-  {
-    fieldEnName: "batchNo",
-    fieldName: "批次号",
-    isHide: false,
-    type: "input",
-  },
+  
+ 
 ];
 
 export const TableColumn = [
@@ -129,6 +131,14 @@ export const TableColumn = [
     isHide: false,
   },
   {
+    fieldEnName: "thickness",
+    fieldName: "厚度mm",
+    columnWidth: 100,
+    align: "center",
+    showOverflowTooltip: true,
+    isHide: false,
+  },
+  {
     fieldEnName: "testCode",
     fieldName: "试验编码",
     columnWidth: 150,
@@ -146,16 +156,8 @@ export const TableColumn = [
     options: TestCategoryEnum,
   },
   {
-    fieldEnName: "thickness",
-    fieldName: "厚度mm",
-    columnWidth: 100,
-    align: "center",
-    showOverflowTooltip: true,
-    isHide: false,
-  },
-  {
     fieldEnName: "retentionFlag",
-    fieldName: "是否留样",
+    fieldName: "检验完成时间",
     columnWidth: 120,
     align: "center",
     showOverflowTooltip: true,
@@ -164,7 +166,7 @@ export const TableColumn = [
   },
   {
     fieldEnName: "testStatus",
-    fieldName: "试验状态",
+    fieldName: "审核类型",
     columnWidth: 170,
     align: "center",
     showOverflowTooltip: true,
@@ -172,7 +174,7 @@ export const TableColumn = [
   },
   {
     fieldEnName: "testResult",
-    fieldName: "试验结果",
+    fieldName: "检验人",
     columnWidth: 180,
     align: "center",
     showOverflowTooltip: true,
