@@ -21,29 +21,6 @@
         />
       </div>
 
-<<<<<<< HEAD
-      <el-table
-        :data="formState.detailDTOList"
-        border
-        class="detail-table"
-        row-key="id"
-      >
-        <el-table-column type="index" width="46" align="center" />
-
-        <el-table-column label="交班信息明细" min-width="460" align="center">
-          <template #default="{ row }">
-            <el-input
-              v-model="row.handoverDetail"
-              type="textarea"
-              :rows="4"
-              :placeholder="detailPlaceholder"
-              :disabled="readonly"
-              resize="none"
-            />
-          </template>
-        </el-table-column>
-      </el-table>
-=======
       <div class="detail-table-shell">
         <el-table
           :data="formState.details"
@@ -110,7 +87,6 @@
           </el-button>
         </div>
       </div>
->>>>>>> codex/jiaojieban
     </div>
 
     <span slot="footer" class="dialog-footer">
@@ -123,20 +99,12 @@
 </template>
 
 <script>
-<<<<<<< HEAD
-import { buildShiftForm } from "./data";
-
-function buildForm(value) {
-  return buildShiftForm(value || {});
-}
-=======
 import {
   buildShiftForm,
   cloneDetailRow,
   createDetailRow,
   serializeShiftForm,
 } from "./data";
->>>>>>> codex/jiaojieban
 
 export default {
   name: "ShiftRecordDialog",
@@ -147,11 +115,7 @@ export default {
     },
     value: {
       type: Object,
-<<<<<<< HEAD
-      default: () => buildForm(),
-=======
       default: () => buildShiftForm(),
->>>>>>> codex/jiaojieban
     },
     readonly: {
       type: Boolean,
