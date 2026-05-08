@@ -73,7 +73,7 @@ export const formData = [
 
 export const TableColumn = [
   {
-    fieldEnName: "samplePreparationCode",
+    fieldEnName: "",
     fieldName: "制样编码",
     columnWidth: 150,
     align: "center",
@@ -81,7 +81,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "entrustmentCode",
+    fieldEnName: "entrustedCode",
     fieldName: "委托编码",
     columnWidth: 150,
     align: "center",
@@ -97,7 +97,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "coilNumber",
+    fieldEnName: "coilNo",
     fieldName: "钢卷号",
     columnWidth: 140,
     align: "center",
@@ -105,7 +105,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "grade",
     fieldName: "炼钢牌号",
     columnWidth: 130,
     align: "center",
@@ -113,7 +113,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "productionLine",
+    fieldEnName: "",
     fieldName: "产线",
     columnWidth: 120,
     align: "center",
@@ -121,7 +121,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "testCode",
+    fieldEnName: "",
     fieldName: "试验编码",
     columnWidth: 150,
     align: "center",
@@ -129,7 +129,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     columnWidth: 150,
     align: "center",
@@ -138,7 +138,7 @@ export const TableColumn = [
     options: TestCategoryEnum,
   },
   {
-    fieldEnName: "thickness",
+    fieldEnName: "thick",
     fieldName: "厚度mm",
     columnWidth: 100,
     align: "center",
@@ -146,7 +146,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "retentionFlag",
+    fieldEnName: "",
     fieldName: "是否留样",
     columnWidth: 120,
     align: "center",
@@ -155,7 +155,7 @@ export const TableColumn = [
     options: SAMPLE_FLAG_OPTIONS,
   },
   {
-    fieldEnName: "testStatus",
+    fieldEnName: "sampleStatus",
     fieldName: "试验状态",
     columnWidth: 170,
     align: "center",
@@ -164,7 +164,7 @@ export const TableColumn = [
     options: SAMPLE_STATUS_OPTIONS,
   },
   {
-    fieldEnName: "testResult",
+    fieldEnName: "determineResult",
     fieldName: "试验结果",
     columnWidth: 180,
     align: "center",
