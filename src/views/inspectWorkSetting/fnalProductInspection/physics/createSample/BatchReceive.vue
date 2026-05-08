@@ -10,7 +10,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg } from "@/utils";
-import { batchCreateSampleApi } from "@/api/inspectWorkSetting/finalProductInspectionSamples";
+import { batchCreateSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/createSample";
 
 export default {
   name: "BatchReceive",

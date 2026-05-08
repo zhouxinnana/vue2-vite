@@ -17,7 +17,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg, makeRequiredRules } from "@/utils";
-import { batchReturnCreateSampleApi } from "@/api/inspectWorkSetting/finalProductInspectionSamples";
+import { batchReturnCreateSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/createSample";
 
 export default {
   name: "BatchReturn",

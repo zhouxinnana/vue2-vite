@@ -108,7 +108,7 @@
 import { BaseFormController, BasePager } from "@/mixins";
 import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import { formData, TableColumn } from "./data";
-import { getCreateSampleListApi, updatePrintFlagApi } from "@/api/inspectWorkSetting/finalProductInspectionSamples";
+import { getCreateSampleListApi, updatePrintFlagApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/createSample";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import BatchReturn from "./BatchReturn.vue";
 import BatchReceive from "./BatchReceive.vue";

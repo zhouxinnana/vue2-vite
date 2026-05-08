@@ -97,7 +97,7 @@ import {
   getCreateSampleSubTableApi,
   batchCreateSampleSmallApi,
   updateSmallPrintFlagApi,
-} from "@/api/inspectWorkSetting/finalProductInspectionSamples";
+} from "@/api/inspectWorkSetting/fnalProductInspection/physics/createSample";
 import { callWithErrorMsg } from "@/utils";
 import PrintDialog from "@/components/print/PrintDialog.vue";
 import RetentionDialog from "./RetentionDialog.vue";

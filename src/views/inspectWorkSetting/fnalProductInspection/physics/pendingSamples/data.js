@@ -84,21 +84,21 @@ const BASE_SEARCH_COLUMNS = [
 
 const BASE_TABLE_COLUMNS = [
   {
-    fieldEnName: "samplePreparationCode",
+    fieldEnName: "makeupCode",
     fieldName: "制样编码",
     columnWidth: 150,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "entrustmentCode",
+    fieldEnName: "entrustedCode",
     fieldName: "委托编码",
     columnWidth: 150,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "coilNumber",
+    fieldEnName: "coilNo",
     fieldName: "钢卷号",
     columnWidth: 140,
     align: "center",
@@ -112,7 +112,7 @@ const BASE_TABLE_COLUMNS = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "grade",
     fieldName: "炼钢牌号",
     columnWidth: 130,
     align: "center",
@@ -126,14 +126,14 @@ const BASE_TABLE_COLUMNS = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "thickness",
+    fieldEnName: "",
     fieldName: "厚度mm",
     columnWidth: 100,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     columnWidth: 150,
     align: "center",
@@ -141,21 +141,21 @@ const BASE_TABLE_COLUMNS = [
     options: TestCategoryEnum,
   },
   {
-    fieldEnName: "testItem",
+    fieldEnName: "experimentProjectName",
     fieldName: "试验项目",
     columnWidth: 130,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "testQuantity",
+    fieldEnName: "makeSampleNum",
     fieldName: "样品数量",
     columnWidth: 110,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "sampleCode",
+    fieldEnName: "testingMachineCode",
     fieldName: "试样编码",
     columnWidth: 120,
     align: "center",
@@ -170,14 +170,14 @@ const BASE_TABLE_COLUMNS = [
     options: SampleDirectionEnum,
   },
   {
-    fieldEnName: "testTemperature",
+    fieldEnName: "sampleTemperature",
     fieldName: "试验温度",
     columnWidth: 110,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "notchType",
+    fieldEnName: "gapTypeName",
     fieldName: "缺口类型",
     columnWidth: 110,
     align: "center",
@@ -190,7 +190,7 @@ const BASE_TABLE_COLUMNS = [
     align: "center",
     children: [
       {
-        fieldEnName: "samplePositionLength",
+        fieldEnName: "sampleLocationLength",
         fieldName: "长度方向",
         columnWidth: 110,
         align: "center",
@@ -198,7 +198,7 @@ const BASE_TABLE_COLUMNS = [
         options: SamplePositionLengthEnum,
       },
       {
-        fieldEnName: "samplePositionWidth",
+        fieldEnName: "sampleLocationWidth",
         fieldName: "宽度方向",
         columnWidth: 110,
         align: "center",
@@ -206,7 +206,7 @@ const BASE_TABLE_COLUMNS = [
         options: SamplePositionWidthEnum,
       },
       {
-        fieldEnName: "samplePositionThickness",
+        fieldEnName: "sampleLocationThickness",
         fieldName: "厚度方向",
         columnWidth: 110,
         align: "center",
@@ -216,7 +216,7 @@ const BASE_TABLE_COLUMNS = [
     ],
   },
   {
-    fieldEnName: "samplePreparationCompletedAt",
+    fieldEnName: "makeupSubmitTime",
     fieldName: "制样完成时间",
     columnWidth: 170,
     align: "center",

@@ -27,7 +27,7 @@
 <script>
 import { BaseFormDialog } from "@/mixins";
 import { callWithErrorMsg } from "@/utils";
-import { postRetentionSampleApi } from "@/api/inspectWorkSetting/finalProductInspectionSamples";
+import { postRetentionSampleApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/createSample";
 
 export default {
   name: "RetentionDialog",
