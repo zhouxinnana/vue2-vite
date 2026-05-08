@@ -6,7 +6,7 @@ import {
   MATERIAL_TREE_SEED,
   createEmptyDetailRow,
   flattenMaterialTreeOptions,
-} from "@/constants/qualityControlManagementCompositionAllowableDeviation";
+} from "@/constants/compDev";
 
 const selectProps = {
   props: {

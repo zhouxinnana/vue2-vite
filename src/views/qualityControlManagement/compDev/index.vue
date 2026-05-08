@@ -1,5 +1,5 @@
 <template>
-  <imc-main-container class="composition-allowable-deviation-page">
+  <imc-main-container class="composition-deviation-page">
     <div class="page-layout">
       <aside class="material-panel" v-loading="treeLoading">
         <div class="panel-title">物料清单</div>
@@ -94,34 +94,12 @@
           row-key="id"
           useIndex
           border
-          height="calc(100vh - var(--safe-area-vertical) - 380px)"
-          @expand-change="handleExpandChange"
+          height="auto"
+          highlight-current-row
+          :current-row-key="currentRowId"
+          @row-click="handleRowClick"
         >
-          <el-table-column type="expand" width="48">
-            <template slot-scope="{ row }">
-              <div class="expand-panel">
-                <div class="expand-title">偏差维护信息</div>
-
-                <el-table
-                  v-loading="isDetailLoading(row.id)"
-                  :data="getDetailRows(row.id)"
-                  :span-method="getDetailSpanMethod(row.id)"
-                  border
-                  size="small"
-                  class="detail-table"
-                  empty-text="暂无偏差维护信息"
-                >
-                  <TableColumnItem
-                    v-for="column in expandTableColumns"
-                    :key="column.fieldEnName"
-                    :column="column"
-                  />
-                </el-table>
-              </div>
-            </template>
-          </el-table-column>
-
-          <TableColumnItem
+          <Col
             v-for="column in mainTableColumns"
             :key="column.fieldEnName"
             :column="column"
@@ -148,10 +126,43 @@
         <div class="pagination-row">
           <imc-pagination :page-sizes="[10, 15, 20, 50, 100]" />
         </div>
+
+        <section class="detail-section">
+          <div class="section-title">偏差维护信息</div>
+
+          <template v-if="currentRow">
+            <div class="detail-summary">
+              <span>物料名称：{{ currentRow.materialName || "-" }}</span>
+              <span>对比方式：{{ resolveComparisonMethodLabel(currentRow.comparisonMethod) }}</span>
+              <span>检验设备：{{ currentRow.testEquipment || "-" }}</span>
+              <span>比对实验室：{{ currentRow.comparisonLab || "-" }}</span>
+            </div>
+
+            <el-table
+              v-loading="currentDetailLoading"
+              :data="currentDetailRows"
+              :span-method="getDetailSpanMethod"
+              border
+              size="small"
+              class="detail-table"
+              empty-text="暂无偏差维护信息"
+            >
+              <Col
+                v-for="column in expandTableColumns"
+                :key="column.fieldEnName"
+                :column="column"
+              />
+            </el-table>
+          </template>
+
+          <div v-else class="detail-empty">
+            请选择上方一条记录查看偏差维护信息
+          </div>
+        </section>
       </section>
     </div>
 
-    <MaintenanceDialog
+    <Dlg
       :visible.sync="maintenanceDialogVisible"
       :mode="maintenanceDialogMode"
       :record="maintenanceDialogRecord"
@@ -165,34 +176,35 @@
 import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import TableColumnItem from "./TableColumnItem.vue";
-import MaintenanceDialog from "./MaintenanceDialog.vue";
+import Col from "./Col.vue";
+import Dlg from "./Dlg.vue";
 import {
   cloneMaterialTree,
   MATERIAL_TREE_SEED,
   TREE_ROOT_CODE,
   flattenMaterialTreeOptions,
   formatToleranceText,
-} from "@/constants/qualityControlManagementCompositionAllowableDeviation";
+  ComparisonMethodEnum,
+} from "@/constants/compDev";
 import {
   createDefaultQuery,
   createQueryColumns,
   TableColumn as mainTableColumns,
   ExpandTableColumn as expandTableColumns,
-} from "./data.js";
+} from "./cfg.js";
 import {
-  deleteCompositionAllowableDeviationApi,
-  getCompositionAllowableDeviationItemApi,
-  getCompositionAllowableDeviationListApi,
-  getCompositionAllowableDeviationMaterialTreeApi,
-} from "@/api/qualityControlManagement/compositionAllowableDeviation";
+  delApi,
+  itemApi,
+  listApi,
+  treeApi,
+} from "@/api/qualityControlManagement/compDev";
 
 export default {
-  name: "CompositionAllowableDeviation",
+  name: "CompDev",
   components: {
     customSearchForm,
-    TableColumnItem,
-    MaintenanceDialog,
+    Col,
+    Dlg,
   },
   mixins: [BasePager],
   data() {
@@ -213,10 +225,30 @@ export default {
       currentMaterialCode: TREE_ROOT_CODE,
       materialOptions,
       detailStateMap: {},
+      currentRow: null,
+      currentRowId: null,
       maintenanceDialogVisible: false,
       maintenanceDialogMode: "add",
       maintenanceDialogRecord: null,
     };
+  },
+  computed: {
+    currentDetailRows() {
+      if (!this.currentRow) {
+        return [];
+      }
+
+      const state = this.detailStateMap[String(this.currentRow.id)];
+      return Array.isArray(state?.rows) ? state.rows : [];
+    },
+    currentDetailLoading() {
+      if (!this.currentRow) {
+        return false;
+      }
+
+      const state = this.detailStateMap[String(this.currentRow.id)];
+      return Boolean(state?.loading);
+    },
   },
   watch: {
     treeKeyword(value) {
@@ -245,8 +277,16 @@ export default {
     },
     resolveMaterialName(code) {
       if (!code) return "";
-      const matched = this.materialOptions.find((item) => String(item.value) === String(code));
+      const matched = this.materialOptions.find(
+        (item) => String(item.value) === String(code)
+      );
       return matched ? matched.label : "";
+    },
+    resolveComparisonMethodLabel(value) {
+      const matched = (ComparisonMethodEnum.options || []).find(
+        (item) => String(item.value) === String(value)
+      );
+      return matched ? matched.label : value || "-";
     },
     filterMaterialNode(value, data) {
       const keyword = String(value || "").trim();
@@ -259,7 +299,7 @@ export default {
     async loadMaterialTree() {
       this.treeLoading = true;
       try {
-        await callWithErrorMsg(getCompositionAllowableDeviationMaterialTreeApi, (data) => {
+        await callWithErrorMsg(treeApi, (data) => {
           if (Array.isArray(data) && data.length) {
             this.materialTreeData = cloneMaterialTree(data);
           } else {
@@ -290,7 +330,17 @@ export default {
     clearDetailCache() {
       this.detailStateMap = {};
     },
+    setCurrentRow(row) {
+      this.currentRow = row || null;
+      this.currentRowId = row?.id || null;
+
+      if (row) {
+        this.ensureDetailLoaded(row);
+      }
+    },
     handleSearch() {
+      this.currentRow = null;
+      this.currentRowId = null;
       this.clearDetailCache();
       this.$handleCurrentChange(1);
     },
@@ -298,6 +348,8 @@ export default {
       this.query = createDefaultQuery();
       this.treeKeyword = "";
       this.currentMaterialCode = TREE_ROOT_CODE;
+      this.currentRow = null;
+      this.currentRowId = null;
       this.clearDetailCache();
       this.$nextTick(() => {
         this.setTreeCurrentKey(TREE_ROOT_CODE);
@@ -329,7 +381,10 @@ export default {
     },
     handleAdd() {
       const prefillMaterialCode =
-        this.query.materialCode || (this.currentMaterialCode !== TREE_ROOT_CODE ? this.currentMaterialCode : "");
+        this.query.materialCode ||
+        (this.currentMaterialCode !== TREE_ROOT_CODE
+          ? this.currentMaterialCode
+          : "");
 
       this.maintenanceDialogMode = "add";
       this.maintenanceDialogRecord = {
@@ -345,12 +400,19 @@ export default {
       };
       this.maintenanceDialogVisible = true;
     },
+    handleRowClick(row) {
+      this.setCurrentRow(row);
+    },
     async handleDelete(row) {
       await confirm(
-        "确认是否删除这条成分允许偏差维护信息？",
+        "确认是否删除这条成分允许偏差信息？",
         () =>
-          callWithErrorMsg(deleteCompositionAllowableDeviationApi, row.id, () => {
+          callWithErrorMsg(delApi, row.id, () => {
             this.$message.success("删除成功");
+            if (String(this.currentRowId) === String(row.id)) {
+              this.currentRow = null;
+              this.currentRowId = null;
+            }
             this.clearDetailCache();
             this.updateTable();
           }),
@@ -359,7 +421,7 @@ export default {
           type: "warning",
           confirmButtonText: "确定",
           cancelButtonText: "取消",
-        },
+        }
       );
     },
     handleDialogSuccess() {
@@ -373,12 +435,6 @@ export default {
       this.clearDetailCache();
       this.updateTable();
     },
-    isDetailLoading(rowId) {
-      return Boolean(this.detailStateMap[String(rowId)]?.loading);
-    },
-    getDetailRows(rowId) {
-      return this.detailStateMap[String(rowId)]?.rows || [];
-    },
     normalizeDetailRow(row = {}, index = 0) {
       return {
         id: row.id ?? index + 1,
@@ -388,37 +444,35 @@ export default {
         tolerance: row.tolerance || formatToleranceText(row),
       };
     },
-    getDetailSpanMethod(rowId) {
-      return ({ rowIndex, columnIndex }) => {
-        if (columnIndex !== 0) {
-          return { rowspan: 1, colspan: 1 };
-        }
+    getDetailSpanMethod({ rowIndex, columnIndex }) {
+      if (columnIndex !== 0) {
+        return { rowspan: 1, colspan: 1 };
+      }
 
-        const detailRows = this.getDetailRows(rowId);
-        if (!detailRows.length) {
-          return { rowspan: 1, colspan: 1 };
-        }
+      const detailRows = this.currentDetailRows;
+      if (!detailRows.length) {
+        return { rowspan: 1, colspan: 1 };
+      }
 
-        const currentRow = detailRows[rowIndex];
-        if (!currentRow) {
-          return { rowspan: 1, colspan: 1 };
-        }
+      const current = detailRows[rowIndex];
+      if (!current) {
+        return { rowspan: 1, colspan: 1 };
+      }
 
-        const prevRow = detailRows[rowIndex - 1];
-        if (prevRow && prevRow.itemName === currentRow.itemName) {
-          return { rowspan: 0, colspan: 0 };
-        }
+      const prev = detailRows[rowIndex - 1];
+      if (prev && prev.itemName === current.itemName) {
+        return { rowspan: 0, colspan: 0 };
+      }
 
-        let rowspan = 1;
-        for (let index = rowIndex + 1; index < detailRows.length; index += 1) {
-          if (detailRows[index].itemName !== currentRow.itemName) {
-            break;
-          }
-          rowspan += 1;
+      let rowspan = 1;
+      for (let index = rowIndex + 1; index < detailRows.length; index += 1) {
+        if (detailRows[index].itemName !== current.itemName) {
+          break;
         }
+        rowspan += 1;
+      }
 
-        return { rowspan, colspan: 1 };
-      };
+      return { rowspan, colspan: 1 };
     },
     async ensureDetailLoaded(row) {
       const key = String(row?.id ?? "");
@@ -434,8 +488,10 @@ export default {
       });
 
       try {
-        await callWithErrorMsg(getCompositionAllowableDeviationItemApi, row.id, (data) => {
-          const rows = Array.isArray(data) ? data.map((item, index) => this.normalizeDetailRow(item, index)) : [];
+        await callWithErrorMsg(itemApi, row.id, (data) => {
+          const rows = Array.isArray(data)
+            ? data.map((item, index) => this.normalizeDetailRow(item, index))
+            : [];
           this.$set(this.detailStateMap, key, {
             loading: true,
             loaded: true,
@@ -452,20 +508,19 @@ export default {
         }
       }
     },
-    handleExpandChange(row, expandedRows) {
-      const isExpanded = Array.isArray(expandedRows)
-        ? expandedRows.some((item) => String(item.id) === String(row.id))
-        : false;
-
-      if (isExpanded) {
-        this.ensureDetailLoaded(row);
-      }
-    },
     async getTableData() {
       const pagerQuery = makePagerQuery(this, this.buildListPayload());
-      await callWithErrorMsg(getCompositionAllowableDeviationListApi, pagerQuery, (data) => {
-        this.tableData = Array.isArray(data?.list) ? data.list : [];
+      await callWithErrorMsg(listApi, pagerQuery, (data) => {
+        const list = Array.isArray(data?.list) ? data.list : [];
+        this.tableData = list;
         this.total = Number(data?.count || 0);
+
+        const nextCurrent =
+          list.find((item) => String(item.id) === String(this.currentRowId)) ||
+          list[0] ||
+          null;
+
+        this.setCurrentRow(nextCurrent);
       });
     },
   },
@@ -473,7 +528,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.composition-allowable-deviation-page {
+.composition-deviation-page {
   min-width: 0;
 }
 
@@ -530,7 +585,6 @@ export default {
 .main-panel {
   flex: 1;
   min-width: 0;
-  box-sizing: border-box;
 }
 
 .query-form {
@@ -541,19 +595,14 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   margin-bottom: 12px;
 }
 
 .toolbar-icon-group {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-}
-
-.main-table {
-  width: 100%;
 }
 
 .pagination-row {
@@ -562,15 +611,53 @@ export default {
   margin-top: 12px;
 }
 
-.expand-panel {
-  padding: 12px 0 4px 48px;
+.detail-section {
+  margin-top: 20px;
 }
 
-.expand-title {
-  margin-bottom: 10px;
+.section-title {
+  position: relative;
+  padding-left: 12px;
+  margin-bottom: 12px;
   font-size: 14px;
   font-weight: 600;
   color: #303133;
+}
+
+.section-title::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: #165dff;
+}
+
+.detail-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  background: #fafcff;
+  color: #606266;
+  font-size: 13px;
+}
+
+.detail-summary span {
+  white-space: nowrap;
+}
+
+.detail-empty {
+  padding: 20px 16px;
+  border: 1px dashed #dcdfe6;
+  border-radius: 6px;
+  color: #909399;
+  background: #fafafa;
 }
 
 .detail-table {
@@ -578,25 +665,12 @@ export default {
 }
 
 .action-split {
-  margin: 0 8px;
+  display: inline-block;
+  margin: 0 6px;
   color: #dcdfe6;
 }
 
 .delete-action {
   color: #f56c6c;
-}
-
-::v-deep .el-tree-node__content {
-  height: 34px;
-  line-height: 34px;
-}
-
-::v-deep .el-tree-node.is-current > .el-tree-node__content {
-  background: #ecf5ff;
-  color: #409eff;
-}
-
-::v-deep .el-tree-node__content:hover {
-  background: #f5f7fa;
 }
 </style>

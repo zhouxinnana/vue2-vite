@@ -161,15 +161,15 @@ import {
   createDialogDetailColumns,
   createDialogTopColumns,
   createEmptyDetailRow,
-} from "./data.js";
+} from "./cfg.js";
 import {
   ComparisonMethodEnum,
   formatToleranceText,
-} from "@/constants/qualityControlManagementCompositionAllowableDeviation";
+} from "@/constants/compDev";
 import {
-  getCompositionAllowableDeviationItemApi,
-  saveCompositionAllowableDeviationApi,
-} from "@/api/qualityControlManagement/compositionAllowableDeviation";
+  itemApi,
+  saveApi,
+} from "@/api/qualityControlManagement/compDev";
 
 function clonePlain(value) {
   return JSON.parse(JSON.stringify(value ?? {}));
@@ -183,7 +183,7 @@ function splitTextList(value) {
 }
 
 export default {
-  name: "CompositionAllowableDeviationMaintenanceDialog",
+  name: "CompDevDlg",
   mixins: [BaseDialog, BaseForm],
   props: {
     mode: {
@@ -299,7 +299,7 @@ export default {
 
       this.detailLoading = true;
       try {
-        await callWithErrorMsg(getCompositionAllowableDeviationItemApi, this.record.id, (data) => {
+    await callWithErrorMsg(itemApi, this.record.id, (data) => {
           const rows = Array.isArray(data) ? data : [];
           const normalizedRows = rows.map((row, index) => this.normalizeDetailRow(row, index));
           this.detailRows = normalizedRows.length ? normalizedRows : [this.createDetailRow()];
@@ -426,7 +426,7 @@ export default {
       }
 
       const payload = this.buildSavePayload();
-      await callWithErrorMsg(saveCompositionAllowableDeviationApi, payload, () => {
+      await callWithErrorMsg(saveApi, payload, () => {
         this.$message.success(this.mode === "edit" ? "编辑成功" : "新增成功");
         this.$emit("success");
         this.handleClose();

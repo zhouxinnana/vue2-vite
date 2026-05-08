@@ -70,7 +70,7 @@ export default {
           title: "质量控制管理",
           children: [
             {
-              path: "/qualityControlManagement/compositionAllowableDeviation",
+              path: "/qualityControlManagement/compDev",
               title: "成分允许偏差",
             },
           ],
