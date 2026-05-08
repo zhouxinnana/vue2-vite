@@ -62,6 +62,14 @@
               :column="item"
               :dict="dict"
             />
+            <el-table-column fixed="right" label="操作" width="150" align="center">
+              <template #default="{ row }">
+                <div class="row-actions">
+                  <imc-button type="text" @click.stop="handleReceive(row)">接样</imc-button>
+                  <imc-button type="text" @click.stop="handleReturn(row)">退回</imc-button>
+                </div>
+              </template>
+            </el-table-column>
           </imc-table>
 
           <div class="pagination-wrapper">
@@ -76,7 +84,7 @@
       :title="returnTitle"
       :data="returnData"
       :roll-type="rollingType"
-      @success="handleBatchReturnSuccess"
+      @success="handleReturnSuccess"
     />
     <ImportDialog :visible.sync="importFormVisible" title="导入" @close="handleImportClose" />
   </div>
@@ -87,7 +95,7 @@ import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import { dict } from "@/utils/constants";
-import { ExperimentProjectEnum, InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
+import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
 import {
   buildProjectTabs,
   getPendingSamplesSearchColumns,
@@ -123,10 +131,10 @@ export default {
       tableColumns: getPendingSamplesTableColumns(),
       rollingTabs,
       sampleTabs,
-      projectTabs: buildProjectTabs(),
+      projectTabs: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
       inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
-      projectType: ExperimentProjectEnum.TENSILE,
+      projectType: "",
       returnTitle: "批量退回",
       returnData: [],
       returnFormVisible: false,
@@ -179,8 +187,13 @@ export default {
           const nextTabs = buildProjectTabs(Array.isArray(data) ? data : []);
           this.projectTabs = nextTabs;
 
+          if (!nextTabs.length) {
+            this.projectType = "";
+            return;
+          }
+
           if (!nextTabs.some((item) => item.value === this.projectType)) {
-            this.projectType = nextTabs[0]?.value || ExperimentProjectEnum.TENSILE;
+            this.projectType = nextTabs[0].value;
           }
         },
       );
@@ -189,6 +202,11 @@ export default {
       this.pageNum = 1;
       this.clearSelection();
       await this.loadProjectCounts();
+      if (!this.projectType) {
+        this.tableData = [];
+        this.total = 0;
+        return;
+      }
       await this.updateTable();
     },
     async refreshTable() {
@@ -197,6 +215,12 @@ export default {
       await this.updateTable();
     },
     getTableData() {
+      if (!this.projectType) {
+        this.tableData = [];
+        this.total = 0;
+        return Promise.resolve();
+      }
+
       return callWithErrorMsg(
         getPendingSamplesListApi,
         this.projectType,
@@ -238,6 +262,9 @@ export default {
     handleReprintLabel() {
       this.$message.info("补打样品标签功能暂未开放，当前仅保留按钮样式。");
     },
+    handleReceive(row) {
+      this.handleReceiveRows([row], "接样");
+    },
     handleBatchReceive() {
       this.handleReceiveRows(this.selectedRows, "批量接样");
     },
@@ -276,17 +303,23 @@ export default {
         },
       );
     },
+    handleReturn(row) {
+      this.openReturnDialog([row], "退回");
+    },
     handleBatchReturn() {
-      if (!this.selectedRows.length) {
+      return this.openReturnDialog(this.selectedRows, "批量退回");
+    },
+    openReturnDialog(rows, title) {
+      if (!rows.length) {
         this.$message.warning("请选择数据");
         return;
       }
 
-      this.returnTitle = "批量退回";
-      this.returnData = this.selectedRows;
+      this.returnTitle = title;
+      this.returnData = rows;
       this.returnFormVisible = true;
     },
-    handleBatchReturnSuccess() {
+    handleReturnSuccess() {
       this.refreshContext();
     },
   },
@@ -353,6 +386,13 @@ export default {
   display: flex;
   gap: 12px;
   flex-wrap: wrap;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 .pending-table {

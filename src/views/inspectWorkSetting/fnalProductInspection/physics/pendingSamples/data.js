@@ -1,5 +1,4 @@
 import {
-  ExperimentProjectEnum,
   InspectionTypeEnum,
   NotchTypeEnum,
   RollingTypeEnum,
@@ -24,19 +23,6 @@ const testCategoryOptions = [
     label: item.label,
     value: item.label,
   })),
-];
-
-const PROJECT_TABS = [
-  { value: ExperimentProjectEnum.TENSILE, label: "拉伸试验" },
-  { value: ExperimentProjectEnum.BEND, label: "弯曲试验" },
-  { value: ExperimentProjectEnum.IMPACT, label: "冲击试验" },
-  { value: ExperimentProjectEnum.HARDNESS, label: "硬度试验" },
-  { value: ExperimentProjectEnum.METALLOGRAPHY, label: "金相试验" },
-  { value: ExperimentProjectEnum.DROP_WEIGHT, label: "落锤" },
-  { value: ExperimentProjectEnum.CUPPING, label: "杯突试验" },
-  { value: ExperimentProjectEnum.NON_METALLIC_INCLUSION, label: "非金属夹杂检验" },
-  { value: ExperimentProjectEnum.LOW_POWER, label: "低倍检验" },
-  { value: ExperimentProjectEnum.EMBEDDING, label: "嵌印" },
 ];
 
 const BASE_SEARCH_COLUMNS = [
@@ -263,26 +249,20 @@ export const formData = BASE_SEARCH_COLUMNS.map((column) => cloneColumn(column))
 export const TableColumn = BASE_TABLE_COLUMNS.map((column) => cloneColumn(column));
 
 export function buildProjectTabs(countList = []) {
-  const countMap = new Map();
-  const nameMap = new Map();
+  return (Array.isArray(countList) ? countList : [])
+    .map((item) => {
+      const value = item?.experimentProject;
+      if (value === undefined || value === null || value === "") {
+        return null;
+      }
 
-  countList.forEach((item) => {
-    const key = String(item?.experimentProject ?? "");
-    if (!key) return;
-    countMap.set(key, Number(item?.experimentProjectCount || 0));
-    if (item?.experimentProjectName) {
-      nameMap.set(key, item.experimentProjectName);
-    }
-  });
-
-  return PROJECT_TABS.map((item) => {
-    const key = String(item.value);
-    return {
-      label: nameMap.get(key) || item.label,
-      value: item.value,
-      count: countMap.get(key) || 0,
-    };
-  });
+      return {
+        label: item?.experimentProjectName || "",
+        value: String(value),
+        count: Number(item?.experimentProjectCount || 0),
+      };
+    })
+    .filter(Boolean);
 }
 
 export function getPendingSamplesSearchColumns() {
