@@ -10,9 +10,9 @@
 
       <div class="tool-wrapp">
         <div class="table-header-button">
-          <el-button type="primary" size="small" @click="handleCreate"
-            >新增交班记录</el-button
-          >
+          <el-button type="primary" size="small" @click="handleCreate">
+            新增交班记录
+          </el-button>
         </div>
         <div class="table-summary">共 {{ total }} 条数据</div>
       </div>
@@ -46,9 +46,9 @@
             >
               接班
             </imc-button>
-            <imc-button type="text" @click.stop="handleEdit(row)"
-              >编辑交班记录</imc-button
-            >
+            <imc-button type="text" @click.stop="handleEdit(row)">
+              编辑交班记录
+            </imc-button>
           </template>
         </el-table-column>
       </imc-table>
@@ -66,7 +66,8 @@
             :data="currentDetailRows"
             border
             height="auto"
-            row-key="detailId"
+            row-key="id"
+            :tableLoading="detailLoading"
           >
             <el-table-column
               type="index"
@@ -90,14 +91,14 @@
             >
               <template #default="{ row }">
                 <imc-button
-                  v-if="row.detailStatus !== 'COMPLETE'"
+                  v-if="row.status !== 'COMPLETE'"
                   type="text"
                   @click.stop="handleCompleteDetail(row)"
                 >
                   完成
                 </imc-button>
                 <imc-button
-                  v-if="row.detailStatus === 'COMPLETE'"
+                  v-if="row.status === 'COMPLETE'"
                   type="text"
                   @click.stop="handleRevokeDetail(row)"
                 >
@@ -133,31 +134,24 @@ import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import TableColumnItem from "../inspectionQuery/TableColumnItem.vue";
 import ShiftRecordDialog from "./ShiftRecordDialog.vue";
 import {
+  buildShiftForm,
   detailTableColumns,
   emptyShiftForm,
   mainTableColumns,
+  normalizeDetailRows,
+  normalizeShiftRow,
   searchColumns,
+  serializeShiftForm,
 } from "./data";
 import {
   completeShiftHandoverDetailApi,
-  createOrUpdateShiftHandoverApi,
+  createShiftHandoverApi,
+  getShiftHandoverDetailApi,
   getShiftHandoverListApi,
-  revokeShiftHandoverDetailApi,
   takeoverShiftHandoverApi,
+  revokeShiftHandoverDetailApi,
+  updateShiftHandoverApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/shiftHandover";
-
-function cloneDetails(details) {
-  return Array.isArray(details) && details.length
-    ? details.map((item) => ({
-        id:
-          item.id ||
-          item.detailId ||
-          `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        checked: !!item.checked,
-        detailContent: item.detailContent || "",
-      }))
-    : emptyShiftForm().details;
-}
 
 export default {
   name: "PhysicsShiftHandover",
@@ -174,49 +168,83 @@ export default {
       mainTableColumns,
       detailTableColumns,
       currentRow: null,
-      currentRowId: null,
+      currentRowId: "",
+      currentDetailRows: [],
+      detailLoading: false,
       dialogVisible: false,
       dialogTitle: "新增交班记录",
       dialogSubmitText: "交班",
       dialogReadonly: false,
       formModel: emptyShiftForm(),
-      editingId: "",
-      takeoverRecordId: "",
-      dialogMode: "save",
+      dialogRecordId: "",
+      dialogMode: "create",
       saving: false,
     };
   },
   computed: {
     dict: () => dict,
-    currentDetailRows() {
-      return this.currentRow?.details || [];
-    },
   },
   methods: {
+    isSameRowId(left, right) {
+      return String(left || "") === String(right || "");
+    },
     buildQueryPayload() {
-      const [handoverTimeStart, handoverTimeEnd] =
-        this.query.handoverTimeRange || [];
+      const [handoverTimeStart, handoverTimeEnd] = this.query.handoverTime || [];
       return {
-        ...this.query,
+        inspectionGroup: this.query.inspectionGroup,
+        inspectionShift: this.query.inspectionShift,
+        handoverPersonName: this.query.handoverPersonName,
         handoverTimeStart,
         handoverTimeEnd,
       };
     },
-    getTableData() {
-      return callWithErrorMsg(
+    async fetchDetailRows(recordId) {
+      if (!recordId) return [];
+
+      let detailRows = [];
+      let loaded = false;
+      await callWithErrorMsg(getShiftHandoverDetailApi, recordId, (data) => {
+        detailRows = normalizeDetailRows(data, recordId);
+        loaded = true;
+      });
+
+      return loaded ? detailRows : null;
+    },
+    async loadCurrentDetail(recordId) {
+      this.detailLoading = true;
+      this.currentDetailRows = [];
+      try {
+        const detailRows = await this.fetchDetailRows(recordId);
+        this.currentDetailRows = Array.isArray(detailRows) ? detailRows : [];
+        return this.currentDetailRows;
+      } finally {
+        this.detailLoading = false;
+      }
+    },
+    async getTableData() {
+      await callWithErrorMsg(
         getShiftHandoverListApi,
         makePagerQuery(this, this.buildQueryPayload()),
-        (data) => {
-          const list = Array.isArray(data.list) ? data.list : [];
-          this.tableData = list;
-          this.total = Number(data.count || 0);
+        async (data) => {
+          const records = Array.isArray(data.records)
+            ? data.records.map((item) => normalizeShiftRow(item))
+            : [];
+          this.tableData = records;
+          this.total = Number(data.total || 0);
 
           const nextCurrent =
-            list.find((item) => item.id === this.currentRowId) ||
-            list[0] ||
+            records.find((item) => this.isSameRowId(item.id, this.currentRowId)) ||
+            records[0] ||
             null;
+
           this.currentRow = nextCurrent;
-          this.currentRowId = nextCurrent ? nextCurrent.id : null;
+          this.currentRowId = nextCurrent ? nextCurrent.id : "";
+
+          if (nextCurrent) {
+            await this.loadCurrentDetail(nextCurrent.id);
+          } else {
+            this.currentDetailRows = [];
+          }
         }
       );
     },
@@ -225,105 +253,101 @@ export default {
     },
     handleReset() {
       this.query = {};
+      this.currentRow = null;
+      this.currentRowId = "";
+      this.currentDetailRows = [];
       this.handleSearch();
     },
-    handleRowClick(row) {
+    async handleRowClick(row) {
       this.currentRow = row;
-      this.currentRowId = row?.id || null;
+      this.currentRowId = row?.id || "";
+      await this.loadCurrentDetail(row?.id);
     },
     handleCreate() {
-      this.editingId = "";
-      this.takeoverRecordId = "";
-      this.dialogMode = "save";
+      this.dialogMode = "create";
+      this.dialogRecordId = "";
       this.dialogReadonly = false;
       this.dialogTitle = "新增交班记录";
       this.dialogSubmitText = "交班";
       this.formModel = emptyShiftForm();
       this.dialogVisible = true;
     },
-    handleEdit(row) {
-      this.editingId = row.id;
-      this.takeoverRecordId = "";
-      this.dialogMode = "save";
-      this.dialogReadonly = false;
-      this.dialogTitle = "编辑交班记录";
-      this.dialogSubmitText = "交班";
-      this.formModel = {
-        id: row.id,
-        handoverName: row.handoverName || row.handoverContent || "",
-        details: cloneDetails(row.details),
-      };
+    async openRecordDialog(row, options) {
+      const detailRows = await this.fetchDetailRows(row.id);
+      if (detailRows === null) return;
+
+      this.dialogMode = options.mode;
+      this.dialogRecordId = row.id;
+      this.dialogReadonly = options.readonly;
+      this.dialogTitle = options.title;
+      this.dialogSubmitText = options.submitText;
+      this.formModel = buildShiftForm(row, detailRows);
       this.dialogVisible = true;
+    },
+    async handleEdit(row) {
+      await this.openRecordDialog(row, {
+        mode: "edit",
+        readonly: false,
+        title: "编辑交班记录",
+        submitText: "交班",
+      });
+    },
+    async handleTakeover(row) {
+      await this.openRecordDialog(row, {
+        mode: "takeover",
+        readonly: true,
+        title: "接班",
+        submitText: "接班",
+      });
     },
     handleDialogClosed() {
       this.formModel = emptyShiftForm();
-      this.editingId = "";
-      this.takeoverRecordId = "";
-      this.dialogMode = "save";
+      this.dialogRecordId = "";
+      this.dialogMode = "create";
       this.dialogReadonly = false;
       this.dialogSubmitText = "交班";
+      this.dialogTitle = "新增交班记录";
     },
     handleSave(payload) {
       this.saving = true;
       const isTakeover = this.dialogMode === "takeover";
       const requestFn = isTakeover
         ? takeoverShiftHandoverApi
-        : createOrUpdateShiftHandoverApi;
+        : this.dialogMode === "edit"
+        ? updateShiftHandoverApi
+        : createShiftHandoverApi;
       const requestData = isTakeover
-        ? {
-            recordId: this.takeoverRecordId,
-          }
-        : {
+        ? this.dialogRecordId
+        : serializeShiftForm({
             ...payload,
-            handoverContent: payload.handoverName,
-            id: this.editingId || payload.id,
-          };
+            id: this.dialogRecordId || payload.id || "",
+          });
 
-      return callWithErrorMsg(requestFn, requestData, () => {
+      return callWithErrorMsg(requestFn, requestData, async () => {
         if (isTakeover) {
           this.$message.success("接班成功");
-        } else if (this.editingId) {
+        } else if (this.dialogMode === "edit") {
           this.$message.success("交班记录已更新");
         } else {
           this.$message.success("交班记录已新增");
         }
+
         this.dialogVisible = false;
-        this.updateTable();
+        await this.updateTable();
       }).finally(() => {
         this.saving = false;
       });
     },
-    handleTakeover(row) {
-      this.editingId = "";
-      this.takeoverRecordId = row.id;
-      this.dialogMode = "takeover";
-      this.dialogReadonly = true;
-      this.dialogTitle = "接班";
-      this.dialogSubmitText = "接班";
-      this.formModel = {
-        id: row.id,
-        handoverName: row.handoverName || row.handoverContent || "",
-        details: cloneDetails(row.details),
-      };
-      this.dialogVisible = true;
-    },
     handleCompleteDetail(row) {
-      if (!this.currentRow) return;
+      if (!row?.id) return;
 
       return confirm(
         "确认完成该条任务吗？",
         async () => {
-          return callWithErrorMsg(
-            completeShiftHandoverDetailApi,
-            {
-              recordId: this.currentRow.id,
-              detailId: row.detailId,
-            },
-            () => {
-              this.$message.success("明细已完成");
-              this.updateTable();
-            }
-          );
+          return callWithErrorMsg(completeShiftHandoverDetailApi, row.id, async () => {
+            this.$message.success("明细已完成");
+            await this.updateTable();
+          });
         },
         {
           title: "完成明细",
@@ -331,22 +355,15 @@ export default {
       );
     },
     handleRevokeDetail(row) {
-      if (!this.currentRow) return;
+      if (!row?.id) return;
 
       return confirm(
         "确认撤回该条已完成任务吗？撤回后该任务状态将变更为未完成。",
         async () => {
-          return callWithErrorMsg(
-            revokeShiftHandoverDetailApi,
-            {
-              recordId: this.currentRow.id,
-              detailId: row.detailId,
-            },
-            () => {
-              this.$message.success("撤回成功");
-              this.updateTable();
-            }
-          );
+          return callWithErrorMsg(revokeShiftHandoverDetailApi, row.id, async () => {
+            this.$message.success("撤回成功");
+            await this.updateTable();
+          });
         },
         {
           title: "撤回确认",

@@ -13,9 +13,9 @@ const PROJECT_LABEL_MAP = Object.fromEntries(
 );
 const STEEL_GRADE_VALUES = ["Q235B", "Q355B", "SPHC", "DC01", "HC340LA", "HC420LA"];
 const TEST_CATEGORY_VALUES = (TestCategoryEnum.options || []).map((item) => item.value);
-const SAMPLE_STATUS_PENDING = SAMPLE_STATUS_OPTIONS[0]?.value || "1";
-const SAMPLE_STATUS_SUBMITTED = SAMPLE_STATUS_OPTIONS[1]?.value || "2";
-const SAMPLE_STATUS_RETURNED = SAMPLE_STATUS_OPTIONS[2]?.value || "4";
+const SAMPLE_STATUS_PENDING = SAMPLE_STATUS_OPTIONS[2]?.value || "SAMPLE_PREPARATION_IN_PROGRESS";
+const SAMPLE_STATUS_SUBMITTED = SAMPLE_STATUS_OPTIONS[3]?.value || "TESTING_COMPLETED";
+const SAMPLE_STATUS_RETURNED = SAMPLE_STATUS_OPTIONS[5]?.value || "DELEGATE_RETURNED";
 
 function pad(num) {
   return String(num).padStart(2, "0");

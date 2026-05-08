@@ -13,7 +13,7 @@
         <span class="required-mark">*</span>
         <span class="label">交班名称：</span>
         <el-input
-          v-model="formState.handoverName"
+          v-model="formState.name"
           class="name-input"
           :placeholder="inputPlaceholder"
           :disabled="readonly"
@@ -22,7 +22,7 @@
       </div>
 
       <el-table
-        :data="formState.details"
+        :data="formState.detailDTOList"
         border
         class="detail-table"
         row-key="id"
@@ -32,7 +32,7 @@
         <el-table-column label="交班信息明细" min-width="460" align="center">
           <template #default="{ row }">
             <el-input
-              v-model="row.detailContent"
+              v-model="row.handoverDetail"
               type="textarea"
               :rows="4"
               :placeholder="detailPlaceholder"
@@ -46,34 +46,18 @@
 
     <span slot="footer" class="dialog-footer">
       <el-button @click="dialogVisible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" @click="handleSubmit">{{
-        submitText
-      }}</el-button>
+      <el-button type="primary" :loading="saving" @click="handleSubmit">
+        {{ submitText }}
+      </el-button>
     </span>
   </el-dialog>
 </template>
 
 <script>
-import { emptyShiftForm } from "./data";
+import { buildShiftForm } from "./data";
 
 function buildForm(value) {
-  const form = emptyShiftForm();
-  if (!value) return form;
-
-  return {
-    id: value.id || "",
-    handoverName: value.handoverName || value.handoverContent || "",
-    details:
-      Array.isArray(value.details) && value.details.length
-        ? value.details.map((item) => ({
-            id:
-              item.id ||
-              item.detailId ||
-              `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-            detailContent: item.detailContent || "",
-          }))
-        : form.details,
-  };
+  return buildShiftForm(value || {});
 }
 
 export default {
@@ -85,7 +69,7 @@ export default {
     },
     value: {
       type: Object,
-      default: () => emptyShiftForm(),
+      default: () => buildForm(),
     },
     readonly: {
       type: Boolean,
@@ -140,24 +124,28 @@ export default {
       this.$emit("closed");
     },
     handleSubmit() {
-      const handoverName = String(this.formState.handoverName || "").trim();
-      if (!handoverName) {
+      const name = String(this.formState.name || "").trim();
+      if (!name) {
         this.$message.warning("请输入交班名称");
         return;
       }
 
-      const details = (this.formState.details || []).filter((item) =>
-        String(item.detailContent || "").trim()
-      );
-      if (!details.length) {
+      const detailDTOList = (this.formState.detailDTOList || [])
+        .filter((item) => String(item.handoverDetail || "").trim())
+        .map((item) => ({
+          ...item,
+          handoverDetail: String(item.handoverDetail || "").trim(),
+        }));
+
+      if (!detailDTOList.length) {
         this.$message.warning("请至少填写一条交班信息");
         return;
       }
 
       this.$emit("submit", {
         ...this.formState,
-        handoverName,
-        details,
+        name,
+        detailDTOList,
       });
     },
   },

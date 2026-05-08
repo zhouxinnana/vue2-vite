@@ -18,7 +18,7 @@ export const EXPERIMENT_PROJECT_OPTIONS = [
   { label: "杯突试验", value: "7" },
   { label: "非金属夹杂检验", value: "8" },
   { label: "低倍检验", value: "9" },
-  { label: "硫印", value: "10" },
+  { label: "纤印", value: "10" },
   { label: "超声检验", value: "11" },
   { label: "磁粉检验", value: "12" },
 ];
@@ -33,9 +33,14 @@ export const ENTRUST_DEPT_OPTIONS = [
 ];
 
 export const SAMPLE_STATUS_OPTIONS = [
-  { label: "待检验", value: "1" },
-  { label: "已检验", value: "2" },
-  { label: "检验退回", value: "4" },
+  { label: "待制样", value: "WAITING_FOR_MAKEUP_SAMPLE" },
+  { label: "待接样", value: "SAMPLE_PREPARATION_WAITING_FOR_RECEIPT" },
+  { label: "待检验", value: "SAMPLE_PREPARATION_IN_PROGRESS" },
+  { label: "已检验", value: "TESTING_COMPLETED" },
+  { label: "样品退回", value: "SAMPLE_RETURNED" },
+  { label: "检验录入退回", value: "DELEGATE_RETURNED" },
+  { label: "待审核", value: "TO_APPROVE" },
+  { label: "审核通过", value: "APPROVED" },
 ];
 
 export const SAMPLE_FLAG_OPTIONS = [
