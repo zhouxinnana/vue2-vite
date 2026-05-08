@@ -183,6 +183,9 @@ export default {
   },
   computed: {
     dict: () => dict,
+    currentDetailRows() {
+      return this.currentRow?.details || this.currentRow?.detailDTOList || [];
+    },
   },
   methods: {
     isSameRowId(left, right) {
@@ -272,16 +275,14 @@ export default {
       this.formModel = emptyShiftForm();
       this.dialogVisible = true;
     },
-    async openRecordDialog(row, options) {
-      const detailRows = await this.fetchDetailRows(row.id);
-      if (detailRows === null) return;
-
-      this.dialogMode = options.mode;
-      this.dialogRecordId = row.id;
-      this.dialogReadonly = options.readonly;
-      this.dialogTitle = options.title;
-      this.dialogSubmitText = options.submitText;
-      this.formModel = buildShiftForm(row, detailRows);
+    handleEdit(row) {
+      this.editingId = row.id;
+      this.takeoverRecordId = "";
+      this.dialogMode = "save";
+      this.dialogReadonly = false;
+      this.dialogTitle = "编辑交班记录";
+      this.dialogSubmitText = "交班";
+      this.formModel = buildShiftForm(row);
       this.dialogVisible = true;
     },
     async handleEdit(row) {
@@ -337,6 +338,16 @@ export default {
       }).finally(() => {
         this.saving = false;
       });
+    },
+    handleTakeover(row) {
+      this.editingId = "";
+      this.takeoverRecordId = row.id;
+      this.dialogMode = "takeover";
+      this.dialogReadonly = true;
+      this.dialogTitle = "接班";
+      this.dialogSubmitText = "接班";
+      this.formModel = buildShiftForm(row);
+      this.dialogVisible = true;
     },
     handleCompleteDetail(row) {
       if (!row?.id) return;
