@@ -197,7 +197,7 @@ export const SubTableColumn = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "testingMachineCode",
+    fieldEnName: "sampleCode",
     fieldName: "试样编码",
     isHide: false,
     columnWidth: 120,

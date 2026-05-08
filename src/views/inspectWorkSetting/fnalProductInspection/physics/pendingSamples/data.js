@@ -112,7 +112,7 @@ const BASE_TABLE_COLUMNS = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "",
+    fieldEnName: "think",
     fieldName: "厚度mm",
     columnWidth: 100,
     align: "center",
@@ -141,7 +141,7 @@ const BASE_TABLE_COLUMNS = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "testingMachineCode",
+    fieldEnName: "sampleCode",
     fieldName: "试样编码",
     columnWidth: 120,
     align: "center",
