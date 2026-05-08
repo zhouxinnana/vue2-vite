@@ -6,6 +6,7 @@ import {
   SAMPLE_STATUS_OPTIONS,
 } from "../constants/inspectionWork.js";
 import { TestCategoryEnum } from "../constants/finalProductInspection";
+import { normalizeQueryPayload } from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionQuery/constants/index.js";
 
 const PROJECT_LABEL_MAP = Object.fromEntries(
   EXPERIMENT_PROJECT_OPTIONS.map((item) => [String(item.value), item.label]),
