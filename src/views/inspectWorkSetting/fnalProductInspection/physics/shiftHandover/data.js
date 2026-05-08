@@ -163,27 +163,42 @@ export const detailTableColumns = [
 ];
 
 export function createDetailRow(overrides = {}) {
-  return {
+  const row = {
     id: createTempId("detail"),
     isTemp: true,
     shiftId: "",
     handoverDetail: "",
+    detailContent: "",
+    checked: false,
     status: "NOT_TAKEOVER",
     completeTime: "",
     ...overrides,
   };
+  const detailText = String(row.detailContent || row.handoverDetail || "");
+
+  return {
+    ...row,
+    handoverDetail: detailText,
+    detailContent: detailText,
+  };
 }
 
 export function cloneDetailRow(detail = {}, overrides = {}) {
-  return createDetailRow({
-    checked: false,
-    detailContent: detail.detailContent || detail.handoverDetail || "",
-    isTemp: true,
+  const merged = {
+    ...detail,
     ...overrides,
+    checked: false,
+    isTemp: true,
+  };
+
+  return createDetailRow({
+    ...merged,
+    detailContent: String(merged.detailContent || merged.handoverDetail || ""),
+    handoverDetail: String(merged.detailContent || merged.handoverDetail || ""),
   });
 }
 
-export function normalizeDetailRows(rows = []) {
+export function normalizeDetailRows(rows = [], shiftId = "") {
   if (!Array.isArray(rows)) {
     return [];
   }
@@ -194,17 +209,25 @@ export function normalizeDetailRows(rows = []) {
         item.id ||
         item.detailId ||
         `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      shiftId: item.shiftId || shiftId || "",
       checked: !!item.checked,
-      detailContent: item.detailContent || item.handoverDetail || "",
+      detailContent: String(item.detailContent || item.handoverDetail || ""),
+      handoverDetail: String(item.detailContent || item.handoverDetail || ""),
+      status: item.status || item.detailStatus || "NOT_TAKEOVER",
+      completeTime: item.completeTime || item.completedAt || "",
       isTemp: false,
     })
   );
 }
 
 export function emptyShiftForm() {
+  const details = [createDetailRow(), createDetailRow()];
+
   return {
     id: "",
     name: "",
+    handoverName: "",
+    handoverContent: "",
     inspectionGroup: "",
     inspectionShift: "",
     handoverPersonAccount: "",
@@ -214,14 +237,19 @@ export function emptyShiftForm() {
     takeoverPersonAccount: "",
     takeoverPersonName: "",
     takeoverTime: "",
-    detailDTOList: [createDetailRow(), createDetailRow()],
+    details,
+    detailDTOList: details,
   };
 }
 
 export function normalizeShiftRow(row = {}) {
+  const name = row.name || row.handoverName || row.handoverContent || "";
+
   return {
     id: row.id || "",
-    name: row.name || row.handoverName || "",
+    name,
+    handoverName: name,
+    handoverContent: name,
     inspectionGroup: row.inspectionGroup || "",
     inspectionShift: row.inspectionShift || row.shiftName || "",
     handoverPersonAccount: row.handoverPersonAccount || "",
@@ -244,32 +272,44 @@ export function buildShiftForm(row = {}, detailRows = []) {
     ? detailRows
     : row.detailDTOList || row.details || [];
   const normalizedDetails = normalizeDetailRows(rows, normalizedRow.id);
+  const details = normalizedDetails.length
+    ? normalizedDetails
+    : [
+        createDetailRow({ shiftId: normalizedRow.id }),
+        createDetailRow({ shiftId: normalizedRow.id }),
+      ];
+  const name = normalizedRow.name || "";
 
   return {
     ...emptyShiftForm(),
     ...normalizedRow,
-    detailDTOList: normalizedDetails.length
-      ? normalizedDetails
-      : [createDetailRow({ shiftId: normalizedRow.id }), createDetailRow({ shiftId: normalizedRow.id })],
+    name,
+    handoverName: name,
+    handoverContent: name,
+    details,
+    detailDTOList: details,
   };
 }
 
 export function serializeShiftForm(form = {}) {
-  const normalized = buildShiftForm(form, form.detailDTOList);
-  const detailDTOList = normalizeDetailRows(
-    normalized.detailDTOList,
-    normalized.id
-  ).map((item) => ({
+  const normalized = buildShiftForm(form, form.detailDTOList || form.details);
+  const rows = Array.isArray(normalized.detailDTOList) && normalized.detailDTOList.length
+    ? normalized.detailDTOList
+    : normalized.details || [];
+  const detailDTOList = normalizeDetailRows(rows, normalized.id).map((item) => ({
     id: item.isTemp ? "" : item.id,
     shiftId: normalized.id || item.shiftId || "",
-    handoverDetail: item.handoverDetail || "",
+    handoverDetail: String(item.detailContent || item.handoverDetail || "").trim(),
     status: item.status || "NOT_TAKEOVER",
     completeTime: item.completeTime || "",
   }));
+  const name = String(normalized.name || normalized.handoverName || normalized.handoverContent || "").trim();
 
   return {
     id: normalized.id || "",
-    name: normalized.name || "",
+    name,
+    handoverName: name,
+    handoverContent: name,
     inspectionGroup: normalized.inspectionGroup || "",
     inspectionShift: normalized.inspectionShift || "",
     handoverPersonAccount: normalized.handoverPersonAccount || "",
@@ -280,43 +320,10 @@ export function serializeShiftForm(form = {}) {
     takeoverPersonName: normalized.takeoverPersonName || "",
     takeoverTime: normalized.takeoverTime || "",
     detailDTOList,
-  };
-}
-
-export function buildShiftForm(value = {}) {
-  const sourceRows = Array.isArray(value.details) && value.details.length
-    ? value.details
-    : Array.isArray(value.detailDTOList) && value.detailDTOList.length
-      ? value.detailDTOList
-      : [];
-  const details = normalizeDetailRows(sourceRows);
-
-  return {
-    id: value.id || "",
-    handoverName: value.handoverName || value.handoverContent || "",
-    details: details.length ? details : emptyShiftForm().details,
-  };
-}
-
-export function serializeShiftForm(form = {}) {
-  const handoverName = String(form.handoverName || "").trim();
-  const sourceRows = Array.isArray(form.details) && form.details.length
-    ? form.details
-    : Array.isArray(form.detailDTOList) && form.detailDTOList.length
-      ? form.detailDTOList
-      : [];
-  const details = normalizeDetailRows(sourceRows)
-    .map((item) => ({
-      id: item.id,
-      checked: !!item.checked,
-      detailContent: String(item.detailContent || "").trim(),
-    }))
-    .filter((item) => item.detailContent);
-
-  return {
-    id: form.id || "",
-    handoverName,
-    handoverContent: handoverName,
-    details,
+    details: detailDTOList.map((item) => ({
+      id: item.id || "",
+      checked: false,
+      detailContent: item.handoverDetail || "",
+    })),
   };
 }

@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <div class="shift-handover-page">
     <imc-main-container>
       <customSearchForm
@@ -47,7 +47,7 @@
               接班
             </imc-button>
             <imc-button type="text" @click.stop="handleEdit(row)">
-              编辑交班记录
+              编辑
             </imc-button>
           </template>
         </el-table-column>
@@ -102,14 +102,14 @@
                   type="text"
                   @click.stop="handleRevokeDetail(row)"
                 >
-                  未完成
+                  撤回
                 </imc-button>
               </template>
             </el-table-column>
           </imc-table>
         </template>
 
-        <div v-else class="detail-empty">请选择上方一条交班记录查看明细。</div>
+        <div v-else class="detail-empty">请选择上方一条交班记录查看明细</div>
       </section>
     </imc-main-container>
 
@@ -183,9 +183,6 @@ export default {
   },
   computed: {
     dict: () => dict,
-    currentDetailRows() {
-      return this.currentRow?.details || this.currentRow?.detailDTOList || [];
-    },
   },
   methods: {
     isSameRowId(left, right) {
@@ -275,14 +272,18 @@ export default {
       this.formModel = emptyShiftForm();
       this.dialogVisible = true;
     },
-    handleEdit(row) {
-      this.editingId = row.id;
-      this.takeoverRecordId = "";
-      this.dialogMode = "save";
-      this.dialogReadonly = false;
-      this.dialogTitle = "编辑交班记录";
-      this.dialogSubmitText = "交班";
-      this.formModel = buildShiftForm(row);
+    async openRecordDialog(row, { mode, readonly, title, submitText }) {
+      const recordId = row?.id || "";
+      const detailRows = recordId
+        ? (await this.fetchDetailRows(recordId)) || []
+        : [];
+
+      this.dialogMode = mode;
+      this.dialogRecordId = recordId;
+      this.dialogReadonly = readonly;
+      this.dialogTitle = title;
+      this.dialogSubmitText = submitText;
+      this.formModel = buildShiftForm(row, detailRows);
       this.dialogVisible = true;
     },
     async handleEdit(row) {
@@ -339,21 +340,11 @@ export default {
         this.saving = false;
       });
     },
-    handleTakeover(row) {
-      this.editingId = "";
-      this.takeoverRecordId = row.id;
-      this.dialogMode = "takeover";
-      this.dialogReadonly = true;
-      this.dialogTitle = "接班";
-      this.dialogSubmitText = "接班";
-      this.formModel = buildShiftForm(row);
-      this.dialogVisible = true;
-    },
     handleCompleteDetail(row) {
       if (!row?.id) return;
 
       return confirm(
-        "确认完成该条任务吗？",
+        "确认完成该任务吗？",
         async () => {
           return callWithErrorMsg(completeShiftHandoverDetailApi, row.id, async () => {
             this.$message.success("明细已完成");
@@ -369,7 +360,7 @@ export default {
       if (!row?.id) return;
 
       return confirm(
-        "确认撤回该条已完成任务吗？撤回后该任务状态将变更为未完成。",
+        "确认撤回该已完成任务吗？撤回后该任务状态将变更为未完成。",
         async () => {
           return callWithErrorMsg(revokeShiftHandoverDetailApi, row.id, async () => {
             this.$message.success("撤回成功");
@@ -452,3 +443,5 @@ export default {
   background: #fafafa;
 }
 </style>
+
+

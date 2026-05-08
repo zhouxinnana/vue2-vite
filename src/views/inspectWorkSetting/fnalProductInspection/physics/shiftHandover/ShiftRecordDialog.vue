@@ -1,4 +1,4 @@
-<template>
+﻿<template>
   <el-dialog
     :visible.sync="dialogVisible"
     :title="title"
@@ -153,7 +153,7 @@ export default {
     detailEmptyText() {
       return this.readonly
         ? "暂无交班信息明细"
-        : "暂无交班信息明细，请点击“+添加”";
+        : "暂无交班信息明细，请点击添加";
     },
   },
   watch: {
@@ -202,7 +202,8 @@ export default {
 
       const payload = serializeShiftForm({
         ...this.formState,
-        handoverName,
+        name,
+        handoverName: name,
       });
 
       if (!payload.details.length) {
@@ -322,3 +323,4 @@ export default {
   padding: 12px 20px 18px;
 }
 </style>
+
