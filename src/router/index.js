@@ -1,6 +1,7 @@
-﻿import Vue from "vue";
+import Vue from "vue";
 import VueRouter from "vue-router";
 import inspectWorkSettingRoutes from "./inspectWorkSetting";
+import qualityControlManagementRoutes from "./qualityControlManagement";
 import baseLabManagementRoutes from "./baseLabManagement";
 
 Vue.use(VueRouter);
@@ -78,7 +79,8 @@ const routes = [
         component: () => import("../views/UnderlineTabsDemo/index.vue"),
       },
       ...inspectWorkSettingRoutes,
-      ...baseLabManagementRoutes, 
+      ...qualityControlManagementRoutes,
+      ...baseLabManagementRoutes,
     ],
   },
 ];
