@@ -26,7 +26,7 @@
         </ImcUnderlineTabs>
 
         <div class="right-content">
-          <el-radio-group v-model="inspectionType" class="sample-type" @change="handleInspectionTypeChange">
+          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
             <el-radio v-for="item in sampleTabs" :key="item.value" :label="item.value">
               {{ item.label }}
             </el-radio>
@@ -55,7 +55,7 @@
             </div>
           </div>
 
-          <imc-table class="pending-table" :data="tableData" border useSelection row-key="id">
+          <imc-table class="pending-table" :data="tableData" border useSelection row-key="id" height="auto">
             <TableColumnItem
               v-for="item in tableColumns"
               :key="item.fieldEnName"
@@ -95,7 +95,7 @@ import { BasePager } from "@/mixins";
 import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import { dict } from "@/utils/constants";
-import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
+import { RollingTypeEnum } from "@/constants/finalProductInspection";
 import {
   buildProjectTabs,
   getPendingSamplesSearchColumns,
@@ -112,6 +112,8 @@ import {
   getPendingSamplesListApi,
   getPendingSamplesProjectCountApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/pendingSamples";
+
+const PHYSICS_INSPECT_TYPE = "0";
 
 export default {
   name: "PhysicsPendingSamples",
@@ -133,12 +135,14 @@ export default {
       sampleTabs,
       projectTabs: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
-      inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      entrustedType: sampleTabs[0]?.value || "0",
+      inspectType: PHYSICS_INSPECT_TYPE,
       projectType: "",
       returnTitle: "批量退回",
       returnData: [],
       returnFormVisible: false,
       importFormVisible: false,
+      skipActivatedRefresh: true,
     };
   },
   computed: {
@@ -154,7 +158,7 @@ export default {
     buildQueryPayload() {
       const payload = {
         ...this.query,
-        inspectType: this.inspectionType,
+        entrustedType: this.entrustedType,
       };
       const inspectionTime = payload.inspectionTime;
       delete payload.inspectionTime;
@@ -181,7 +185,7 @@ export default {
     async loadProjectCounts() {
       await callWithErrorMsg(
         getPendingSamplesProjectCountApi,
-        this.inspectionType,
+        this.inspectType,
         this.rollingType,
         (data) => {
           const nextTabs = buildProjectTabs(Array.isArray(data) ? data : []);
@@ -202,6 +206,7 @@ export default {
       this.pageNum = 1;
       this.clearSelection();
       await this.loadProjectCounts();
+      await this.$nextTick();
       if (!this.projectType) {
         this.tableData = [];
         this.total = 0;
@@ -224,7 +229,7 @@ export default {
       return callWithErrorMsg(
         getPendingSamplesListApi,
         this.projectType,
-        this.inspectionType,
+        this.inspectType,
         this.rollingType,
         makePagerQuery(this, this.buildQueryPayload()),
         (data) => {
@@ -243,7 +248,7 @@ export default {
     handleRollingTypeChange() {
       this.refreshContext();
     },
-    handleInspectionTypeChange() {
+    handleEntrustedTypeChange() {
       this.refreshTable();
     },
     handleProjectTypeChange(value) {
@@ -327,6 +332,10 @@ export default {
     this.refreshContext();
   },
   activated() {
+    if (this.skipActivatedRefresh) {
+      this.skipActivatedRefresh = false;
+      return;
+    }
     this.refreshContext();
   },
 };

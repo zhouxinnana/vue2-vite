@@ -6,8 +6,8 @@ const ROLL_TYPE_ENUM = {
 };
 
 const INSPECT_TYPE_ENUM = {
-  RAW_FUEL_AUXILIARY: "0",
-  TEMPORARY_SAMPLE: "1",
+  PHYSICS: "0",
+  METALLOGRAPHY: "1",
 };
 
 const PROJECT_META = [
@@ -68,6 +68,14 @@ function includesText(value, keyword) {
   return normalizeValue(value).includes(normalizeValue(keyword));
 }
 
+function normalizeEntrustedType(value) {
+  const text = normalizeValue(value);
+  if (!text) return "";
+  if (text === "0") return "1";
+  if (text === "1") return "2";
+  return text;
+}
+
 function toMillis(value) {
   if (!value) return Number.NaN;
   const normalized = normalizeValue(value).replace(/-/g, "/");
@@ -102,7 +110,8 @@ const PENDING_ROWS = Array.from({ length: 96 }).map((_, index) => {
   const day = (id % 28) + 1;
   const projectMeta = makeProjectMeta(index);
   const rollType = id % 2 === 0 ? ROLL_TYPE_ENUM.HOT_ROLLING : ROLL_TYPE_ENUM.COLD_ROLLING;
-  const inspectType = id % 4 === 0 ? INSPECT_TYPE_ENUM.TEMPORARY_SAMPLE : INSPECT_TYPE_ENUM.RAW_FUEL_AUXILIARY;
+  const inspectType = INSPECT_TYPE_ENUM.PHYSICS;
+  const entrustedType = id % 2 === 0 ? "1" : "2";
   const experimentProject = projectMeta.experimentProject;
   const samplePreparationCompletedAt = makeDate(day, 7, (id % 6) * 10);
 
@@ -110,6 +119,7 @@ const PENDING_ROWS = Array.from({ length: 96 }).map((_, index) => {
     id,
     rollType,
     inspectType,
+    entrustedType,
     experimentProject,
     experimentProjectName: projectMeta.experimentProjectName,
     experimentType: projectMeta.experimentType,
@@ -241,6 +251,8 @@ function updateReturnedRows(rows, reqBody = {}) {
 }
 
 function filterPendingRows(payload = {}, context = {}) {
+  const entrustedType = payload.entrustedType ?? payload.inspectType;
+
   return PENDING_ROWS.filter((row) => {
     if (row.sampleStatus !== "0") return false;
     if (context.experimentProject && normalizeValue(row.experimentProject) !== normalizeValue(context.experimentProject)) {
@@ -256,8 +268,8 @@ function filterPendingRows(payload = {}, context = {}) {
     if (payload.experimentProject && normalizeValue(row.experimentProject) !== normalizeValue(payload.experimentProject)) {
       return false;
     }
-    if (payload.inspectType && normalizeValue(row.inspectType) !== normalizeValue(payload.inspectType)) {
-      return false;
+    if (entrustedType !== undefined && entrustedType !== null) {
+      if (normalizeValue(row.entrustedType) !== normalizeEntrustedType(entrustedType)) return false;
     }
     if (payload.rollType && normalizeValue(row.rollType) !== normalizeValue(payload.rollType)) {
       return false;
