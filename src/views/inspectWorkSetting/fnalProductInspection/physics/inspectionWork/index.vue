@@ -61,7 +61,15 @@
             <div class="table-summary">共 {{ total }} 条</div>
           </div>
 
-          <imc-table class="inspection-work-table" :data="tableData" border useSelection height="auto" row-key="id">
+          <imc-table
+            class="inspection-work-table"
+            :data="tableData"
+            border
+            useSelection
+            height="auto"
+            row-key="id"
+            @row-click="handleRowClick"
+          >
             <TableColumnItem
               v-for="item in tableColumns"
               :key="item.fieldEnName"
@@ -125,6 +133,7 @@ import RetentionDialog from "./RetentionDialog.vue";
 import {
   getPhysicsInspectionWorkExperimentProjectCountApi,
   getPhysicsInspectionWorkPageListApi,
+  getPhysicsInspectionWorkSubListApi,
   postPhysicsInspectionWorkSubmitApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
@@ -234,6 +243,45 @@ export default {
     },
     handleRollTypeChange() {
       return this.refreshWorkData({ resetPage: true });
+    },
+    async handleRowClick(row, column, event) {
+      if (!row) return;
+
+      if (column?.type === "selection") return;
+
+      const target = event?.target;
+      if (target?.closest?.(".el-checkbox, .el-radio, .el-button, .imc-button, button")) {
+        return;
+      }
+
+      const makeupId = row.makeupId ?? row.id;
+      if (makeupId === undefined || makeupId === null || makeupId === "") {
+        return;
+      }
+
+      try {
+        await callWithErrorMsg(
+          getPhysicsInspectionWorkSubListApi,
+          {
+            makeupId,
+            rollType: this.rollType,
+          },
+          (data) => {
+            console.log("[inspectionWork] subList success", {
+              makeupId,
+              rollType: this.rollType,
+              row,
+              data,
+            });
+          },
+        );
+      } catch (error) {
+        console.error("[inspectionWork] subList request failed", {
+          makeupId,
+          rollType: this.rollType,
+          error,
+        });
+      }
     },
     handleEntrustedTypeChange() {
       return this.refreshWorkData({ resetPage: true, refreshCount: false });
