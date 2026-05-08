@@ -244,7 +244,7 @@ export default {
       this.refreshContext();
     },
     handleInspectionTypeChange() {
-      this.refreshContext();
+      this.refreshTable();
     },
     handleProjectTypeChange(value) {
       this.projectType = value;
