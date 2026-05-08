@@ -33,13 +33,13 @@ const BASE_SEARCH_COLUMNS = [
     span: 6,
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "grade",
     fieldName: "炼钢牌号",
     type: "input",
     span: 6,
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     type: "select",
     span: 6,
@@ -49,7 +49,7 @@ const BASE_SEARCH_COLUMNS = [
     },
   },
   {
-    fieldEnName: "samplePreparationCode",
+    fieldEnName: "makeupCode",
     fieldName: "制样编码",
     type: "input",
     span: 6,
@@ -105,14 +105,14 @@ const BASE_TABLE_COLUMNS = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "productionLine",
+    fieldEnName: "productionLineName",
     fieldName: "产线",
     columnWidth: 120,
     align: "center",
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "think",
+    fieldEnName: "thick",
     fieldName: "厚度mm",
     columnWidth: 100,
     align: "center",
@@ -134,7 +134,7 @@ const BASE_TABLE_COLUMNS = [
     showOverflowTooltip: true,
   },
   {
-    fieldEnName: "makeSampleNum",
+    fieldEnName: "makeupSampleNum",
     fieldName: "样品数量",
     columnWidth: 110,
     align: "center",

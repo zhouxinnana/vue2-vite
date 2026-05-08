@@ -21,7 +21,7 @@
           @change="handleProjectTypeChange"
         >
           <template #suffix="{ item }">
-            <span class="project-count">{{ item.count || 0 }}</span>
+            <span class="project-count">({{ item.count || 0 }})</span>
           </template>
         </ImcUnderlineTabs>
 
@@ -360,18 +360,8 @@ export default {
 }
 
 .project-count {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 20px;
-  padding: 0 6px;
-  margin-left: 6px;
-  border-radius: 10px;
-  background: rgba(64, 158, 255, 0.12);
-  color: #409eff;
-  font-size: 12px;
-  line-height: 20px;
+  color: #909399;
+  font-size: 13px;
 }
 
 .right-content {
