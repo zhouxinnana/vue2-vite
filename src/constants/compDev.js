@@ -1,3 +1,4 @@
+// 成分偏差常量
 export const TREE_ROOT_CODE = "ALL";
 export const TREE_ROOT_LABEL = "全部";
 

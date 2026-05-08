@@ -10,7 +10,7 @@
     :fixed="resolveFixed(column.fixColumn)"
   >
     <template v-if="hasChildren">
-      <TableColumnItem
+      <Col
         v-for="child in column.children"
         :key="child.fieldEnName"
         :column="child"
@@ -21,7 +21,7 @@
 
 <script>
 export default {
-  name: "TableColumnItem",
+  name: "Col",
   props: {
     column: {
       type: Object,

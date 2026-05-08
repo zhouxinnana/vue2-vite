@@ -1,3 +1,4 @@
+// 成分偏差 mock
 import dayjs from "dayjs";
 import { withMockDelay } from "./delay";
 import {
@@ -8,7 +9,7 @@ import {
   cloneMaterialTree,
   flattenMaterialTreeOptions,
   formatToleranceText,
-} from "../constants/qualityControlManagementCompositionAllowableDeviation.js";
+} from "../constants/compDev.js";
 
 const BASE_TIME = dayjs("2026-05-06T08:00:00");
 const MATERIAL_OPTIONS = flattenMaterialTreeOptions(MATERIAL_TREE_SEED);
