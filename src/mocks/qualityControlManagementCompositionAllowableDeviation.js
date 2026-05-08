@@ -1,0 +1,336 @@
+import dayjs from "dayjs";
+import { withMockDelay } from "./delay";
+import {
+  ComparisonMethodEnum,
+  MAINTENANCE_PROJECT_OPTIONS,
+  MATERIAL_TREE_SEED,
+  TREE_ROOT_CODE,
+  cloneMaterialTree,
+  flattenMaterialTreeOptions,
+  formatToleranceText,
+} from "../constants/qualityControlManagementCompositionAllowableDeviation.js";
+
+const BASE_TIME = dayjs("2026-05-06T08:00:00");
+const MATERIAL_OPTIONS = flattenMaterialTreeOptions(MATERIAL_TREE_SEED);
+const MATERIAL_NODE_LIST = MATERIAL_OPTIONS.map((item) => ({
+  code: item.value,
+  label: item.label,
+}));
+
+const ROW_VARIANTS = [
+  {
+    comparisonMethod: ComparisonMethodEnum.LABORATORY_IN,
+    testEquipment: "设备1、设备2",
+    comparisonLab: "-",
+    remark: "0.05",
+    rowUpdateName: "张三",
+  },
+  {
+    comparisonMethod: ComparisonMethodEnum.LABORATORY_OUT,
+    testEquipment: "-",
+    comparisonLab: "实验室1、实验室2",
+    remark: "±0.01",
+    rowUpdateName: "李四",
+  },
+  {
+    comparisonMethod: ComparisonMethodEnum.LABORATORY_IN,
+    testEquipment: "设备3、设备4",
+    comparisonLab: "-",
+    remark: "0.03",
+    rowUpdateName: "王五",
+  },
+  {
+    comparisonMethod: ComparisonMethodEnum.LABORATORY_OUT,
+    testEquipment: "-",
+    comparisonLab: "实验室3、实验室4",
+    remark: "±0.02",
+    rowUpdateName: "赵六",
+  },
+];
+
+function createMockResponse(data = {}, message = "success") {
+  return {
+    code: "200",
+    message,
+    traceId: `mock-${Date.now()}`,
+    possibleReason: null,
+    suggestMeasure: null,
+    data,
+    success: true,
+  };
+}
+
+function parseRequestBody(body) {
+  if (!body) return {};
+  if (typeof body === "string") {
+    try {
+      return JSON.parse(body);
+    } catch (error) {
+      return {};
+    }
+  }
+  return body;
+}
+
+function cloneJson(value) {
+  return JSON.parse(JSON.stringify(value ?? {}));
+}
+
+function includesText(value, keyword) {
+  if (!keyword) return true;
+  return String(value ?? "").includes(String(keyword));
+}
+
+function paginateRows(list, current = 1, size = 15) {
+  const page = Math.max(Number(current) || 1, 1);
+  const pageSize = Math.max(Number(size) || 15, 1);
+  const start = (page - 1) * pageSize;
+  return list.slice(start, start + pageSize);
+}
+
+function createDetailSeedRows(row) {
+  return MAINTENANCE_PROJECT_OPTIONS.map((item, index) => ({
+    id: Number(row.id) * 100 + index + 1,
+    itemCode: item.value,
+    itemName: item.itemName,
+    minValue: item.minValue,
+    maxValue: item.maxValue,
+    upperDeviation: item.upperDeviation,
+    lowerDeviation: item.lowerDeviation,
+    tolerance: formatToleranceText(item),
+  }));
+}
+
+function buildDetailRows(row) {
+  const seedRows = createDetailSeedRows(row);
+
+  return seedRows.map((item, index) => ({
+    ...item,
+    id: Number(row.id) * 100 + index + 1,
+  }));
+}
+
+function buildRow(materialNode, variant, index) {
+  const id = index + 1;
+  return {
+    id,
+    code: `TOL-${String(id).padStart(4, "0")}`,
+    materialCode: materialNode.code,
+    materialName: materialNode.label,
+    comparisonMethod: variant.comparisonMethod,
+    testEquipment: variant.testEquipment,
+    comparisonLab: variant.comparisonLab,
+    remark: variant.remark,
+    rowUpdateTime: BASE_TIME.add(index, "minute").format("YYYY-MM-DD HH:mm:ss"),
+    rowUpdateName: variant.rowUpdateName,
+  };
+}
+
+const ROW_STORE = [];
+const DETAIL_STORE = new Map();
+
+MATERIAL_NODE_LIST.forEach((materialNode) => {
+  ROW_VARIANTS.forEach((variant, variantIndex) => {
+    const row = buildRow(materialNode, variant, ROW_STORE.length);
+    row.rowUpdateTime = BASE_TIME.add(ROW_STORE.length + variantIndex, "minute").format("YYYY-MM-DD HH:mm:ss");
+    ROW_STORE.push(row);
+    DETAIL_STORE.set(String(row.id), buildDetailRows(row));
+  });
+});
+
+let rowIdSeed = ROW_STORE.length + 1;
+
+function matchComparisonMethods(rowValue, payloadValue) {
+  if (!payloadValue) return true;
+
+  const filters = Array.isArray(payloadValue)
+    ? payloadValue
+    : String(payloadValue)
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+  if (!filters.length) return true;
+  return filters.includes(String(rowValue ?? ""));
+}
+
+function filterRows(payload = {}) {
+  return ROW_STORE.filter((row) => {
+    if (payload.id && String(row.id) !== String(payload.id)) return false;
+    if (!includesText(row.code, payload.code)) return false;
+    if (payload.materialCode && String(row.materialCode) !== String(payload.materialCode)) return false;
+    if (!includesText(row.materialName, payload.materialName)) return false;
+    if (!matchComparisonMethods(row.comparisonMethod, payload.comparisonMethod)) return false;
+    if (!includesText(row.testEquipment, payload.testEquipment)) return false;
+    if (!includesText(row.comparisonLab, payload.comparisonLab)) return false;
+    if (!includesText(row.remark, payload.remark)) return false;
+    return true;
+  });
+}
+
+function updateDetailRowsFromPayload(rowId, payload = {}) {
+  if (!Array.isArray(payload.item)) {
+    return;
+  }
+
+  const detailRows = payload.item.map((item, index) => ({
+    id: Number(rowId) * 100 + index + 1,
+    itemCode: item.itemCode || "",
+    itemName: item.itemName || "",
+    minValue: item.minValue !== undefined ? item.minValue : "",
+    maxValue: item.maxValue !== undefined ? item.maxValue : "",
+    upperDeviation: item.upperDeviation !== undefined ? item.upperDeviation : "",
+    lowerDeviation: item.lowerDeviation !== undefined ? item.lowerDeviation : "",
+    tolerance: item.tolerance || formatToleranceText(item),
+  }));
+
+  DETAIL_STORE.set(String(rowId), detailRows);
+}
+
+function upsertRow(payload = {}) {
+  const normalized = cloneJson(payload);
+  const targetId = normalized.id ? Number(normalized.id) : rowIdSeed++;
+  const existing = ROW_STORE.find((item) => String(item.id) === String(targetId));
+
+  const materialCode = normalized.materialCode || existing?.materialCode || MATERIAL_NODE_LIST[0]?.code || TREE_ROOT_CODE;
+  const materialName =
+    normalized.materialName ||
+    existing?.materialName ||
+    MATERIAL_NODE_LIST.find((item) => String(item.code) === String(materialCode))?.label ||
+    "";
+
+  const comparisonLab =
+    normalized.comparisonLab ||
+    (Array.isArray(normalized.comparisonLabCodes) ? normalized.comparisonLabCodes.join("、") : existing?.comparisonLab || "");
+
+  const testEquipment = normalized.testEquipment || normalized.testEquipmentCode || existing?.testEquipment || "";
+
+  const row = {
+    id: targetId,
+    code: normalized.code || existing?.code || `TOL-${String(targetId).padStart(4, "0")}`,
+    materialCode,
+    materialName,
+    comparisonMethod: normalized.comparisonMethod || existing?.comparisonMethod || ComparisonMethodEnum.LABORATORY_IN,
+    testEquipment,
+    comparisonLab,
+    remark: normalized.remark || existing?.remark || "",
+    rowUpdateTime: BASE_TIME.add(ROW_STORE.length + 1, "minute").format("YYYY-MM-DD HH:mm:ss"),
+    rowUpdateName: normalized.rowUpdateName || existing?.rowUpdateName || "系统",
+  };
+
+  const index = ROW_STORE.findIndex((item) => String(item.id) === String(targetId));
+  if (index >= 0) {
+    ROW_STORE[index] = row;
+  } else {
+    ROW_STORE.push(row);
+  }
+
+  updateDetailRowsFromPayload(row.id, normalized);
+  if (!DETAIL_STORE.has(String(row.id))) {
+    DETAIL_STORE.set(String(row.id), buildDetailRows(row));
+  }
+
+  return row;
+}
+
+function removeRow(id) {
+  const index = ROW_STORE.findIndex((item) => String(item.id) === String(id));
+  if (index >= 0) {
+    ROW_STORE.splice(index, 1);
+  }
+  DETAIL_STORE.delete(String(id));
+}
+
+const mock = [
+  {
+    url: "/mocks/web/tolerance/materialTree",
+    method: "get",
+    response: () => createMockResponse(cloneMaterialTree(MATERIAL_TREE_SEED)),
+  },
+  {
+    url: "/mocks/web/tolerance/materials",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const code = String(reqBody.code ?? "").trim();
+      const data = MATERIAL_NODE_LIST.filter((item) => {
+        if (!code) return true;
+        return String(item.code).includes(code) || String(item.label).includes(code);
+      }).map((item) => ({
+        code: item.code,
+        name: item.label,
+      }));
+
+      return createMockResponse(data);
+    },
+  },
+  {
+    url: "/mocks/web/tolerance/getList",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const current = Number(reqBody.current || 1);
+      const size = Number(reqBody.size || 15);
+      const payload = reqBody.payload || {};
+      const filtered = filterRows(payload);
+
+      return createMockResponse({
+        list: paginateRows(filtered, current, size),
+        count: filtered.length,
+      });
+    },
+  },
+  {
+    url: /\/mocks\/web\/tolerance\/getItem\/([^/?]+)(?:\?.*)?$/,
+    method: "get",
+    response: ({ url }) => {
+      const match = String(url).match(/getItem\/([^/?]+)(?:\?.*)?$/);
+      const id = match?.[1];
+      return createMockResponse(cloneJson(DETAIL_STORE.get(String(id)) || []));
+    },
+  },
+  {
+    url: "/mocks/web/tolerance/save",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      upsertRow(reqBody);
+      return createMockResponse(true, "success");
+    },
+  },
+  {
+    url: "/mocks/web/tolerance/add",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      upsertRow(reqBody);
+      return createMockResponse(true, "success");
+    },
+  },
+  {
+    url: "/mocks/web/tolerance/update",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      upsertRow(reqBody);
+      return createMockResponse(true, "success");
+    },
+  },
+  {
+    url: /\/mocks\/web\/tolerance\/delete\/([^/?]+)(?:\?.*)?$/,
+    method: "delete",
+    response: ({ url }) => {
+      const match = String(url).match(/delete\/([^/?]+)(?:\?.*)?$/);
+      const id = match?.[1];
+      removeRow(id);
+      return createMockResponse(true, "success");
+    },
+  },
+  {
+    url: "/mocks/web/tolerance/export",
+    method: "post",
+    response: () => createMockResponse(true, "success"),
+  },
+];
+
+export default withMockDelay(mock);

@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="home-page">
     <el-container class="admin-layout">
       <el-aside class="layout-aside" width="240px">
@@ -66,6 +66,16 @@ export default {
           ],
         },
         {
+          index: "quality-control-management",
+          title: "质量控制管理",
+          children: [
+            {
+              path: "/qualityControlManagement/compositionAllowableDeviation",
+              title: "成分允许偏差",
+            },
+          ],
+        },
+        {
           index: "baseLabManagement",
           title: "基础实验室管理",
           children: [
@@ -95,6 +105,8 @@ export default {
     defaultOpeneds() {
       return this.$route.path.startsWith("/inspectWorkSetting/")
         ? ["inspect-work-setting"]
+        : this.$route.path.startsWith("/qualityControlManagement/")
+        ? ["quality-control-management"]
         : [];
     }
   },
