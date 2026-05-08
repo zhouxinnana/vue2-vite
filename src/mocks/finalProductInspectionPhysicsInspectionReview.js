@@ -54,6 +54,20 @@ function parseRequestBody(body) {
   return body;
 }
 
+function parseQueryFromUrl(url = "") {
+  const queryIndex = String(url || "").indexOf("?");
+  if (queryIndex < 0) return {};
+
+  const query = new URLSearchParams(String(url || "").slice(queryIndex + 1));
+  const result = {};
+
+  for (const [key, value] of query.entries()) {
+    result[key] = value;
+  }
+
+  return result;
+}
+
 function paginateRows(list, current = 1, size = 15) {
   const start = (current - 1) * size;
   return list.slice(start, start + size);
@@ -87,6 +101,7 @@ function makeDate(day, hour = 8, minute = 0) {
 function makeReviewRecord(project, index, rowIndex) {
   const rollType = rowIndex % 2 === 0 ? ROLL_TYPE_MAP.HOT_ROLLING : ROLL_TYPE_MAP.COLD_ROLLING;
   const inspectType = rowIndex % 3 === 0 ? INSPECT_TYPE_MAP.RAW_FUEL_AUXILIARY : INSPECT_TYPE_MAP.TEMPORARY_SAMPLE;
+  const jobInspectType = projectIndexMap[project.experimentProject] % 2 === 0 ? "0" : "1";
   const day = ((projectIndexMap[project.experimentProject] + 1) % 28) + 1;
   const serial = String(1000 + rowIndex + 1).padStart(4, "0");
   const grade = GRADE_OPTIONS[(projectIndexMap[project.experimentProject] + index) % GRADE_OPTIONS.length];
@@ -102,6 +117,8 @@ function makeReviewRecord(project, index, rowIndex) {
     id: rowIndex + 1,
     rollType,
     inspectType,
+    entrustedType: inspectType,
+    jobInspectType,
     experimentProject: project.experimentProject,
     experimentProjectName: project.experimentProjectName,
     experimentType: projectIndexMap[project.experimentProject] < 10 ? "ROUTINE" : "PROJECT",
@@ -183,8 +200,10 @@ function isWithinRange(value, start, end) {
 
 function filterRows(projectValue, inspectType, rollType, payload = {}) {
   const resolvedProject = String(projectValue ?? "");
-  const resolvedInspectType = normalizeInspectType(inspectType);
+  const resolvedJobInspectType = String(inspectType ?? "");
   const resolvedRollType = normalizeRollType(rollType);
+  const rawEntrustedType = payload.entrustedType ?? payload.inspectType;
+  const entrustedType = rawEntrustedType ? normalizeInspectType(rawEntrustedType) : "";
   const inspectionTimeStart = resolvePayloadValue(payload, "inspectionTimeStart");
   const inspectionTimeEnd = resolvePayloadValue(payload, "inspectionTimeEnd");
   const entrustCode = resolvePayloadValue(payload, "entrustCode", "entrustmentCode");
@@ -196,8 +215,9 @@ function filterRows(projectValue, inspectType, rollType, payload = {}) {
 
   return REVIEW_ROWS.filter((row) => {
     if (resolvedProject && String(row.experimentProject) !== resolvedProject) return false;
-    if (resolvedInspectType && String(row.inspectType) !== resolvedInspectType) return false;
+    if (resolvedJobInspectType && String(row.jobInspectType) !== resolvedJobInspectType) return false;
     if (resolvedRollType && String(row.rollType) !== resolvedRollType) return false;
+    if (entrustedType && String(row.entrustedType) !== String(entrustedType)) return false;
     if (!includesText(row.grade, grade)) return false;
     if (!includesText(row.entrustCode, entrustCode)) return false;
     if (!includesText(row.coilNo, coilNo)) return false;
@@ -210,14 +230,14 @@ function filterRows(projectValue, inspectType, rollType, payload = {}) {
 }
 
 function getCountRows(inspectType, rollType) {
-  const resolvedInspectType = normalizeInspectType(inspectType);
+  const resolvedJobInspectType = String(inspectType ?? "");
   const resolvedRollType = normalizeRollType(rollType);
 
   return PROJECTS.map((project) => {
     const count = REVIEW_ROWS.filter((row) => {
       return (
         String(row.experimentProject) === String(project.experimentProject) &&
-        String(row.inspectType) === resolvedInspectType &&
+        String(row.jobInspectType) === resolvedJobInspectType &&
         String(row.rollType) === resolvedRollType
       );
     }).length;
@@ -284,10 +304,10 @@ const mock = [
     },
   },
   {
-    url: /\/mocks\/web\/heatRollInspectionManuf\/audit\/experimentProjectCount\/([^/]+)\/([^/]+)$/,
+    url: /\/mocks\/web\/heatRollInspectionManuf\/audit\/experimentProjectCount\/([^/]+)\/([^/]+)(?:\?.*)?$/,
     method: "get",
     response: ({ url }) => {
-      const match = url.match(/experimentProjectCount\/([^/]+)\/([^/]+)$/);
+      const match = url.match(/experimentProjectCount\/([^/]+)\/([^/]+)(?:\?.*)?$/);
       const inspectType = match?.[1];
       const rollType = match?.[2];
 

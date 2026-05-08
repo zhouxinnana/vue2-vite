@@ -9,13 +9,13 @@
           <PendingSamples v-if="active === 'pendingSamples'" />
         </el-tab-pane>
         <el-tab-pane label="检验作业" name="inspectionWork">
-          <InspectionWork v-if="active === 'inspectionWork'" />
+          <InspectionWork v-if="active === 'inspectionWork'" :inspect-type="inspectType" />
         </el-tab-pane>
         <el-tab-pane label="检验结果审核" name="inspectionReview">
-          <InspectionReview v-if="active === 'inspectionReview'" />
+          <InspectionReview v-if="active === 'inspectionReview'" :inspect-type="inspectType" />
         </el-tab-pane>
         <el-tab-pane label="检验结果查询" name="inspectionQuery">
-          <InspectionQuery v-if="active === 'inspectionQuery'" />
+          <InspectionQuery v-if="active === 'inspectionQuery'" :inspect-type="inspectType" />
         </el-tab-pane>
         <el-tab-pane label="交接班管理" name="shiftHandover">
           <ShiftHandover v-if="active === 'shiftHandover'" />
@@ -35,6 +35,12 @@ import ShiftHandover from "./shiftHandover/index.vue";
 
 export default {
   name: "MaterialQa",
+  props: {
+    inspectType: {
+      type: [String, Number],
+      default: "",
+    },
+  },
   components: {
     CreateSample,
     InspectionWork,

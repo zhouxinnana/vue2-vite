@@ -28,8 +28,8 @@
         </aside>
 
         <section class="right-content">
-          <el-radio-group v-model="inspectType" class="sample-type" @change="handleInspectTypeChange">
-            <el-radio v-for="item in inspectionTypeTabs" :key="item.value" :label="item.value">
+          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
+            <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
               {{ item.label }}
             </el-radio>
           </el-radio-group>
@@ -116,6 +116,12 @@ function cloneRow(row) {
 export default {
   name: "PhysicsInspectionQuery",
   mixins: [BasePager],
+  props: {
+    inspectType: {
+      type: [String, Number],
+      default: "",
+    },
+  },
   components: {
     customSearchForm,
     ImcUnderlineTabs,
@@ -128,11 +134,11 @@ export default {
       queryColumns,
       resultTableColumns,
       rollingTabs,
-      inspectionTypeTabs,
+      entrustedTypeTabs: inspectionTypeTabs,
       experimentProjectTabs,
       projectCountMap: createProjectCountMap(),
       rollingType: RollingTypeEnum.HOT_ROLLING,
-      inspectType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
       experimentProject: experimentProjectTabs[0]?.value || ExperimentProjectEnum.TENSILE,
       detailVisible: false,
       detailTitle: "结果详情",
@@ -150,14 +156,13 @@ export default {
         ...normalizeQueryPayload(this.query),
         experimentProject: this.experimentProject,
         rollType: this.rollingType,
-        inspectType: this.inspectType,
+        entrustedType: this.entrustedType,
       };
     },
     buildCountPayload() {
       return {
         ...normalizeQueryPayload(this.query),
         rollType: this.rollingType,
-        inspectType: this.inspectType,
       };
     },
     syncProjectCountMap(list) {
@@ -167,26 +172,42 @@ export default {
       });
       this.projectCountMap = nextMap;
     },
-    async updateTable() {
+    async updateTable({ refreshCount = true } = {}) {
       const requestToken = ++this.tableRequestToken;
       this.tableLoading = true;
       try {
-        await this.getTableData(requestToken);
+        await this.getTableData(requestToken, refreshCount);
       } finally {
         if (requestToken === this.tableRequestToken) {
           this.tableLoading = false;
         }
       }
     },
-    async getTableData(requestToken) {
+    async getTableData(requestToken, refreshCount = true) {
       const pagerQuery = makePagerQuery(this, this.buildListPayload());
-      const countQuery = this.buildCountPayload();
 
       this.tableData = [];
       this.total = 0;
-      this.projectCountMap = createProjectCountMap();
+
+      if (refreshCount) {
+        this.projectCountMap = createProjectCountMap();
+      }
+
+      const countRequest = refreshCount
+        ? callWithErrorMsg(
+            getPhysicsInspectionExperimentProjectCountApi,
+            this.inspectType,
+            this.rollingType,
+            this.buildCountPayload(),
+            (data) => {
+              if (requestToken !== this.tableRequestToken) return;
+              this.syncProjectCountMap(data);
+            },
+          )
+        : Promise.resolve();
 
       await Promise.allSettled([
+        countRequest,
         callWithErrorMsg(
           getPhysicsInspectionResultPageListApi,
           this.experimentProject,
@@ -200,24 +221,14 @@ export default {
             this.total = Number(data?.count || 0);
           },
         ),
-        callWithErrorMsg(
-          getPhysicsInspectionExperimentProjectCountApi,
-          this.inspectType,
-          this.rollingType,
-          countQuery,
-          (data) => {
-            if (requestToken !== this.tableRequestToken) return;
-            this.syncProjectCountMap(data);
-          },
-        ),
       ]);
     },
     refreshTable() {
       return this.updateTable();
     },
-    refreshContext() {
+    refreshContext({ refreshCount = true } = {}) {
       this.pageNum = 1;
-      this.updateTable();
+      this.updateTable({ refreshCount });
     },
     handleSearch() {
       this.pageNum = 1;
@@ -225,6 +236,7 @@ export default {
     },
     handleReset() {
       this.query = createDefaultQuery();
+      this.entrustedType = InspectionTypeEnum.RAW_FUEL_AUXILIARY;
       this.pageNum = 1;
       this.refreshTable();
     },
@@ -232,9 +244,9 @@ export default {
       this.pageNum = 1;
       this.refreshContext();
     },
-    handleInspectTypeChange() {
+    handleEntrustedTypeChange() {
       this.pageNum = 1;
-      this.refreshContext();
+      this.refreshContext({ refreshCount: false });
     },
     handleProjectChange() {
       this.pageNum = 1;

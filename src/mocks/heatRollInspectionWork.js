@@ -69,6 +69,7 @@ function buildMockRows() {
   ROLL_TYPE_OPTIONS.forEach((rollType, rollIndex) => {
     INSPECT_TYPE_OPTIONS.forEach((inspectType, inspectIndex) => {
       EXPERIMENT_PROJECT_OPTIONS.forEach((project, projectIndex) => {
+        const jobInspectType = projectIndex % 2 === 0 ? "0" : "1";
         for (let seq = 1; seq <= 2; seq += 1) {
           const inspectionTime = buildInspectionTime(timeIndex);
           timeIndex += 1;
@@ -77,6 +78,8 @@ function buildMockRows() {
             makeupId: id,
             rollType: String(rollType.value),
             inspectType: String(inspectType.value),
+            entrustedType: String(inspectType.value),
+            jobInspectType,
             experimentProject: String(project.value),
             experimentProjectName: project.label,
             experimentType: `${project.label}-${seq === 1 ? "标准" : "复核"}`,
@@ -159,9 +162,31 @@ function parseRequestBody(body) {
   return body;
 }
 
+function parseQueryFromUrl(url = "") {
+  const queryIndex = String(url || "").indexOf("?");
+  if (queryIndex < 0) return {};
+
+  const query = new URLSearchParams(String(url || "").slice(queryIndex + 1));
+  const result = {};
+
+  for (const [key, value] of query.entries()) {
+    result[key] = value;
+  }
+
+  return result;
+}
+
 function includesText(value, keyword) {
   if (!keyword) return true;
   return String(value ?? "").includes(String(keyword));
+}
+
+function normalizeEntrustedType(value) {
+  const text = String(value ?? "");
+  if (!text) return "";
+  if (text === "RAW_FUEL_AUXILIARY" || text === "0") return "0";
+  if (text === "TEMPORARY_SAMPLE" || text === "1") return "1";
+  return text;
 }
 
 function isInRange(value, start, end) {
@@ -191,10 +216,12 @@ function getPendingRows() {
 }
 
 function filterRowsForPage(payload = {}, experimentProject, inspectType, rollType) {
+  const entrustedType = normalizeEntrustedType(payload.entrustedType ?? payload.inspectType);
   return getPendingRows().filter((row) => {
     if (String(row.experimentProject) !== String(experimentProject)) return false;
-    if (String(row.inspectType) !== String(inspectType)) return false;
+    if (String(row.jobInspectType) !== String(inspectType)) return false;
     if (String(row.rollType) !== String(rollType)) return false;
+    if (entrustedType && String(row.entrustedType) !== String(entrustedType)) return false;
     if (!includesText(row.entrustCode, payload.entrustCode)) return false;
     if (!includesText(row.steelGrade, payload.steelGrade)) return false;
     if (!includesText(row.testCategory, payload.testCategory)) return false;
@@ -224,7 +251,7 @@ function buildExperimentProjectCountList(inspectType, rollType) {
     const count = WORK_ROWS.filter(
       (row) =>
         String(row.sampleStatus) === String(SAMPLE_STATUS_PENDING) &&
-        String(row.inspectType) === String(inspectType) &&
+        String(row.jobInspectType) === String(inspectType) &&
         String(row.rollType) === String(rollType) &&
         String(row.experimentProject) === String(project.value),
     ).length;
@@ -327,7 +354,11 @@ const mock = [
       const { experimentProject, inspectType, rollType } = parsePathParams(url);
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
-      const payload = reqBody.payload || {};
+      const rawPayload = reqBody.payload || {};
+      const payload = {
+        ...normalizeQueryPayload(rawPayload),
+        entrustedType: rawPayload.entrustedType ?? rawPayload.inspectType ?? "",
+      };
       const filtered = filterRowsForPage(payload, experimentProject, inspectType, rollType);
 
       return createMockResponse({

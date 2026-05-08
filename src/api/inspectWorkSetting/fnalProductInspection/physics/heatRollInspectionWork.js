@@ -10,6 +10,17 @@ function buildHeatRollInspectionWorkPath(path) {
   return resolveHeatRollInspectionWorkPath(`/web/heatRollInspectionManuf/inspectionWork${path}`);
 }
 
+function toQueryString(query = {}) {
+  const params = new URLSearchParams();
+
+  Object.entries(query || {}).forEach(([key, value]) => {
+    if (value === "" || value === null || value === undefined) return;
+    params.append(key, String(value));
+  });
+
+  return params.toString();
+}
+
 /**
  * 检验作业 - 分页查询
  */
@@ -37,9 +48,12 @@ export function getPhysicsInspectionWorkPageListApi(params = {}) {
  * 检验作业 - 左侧类型数量
  */
 export function getPhysicsInspectionWorkExperimentProjectCountApi(params = {}) {
-  const { inspectType, rollType } = params;
+  const { inspectType, rollType, queryDTO = {} } = params;
+  const queryString = toQueryString(queryDTO);
+  const basePath = `/experimentProjectCount/${inspectType}/${rollType}`;
+  const nextPath = queryString ? `${basePath}?${queryString}` : basePath;
 
-  return http.get(buildHeatRollInspectionWorkPath(`/experimentProjectCount/${inspectType}/${rollType}`));
+  return http.get(buildHeatRollInspectionWorkPath(nextPath));
 }
 
 /**
