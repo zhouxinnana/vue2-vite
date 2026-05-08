@@ -160,10 +160,75 @@ export function createDetailRow(overrides = {}) {
   };
 }
 
+export function cloneDetailRow(detail = {}, overrides = {}) {
+  return createDetailRow({
+    checked: false,
+    detailContent: detail.detailContent || detail.handoverDetail || "",
+    isTemp: true,
+    ...overrides,
+  });
+}
+
+export function normalizeDetailRows(rows = []) {
+  if (!Array.isArray(rows)) {
+    return [];
+  }
+
+  return rows.map((item) =>
+    createDetailRow({
+      id:
+        item.id ||
+        item.detailId ||
+        `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      checked: !!item.checked,
+      detailContent: item.detailContent || item.handoverDetail || "",
+      isTemp: false,
+    })
+  );
+}
+
 export function emptyShiftForm() {
   return {
     id: "",
     handoverName: "",
     details: [createDetailRow(), createDetailRow()],
+  };
+}
+
+export function buildShiftForm(value = {}) {
+  const sourceRows = Array.isArray(value.details) && value.details.length
+    ? value.details
+    : Array.isArray(value.detailDTOList) && value.detailDTOList.length
+      ? value.detailDTOList
+      : [];
+  const details = normalizeDetailRows(sourceRows);
+
+  return {
+    id: value.id || "",
+    handoverName: value.handoverName || value.handoverContent || "",
+    details: details.length ? details : emptyShiftForm().details,
+  };
+}
+
+export function serializeShiftForm(form = {}) {
+  const handoverName = String(form.handoverName || "").trim();
+  const sourceRows = Array.isArray(form.details) && form.details.length
+    ? form.details
+    : Array.isArray(form.detailDTOList) && form.detailDTOList.length
+      ? form.detailDTOList
+      : [];
+  const details = normalizeDetailRows(sourceRows)
+    .map((item) => ({
+      id: item.id,
+      checked: !!item.checked,
+      detailContent: String(item.detailContent || "").trim(),
+    }))
+    .filter((item) => item.detailContent);
+
+  return {
+    id: form.id || "",
+    handoverName,
+    handoverContent: handoverName,
+    details,
   };
 }

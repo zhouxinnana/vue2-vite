@@ -133,6 +133,7 @@ import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import TableColumnItem from "../inspectionQuery/TableColumnItem.vue";
 import ShiftRecordDialog from "./ShiftRecordDialog.vue";
 import {
+  buildShiftForm,
   detailTableColumns,
   emptyShiftForm,
   mainTableColumns,
@@ -145,19 +146,6 @@ import {
   revokeShiftHandoverDetailApi,
   takeoverShiftHandoverApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/shiftHandover";
-
-function cloneDetails(details) {
-  return Array.isArray(details) && details.length
-    ? details.map((item) => ({
-        id:
-          item.id ||
-          item.detailId ||
-          `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-        checked: !!item.checked,
-        detailContent: item.detailContent || "",
-      }))
-    : emptyShiftForm().details;
-}
 
 export default {
   name: "PhysicsShiftHandover",
@@ -189,7 +177,7 @@ export default {
   computed: {
     dict: () => dict,
     currentDetailRows() {
-      return this.currentRow?.details || [];
+      return this.currentRow?.details || this.currentRow?.detailDTOList || [];
     },
   },
   methods: {
@@ -248,11 +236,7 @@ export default {
       this.dialogReadonly = false;
       this.dialogTitle = "编辑交班记录";
       this.dialogSubmitText = "交班";
-      this.formModel = {
-        id: row.id,
-        handoverName: row.handoverName || row.handoverContent || "",
-        details: cloneDetails(row.details),
-      };
+      this.formModel = buildShiftForm(row);
       this.dialogVisible = true;
     },
     handleDialogClosed() {
@@ -300,11 +284,7 @@ export default {
       this.dialogReadonly = true;
       this.dialogTitle = "接班";
       this.dialogSubmitText = "接班";
-      this.formModel = {
-        id: row.id,
-        handoverName: row.handoverName || row.handoverContent || "",
-        details: cloneDetails(row.details),
-      };
+      this.formModel = buildShiftForm(row);
       this.dialogVisible = true;
     },
     handleCompleteDetail(row) {
