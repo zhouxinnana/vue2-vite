@@ -34,11 +34,11 @@
           >
             <template #extra>
               <el-radio-group
-                v-model="inspectType"
+                v-model="entrustedType"
                 class="inspect-type-tabs"
-                @change="handleInspectTypeChange"
+                @change="handleEntrustedTypeChange"
               >
-                <el-radio v-for="item in inspectTypeTabs" :key="item.value" :label="item.value">
+                <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
                   {{ item.label }}
                 </el-radio>
               </el-radio-group>
@@ -109,7 +109,7 @@ import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
   DEFAULT_EXPERIMENT_PROJECT,
-  DEFAULT_INSPECT_TYPE,
+  DEFAULT_INSPECT_TYPE as DEFAULT_ENTRUSTED_TYPE,
   DEFAULT_ROLL_TYPE,
 } from "@/constants/inspectionWork.js";
 import {
@@ -130,6 +130,12 @@ import {
 
 export default {
   name: "PhysicsInspectionWork",
+  props: {
+    inspectType: {
+      type: [String, Number],
+      default: "",
+    },
+  },
   components: {
     customSearchForm,
     ImcUnderlineTabs,
@@ -144,10 +150,10 @@ export default {
       searchColumns: INSPECTION_WORK_SEARCH_COLUMNS,
       tableColumns: INSPECTION_WORK_TABLE_COLUMNS,
       rollTypeTabs: ROLL_TYPE_OPTIONS,
-      inspectTypeTabs: INSPECT_TYPE_OPTIONS,
+      entrustedTypeTabs: INSPECT_TYPE_OPTIONS,
       experimentProjectTabs: buildExperimentProjectTabs(),
       rollType: DEFAULT_ROLL_TYPE,
-      inspectType: DEFAULT_INSPECT_TYPE,
+      entrustedType: DEFAULT_ENTRUSTED_TYPE,
       selectedExperimentProject: DEFAULT_EXPERIMENT_PROJECT,
       returnVisible: false,
       returnTitle: "退回",
@@ -175,6 +181,7 @@ export default {
         makeNo: this.query.coilNumber || "",
         makeCode: this.query.samplePreparationCode || "",
         testCategory: this.query.testCategory || "",
+        entrustedType: this.entrustedType,
       };
     },
     loadExperimentProjectCount() {
@@ -213,10 +220,14 @@ export default {
         },
       );
     },
-    refreshWorkData({ resetPage = false } = {}) {
+    refreshWorkData({ resetPage = false, refreshCount = true } = {}) {
       this.clearSelection();
       if (resetPage) {
         this.pageNum = 1;
+      }
+
+      if (!refreshCount) {
+        return this.updateTable();
       }
 
       return Promise.all([this.loadExperimentProjectCount(), this.updateTable()]);
@@ -224,8 +235,8 @@ export default {
     handleRollTypeChange() {
       return this.refreshWorkData({ resetPage: true });
     },
-    handleInspectTypeChange() {
-      return this.refreshWorkData({ resetPage: true });
+    handleEntrustedTypeChange() {
+      return this.refreshWorkData({ resetPage: true, refreshCount: false });
     },
     handleProjectChange() {
       this.clearSelection();
@@ -239,7 +250,7 @@ export default {
     },
     handleReset() {
       this.query = {};
-      this.inspectType = DEFAULT_INSPECT_TYPE;
+      this.entrustedType = DEFAULT_ENTRUSTED_TYPE;
       return this.refreshWorkData({ resetPage: true });
     },
     handleBatchSubmit() {

@@ -99,6 +99,14 @@ function parseQueryDTOFromUrl(url = "") {
   return result;
 }
 
+function normalizeEntrustedType(value) {
+  const text = String(value ?? "");
+  if (!text) return "";
+  if (text === "RAW_FUEL_AUXILIARY" || text === "0") return "0";
+  if (text === "TEMPORARY_SAMPLE" || text === "1") return "1";
+  return text;
+}
+
 function includesText(value, keyword) {
   if (!keyword) return true;
   return String(value ?? "").includes(String(keyword));
@@ -335,12 +343,15 @@ experimentProjectTabs.forEach((projectMeta, projectIndex) => {
 });
 
 function filterRows(list, payload = {}, { ignoreExperimentProject = false } = {}) {
+  const entrustedType = normalizeEntrustedType(payload.entrustedType);
+  const jobInspectType = String(payload.jobInspectType ?? "");
   return list.filter((row) => {
     if (!ignoreExperimentProject && payload.experimentProject && String(row.experimentProject) !== String(payload.experimentProject)) {
       return false;
     }
+    if (jobInspectType && String(row.jobInspectType) !== jobInspectType) return false;
     if (payload.rollType && String(row.rollType) !== String(payload.rollType)) return false;
-    if (payload.inspectType && String(row.inspectType) !== String(payload.inspectType)) return false;
+    if (entrustedType && String(row.entrustedType) !== String(entrustedType)) return false;
     if (!includesText(row.entrustCode, payload.entrustCode)) return false;
     if (!includesText(row.grade, payload.grade)) return false;
     if (!includesText(row.makeupCode, payload.makeupCode)) return false;
@@ -382,12 +393,16 @@ const mock = [
       const reqBody = parseRequestBody(body);
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
-      const payload = normalizeQueryPayload(reqBody.payload || {});
+      const rawPayload = reqBody.payload || {};
+      const payload = {
+        ...normalizeQueryPayload(rawPayload),
+        entrustedType: rawPayload.entrustedType ?? rawPayload.inspectType ?? "",
+      };
       const filtered = filterRows(MOCK_ROWS, {
         ...payload,
         experimentProject,
         rollType,
-        inspectType,
+        jobInspectType: inspectType,
       });
 
       return createMockResponse({
@@ -413,13 +428,14 @@ const mock = [
       const match = url.match(/experimentProjectCount\/([^/?]+)\/([^/?]+)(?:\?.*)?$/);
       const inspectType = decodeURIComponent(match?.[1] || "");
       const rollType = decodeURIComponent(match?.[2] || "");
-      const queryDTO = normalizeQueryPayload(parseQueryDTOFromUrl(url));
+      const rawQueryDTO = parseQueryDTOFromUrl(url);
+      const queryDTO = normalizeQueryPayload(rawQueryDTO);
       const filtered = filterRows(
         MOCK_ROWS,
         {
           ...queryDTO,
           rollType,
-          inspectType,
+          jobInspectType: inspectType,
         },
         { ignoreExperimentProject: true },
       );

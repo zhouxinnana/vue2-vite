@@ -7,7 +7,7 @@
         direction="horizontal"
         size="default"
         class="rolling-filter"
-        @change="handleQueryChange"
+        @change="handleRollingTypeChange"
       />
 
       <div class="review-layout">
@@ -28,8 +28,8 @@
         </div>
 
         <div class="right-content">
-          <el-radio-group v-model="inspectionType" class="sample-type" @change="handleQueryChange">
-            <el-radio v-for="item in sampleTabs" :key="item.value" :label="item.value">
+          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
+            <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
               {{ item.label }}
             </el-radio>
           </el-radio-group>
@@ -167,6 +167,12 @@ function buildQueryPayload(sourceQuery) {
 
 export default {
   name: "PhysicsInspectionReview",
+  props: {
+    inspectType: {
+      type: [String, Number],
+      default: "",
+    },
+  },
   mixins: [BasePager],
   components: {
     customSearchForm,
@@ -180,11 +186,11 @@ export default {
       searchColumns: cloneColumns(reviewFormData),
       tableColumns: mergeColumnOptions(reviewTableColumn, reviewTableColumnOptions),
       rollingTabs,
-      sampleTabs,
+      entrustedTypeTabs: sampleTabs,
       projectTabs,
       projectCountList: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
-      inspectionType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
+      entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
       currentProject: projectTabs[0].value,
       rejectTitle: reviewMessage.batchRejectTitle,
       rejectData: [],
@@ -206,33 +212,47 @@ export default {
     },
   },
   methods: {
-    refreshTable() {
-      return this.updateTable();
+    async updateTable({ refreshCount = true } = {}) {
+      this.tableLoading = true;
+      try {
+        await this.getTableData(refreshCount);
+      } finally {
+        this.tableLoading = false;
+        if (this.useSelection) {
+          this.$syncSelection();
+        }
+      }
+    },
+    refreshTable(options = {}) {
+      return this.updateTable(options);
     },
     buildQueryPayload() {
       return {
         ...buildQueryPayload(this.query),
         experimentProject: this.currentProject,
-        inspectType: this.inspectionType,
+        entrustedType: this.entrustedType,
         rollType: this.rollingType,
       };
     },
-    getTableData() {
+    getTableData(refreshCount = true) {
       const payload = this.buildQueryPayload();
+      const countRequest = refreshCount
+        ? callWithErrorMsg(
+            getPhysicsInspectionReviewExperimentProjectCountApi,
+            this.inspectType,
+            this.rollingType,
+            (data) => {
+              this.projectCountList = Array.isArray(data) ? data : [];
+            },
+          )
+        : Promise.resolve();
 
       return Promise.all([
-        callWithErrorMsg(
-          getPhysicsInspectionReviewExperimentProjectCountApi,
-          this.inspectionType,
-          this.rollingType,
-          (data) => {
-            this.projectCountList = Array.isArray(data) ? data : [];
-          },
-        ),
+        countRequest,
         callWithErrorMsg(
           getPhysicsInspectionReviewListApi,
           this.currentProject,
-          this.inspectionType,
+          this.inspectType,
           this.rollingType,
           makePagerQuery(this, payload),
           (data) => {
@@ -249,14 +269,20 @@ export default {
     },
     handleReset() {
       this.query = {};
+      this.entrustedType = InspectionTypeEnum.RAW_FUEL_AUXILIARY;
       this.resetSelection([]);
       this.pageNum = 1;
       this.refreshTable();
     },
-    handleQueryChange() {
+    handleRollingTypeChange() {
       this.resetSelection([]);
       this.pageNum = 1;
       this.refreshTable();
+    },
+    handleEntrustedTypeChange() {
+      this.resetSelection([]);
+      this.pageNum = 1;
+      this.refreshTable({ refreshCount: false });
     },
     handleProjectTypeChange(value) {
       this.currentProject = value;

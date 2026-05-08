@@ -6,6 +6,17 @@ function resolveFinalProductInspectionPath(path) {
   return USE_MOCK ? `/mocks${path}` : path;
 }
 
+function toQueryString(query = {}) {
+  const params = new URLSearchParams();
+
+  Object.entries(query || {}).forEach(([key, value]) => {
+    if (value === "" || value === null || value === undefined) return;
+    params.append(key, String(value));
+  });
+
+  return params.toString();
+}
+
 /**
  * 物理检验结果审核 - 分页查询
  */
@@ -21,12 +32,12 @@ export function getPhysicsInspectionReviewListApi(experimentProject, inspectType
 /**
  * 物理检验结果审核 - 左侧项目数量
  */
-export function getPhysicsInspectionReviewExperimentProjectCountApi(inspectType, rollType) {
-  return http.get(
-    resolveFinalProductInspectionPath(
-      `/web/heatRollInspectionManuf/audit/experimentProjectCount/${inspectType}/${rollType}`,
-    ),
-  );
+export function getPhysicsInspectionReviewExperimentProjectCountApi(inspectType, rollType, queryDTO = {}) {
+  const queryString = toQueryString(queryDTO);
+  const basePath = `/web/heatRollInspectionManuf/audit/experimentProjectCount/${inspectType}/${rollType}`;
+  const nextPath = queryString ? `${basePath}?${queryString}` : basePath;
+
+  return http.get(resolveFinalProductInspectionPath(nextPath));
 }
 
 /**

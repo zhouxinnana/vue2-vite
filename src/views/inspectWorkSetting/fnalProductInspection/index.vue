@@ -6,7 +6,7 @@
         <el-tab-pane label="金相检验岗" name="second"></el-tab-pane>
         <el-tab-pane label="低倍检验岗" name="three"></el-tab-pane>
       </el-tabs>
-      <component :is="stepComponents[activeName]"></component>
+      <component :is="stepComponents[activeName]" :inspect-type="workbenchInspectType"></component>
     </imc-main-container>
   </div>
 </template>
@@ -32,6 +32,16 @@ export default {
         three: LowMagnification, // 低倍检验岗
       },
     };
+  },
+  computed: {
+    workbenchInspectType() {
+      const map = {
+        first: "0",
+        second: "1",
+      };
+
+      return map[this.activeName] || "";
+    },
   },
   methods: {
     handleClick(val) {
