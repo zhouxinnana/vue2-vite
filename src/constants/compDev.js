@@ -88,7 +88,23 @@ export const MATERIAL_TREE_SEED = [
   },
 ];
 
-export function flattenMaterialTreeOptions(tree = MATERIAL_TREE_SEED) {
+function resolveMaterialNodeChildren(node = {}) {
+  if (Array.isArray(node.children) && node.children.length) {
+    return node.children;
+  }
+
+  if (Array.isArray(node.materials) && node.materials.length) {
+    return node.materials;
+  }
+
+  return [];
+}
+
+function resolveMaterialNodeLabel(node = {}) {
+  return String(node.name ?? node.label ?? "").trim();
+}
+
+export function flattenMaterialTreeOptions(tree = []) {
   const options = [];
 
   function walk(nodes = []) {
@@ -96,13 +112,14 @@ export function flattenMaterialTreeOptions(tree = MATERIAL_TREE_SEED) {
       if (!node || !node.code) return;
       if (node.code !== TREE_ROOT_CODE) {
         options.push({
-          label: node.label,
+          label: resolveMaterialNodeLabel(node) || node.code,
           value: node.code,
         });
       }
 
-      if (Array.isArray(node.children) && node.children.length) {
-        walk(node.children);
+      const children = resolveMaterialNodeChildren(node);
+      if (children.length) {
+        walk(children);
       }
     });
   }
@@ -111,7 +128,7 @@ export function flattenMaterialTreeOptions(tree = MATERIAL_TREE_SEED) {
   return options;
 }
 
-export function cloneMaterialTree(tree = MATERIAL_TREE_SEED) {
+export function cloneMaterialTree(tree = []) {
   return JSON.parse(JSON.stringify(tree || []));
 }
 

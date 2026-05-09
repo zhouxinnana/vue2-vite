@@ -54,7 +54,7 @@ export function matApi(code) {
  * 成分允许偏差 - 物料树
  */
 export function treeApi() {
-  return http.get(resolveTolerancePath(`${BASE_PATH}/materialTree`));
+  return http.get(resolveTolerancePath(`${BASE_PATH}/materialsTree`));
 }
 
 export default {

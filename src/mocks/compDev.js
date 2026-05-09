@@ -4,7 +4,6 @@ import { withMockDelay } from "./delay";
 import {
   ComparisonMethodEnum,
   MAINTENANCE_PROJECT_OPTIONS,
-  MATERIAL_TREE_SEED,
   TREE_ROOT_CODE,
   cloneMaterialTree,
   flattenMaterialTreeOptions,
@@ -12,7 +11,71 @@ import {
 } from "../constants/compDev.js";
 
 const BASE_TIME = dayjs("2026-05-06T08:00:00");
-const MATERIAL_OPTIONS = flattenMaterialTreeOptions(MATERIAL_TREE_SEED);
+
+const MATERIAL_TREE_DATA = [
+  {
+    id: "800000000000000000",
+    name: "自定义物料",
+    code: "ZJ-01",
+    level: 0,
+    parentId: "0",
+    materials: [
+      {
+        id: "100000000144071",
+        name: "260323测试大类",
+        code: "2",
+        level: 1,
+        parentId: "800000000000000000",
+        materials: [
+          {
+            id: "100000000144072",
+            name: "260323测试中类",
+            code: "2001",
+            level: 2,
+            parentId: "100000000144071",
+            materials: [
+              {
+                id: "100000000144073",
+                name: "260328测试叶类",
+                code: "2001001",
+                level: 3,
+                parentId: "100000000144072",
+                materials: [],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "800000000000000001",
+    name: "原料中心",
+    code: "ZJ-02",
+    level: 0,
+    parentId: "0",
+    materials: [
+      {
+        id: "100000000144081",
+        name: "烧结矿",
+        code: "SINTER",
+        level: 1,
+        parentId: "800000000000000001",
+        materials: [],
+      },
+      {
+        id: "100000000144082",
+        name: "球团矿",
+        code: "PELLET",
+        level: 1,
+        parentId: "800000000000000001",
+        materials: [],
+      },
+    ],
+  },
+];
+
+const MATERIAL_OPTIONS = flattenMaterialTreeOptions(MATERIAL_TREE_DATA);
 const MATERIAL_NODE_LIST = MATERIAL_OPTIONS.map((item) => ({
   code: item.value,
   label: item.label,
@@ -244,9 +307,9 @@ function removeRow(id) {
 
 const mock = [
   {
-    url: "/mocks/web/tolerance/materialTree",
+    url: "/mocks/web/tolerance/materialsTree",
     method: "get",
-    response: () => createMockResponse(cloneMaterialTree(MATERIAL_TREE_SEED)),
+    response: () => createMockResponse(cloneMaterialTree(MATERIAL_TREE_DATA)),
   },
   {
     url: "/mocks/web/tolerance/materials",

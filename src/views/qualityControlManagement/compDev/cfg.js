@@ -3,9 +3,7 @@ import {
   EQUIPMENT_OPTIONS,
   LABORATORY_OPTIONS,
   MAINTENANCE_PROJECT_OPTIONS,
-  MATERIAL_TREE_SEED,
   createEmptyDetailRow,
-  flattenMaterialTreeOptions,
 } from "@/constants/compDev";
 
 const selectProps = {
@@ -47,7 +45,7 @@ export function createDefaultDialogForm() {
   };
 }
 
-export function createQueryColumns(materialOptions = flattenMaterialTreeOptions(MATERIAL_TREE_SEED)) {
+export function createQueryColumns(materialOptions = []) {
   return [
     {
       fieldEnName: "materialCode",
@@ -75,7 +73,7 @@ export function createQueryColumns(materialOptions = flattenMaterialTreeOptions(
   ];
 }
 
-export function createDialogTopColumns(materialOptions = flattenMaterialTreeOptions(MATERIAL_TREE_SEED)) {
+export function createDialogTopColumns(materialOptions = []) {
   return [
     {
       fieldEnName: "comparisonMethod",

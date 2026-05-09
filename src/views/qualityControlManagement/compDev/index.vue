@@ -27,7 +27,7 @@
             @node-click="handleMaterialNodeClick"
           >
             <span slot-scope="{ data }" class="tree-node">
-              <span class="tree-node-label">{{ data.label }}</span>
+              <span class="tree-node-label">{{ data.name }}</span>
             </span>
           </el-tree>
         </div>
@@ -172,9 +172,8 @@ import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import Col from "./Col.vue";
 import Dlg from "./Dlg.vue";
 import {
-  cloneMaterialTree,
-  MATERIAL_TREE_SEED,
   TREE_ROOT_CODE,
+  TREE_ROOT_LABEL,
   flattenMaterialTreeOptions,
   formatToleranceText,
   ComparisonMethodEnum,
@@ -192,6 +191,42 @@ import {
   treeApi,
 } from "@/api/qualityControlManagement/compDev";
 
+function normalizeMaterialTreeNodes(nodes = []) {
+  if (!Array.isArray(nodes) || !nodes.length) {
+    return [];
+  }
+
+  return nodes.filter(Boolean).map((node) => {
+    const children = normalizeMaterialTreeNodes(node.materials || node.children || []);
+    const name = node.name || node.label || "";
+
+    return {
+      ...node,
+      name,
+      label: name,
+      children,
+      materials: children,
+    };
+  });
+}
+
+function createMaterialTreeRoot(children = []) {
+  return {
+    id: TREE_ROOT_CODE,
+    code: TREE_ROOT_CODE,
+    name: TREE_ROOT_LABEL,
+    label: TREE_ROOT_LABEL,
+    level: -1,
+    parentId: null,
+    children,
+    materials: children,
+  };
+}
+
+function createMaterialTreeData(nodes = []) {
+  return [createMaterialTreeRoot(normalizeMaterialTreeNodes(nodes))];
+}
+
 export default {
   name: "CompDev",
   components: {
@@ -201,22 +236,20 @@ export default {
   },
   mixins: [BasePager],
   data() {
-    const materialOptions = flattenMaterialTreeOptions(MATERIAL_TREE_SEED);
-
     return {
       query: createDefaultQuery(),
-      searchColumns: createQueryColumns(materialOptions),
+      searchColumns: createQueryColumns(),
       mainTableColumns,
       expandTableColumns,
-      materialTreeData: cloneMaterialTree(MATERIAL_TREE_SEED),
+      materialTreeData: createMaterialTreeData(),
       treeProps: {
         children: "children",
-        label: "label",
+        label: "name",
       },
       treeKeyword: "",
       treeLoading: false,
       currentMaterialCode: TREE_ROOT_CODE,
-      materialOptions,
+      materialOptions: [],
       detailStateMap: {},
       currentRow: null,
       currentRowId: null,
@@ -285,7 +318,7 @@ export default {
       const keyword = String(value || "").trim();
       if (!keyword) return true;
       return (
-        String(data?.label || "").includes(keyword) ||
+        String(data?.name || "").includes(keyword) ||
         String(data?.code || "").includes(keyword)
       );
     },
@@ -293,11 +326,10 @@ export default {
       this.treeLoading = true;
       try {
         await callWithErrorMsg(treeApi, (data) => {
-          if (Array.isArray(data) && data.length) {
-            this.materialTreeData = cloneMaterialTree(data);
-          } else {
-            this.materialTreeData = cloneMaterialTree(MATERIAL_TREE_SEED);
-          }
+          const treeData = Array.isArray(data) ? data : [];
+          this.materialTreeData = createMaterialTreeData(treeData);
+          this.materialOptions = flattenMaterialTreeOptions(this.materialTreeData);
+          this.searchColumns = createQueryColumns(this.materialOptions);
 
           this.$nextTick(() => {
             if (this.$refs.materialTree) {
@@ -366,7 +398,7 @@ export default {
         this.query.materialName = "";
       } else {
         this.query.materialCode = nextCode;
-        this.query.materialName = data?.label || "";
+        this.query.materialName = data?.name || "";
       }
 
       this.setTreeCurrentKey(nextCode);
