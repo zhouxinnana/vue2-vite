@@ -131,13 +131,6 @@
           <div class="section-title">偏差维护信息</div>
 
           <template v-if="currentRow">
-            <div class="detail-summary">
-              <span>物料名称：{{ currentRow.materialName || "-" }}</span>
-              <span>对比方式：{{ resolveComparisonMethodLabel(currentRow.comparisonMethod) }}</span>
-              <span>检验设备：{{ currentRow.testEquipment || "-" }}</span>
-              <span>比对实验室：{{ currentRow.comparisonLab || "-" }}</span>
-            </div>
-
             <el-table
               v-loading="currentDetailLoading"
               :data="currentDetailRows"
