@@ -14,9 +14,14 @@
       class="maintenance-form"
       v-loading="detailLoading || optionLoading"
     >
-      <el-row :gutter="16">
+      <el-row
+        v-for="(columns, rowIndex) in topColumnRows"
+        :key="`top-row-${rowIndex}`"
+        :gutter="16"
+        class="top-form-row"
+      >
         <el-col
-          v-for="column in topColumns"
+          v-for="column in columns"
           :key="column.fieldEnName"
           :span="column.span || 12"
         >
@@ -59,7 +64,9 @@
             </template>
           </el-form-item>
         </el-col>
+      </el-row>
 
+      <el-row :gutter="16">
         <el-col :span="24">
           <div class="detail-section">
             <div class="section-title">偏差维护信息</div>
@@ -288,6 +295,13 @@ export default {
     },
     detailColumns() {
       return createDialogDetailColumns(this.projectOptions);
+    },
+    topColumnRows() {
+      const rows = [];
+      for (let index = 0; index < this.topColumns.length; index += 2) {
+        rows.push(this.topColumns.slice(index, index + 2));
+      }
+      return rows;
     },
     selectedComparisonMethods() {
       return splitTextList(this.form.comparisonMethod);
@@ -651,6 +665,10 @@ export default {
 <style scoped lang="scss">
 .maintenance-form {
   min-width: 0;
+}
+
+.top-form-row {
+  display: block;
 }
 
 .detail-section {
