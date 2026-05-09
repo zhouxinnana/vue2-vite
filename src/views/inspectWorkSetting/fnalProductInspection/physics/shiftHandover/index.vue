@@ -335,7 +335,11 @@ export default {
               }
             : {
                 name,
-                detailDTOList,
+                detailDTOList: detailDTOList.map((item) => {
+                  const detail = { ...item };
+                  delete detail.id;
+                  return detail;
+                }),
               };
       }
 
