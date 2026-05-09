@@ -10,7 +10,7 @@ import {
   SamplePositionThicknessEnum,
   TagPrintFlagEnum,
   TestTypeEnum,
-} from "@/constants/finalProductInspection";
+} from "./finalProductInspection";
 
 const selectProps = {
   props: {

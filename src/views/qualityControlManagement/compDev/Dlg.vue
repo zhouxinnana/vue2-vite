@@ -1,6 +1,6 @@
 <template>
   <imc-dialog
-    width="960px"
+    width="70%"
     :title="dialogTitle"
     class="maintenance-dialog"
     destroy-on-close

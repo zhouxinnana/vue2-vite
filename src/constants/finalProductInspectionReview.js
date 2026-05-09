@@ -1,4 +1,4 @@
-import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
+import { InspectionTypeEnum, RollingTypeEnum } from "./finalProductInspection";
 
 export const rollingTabs = RollingTypeEnum.options;
 
