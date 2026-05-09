@@ -1,9 +1,6 @@
 const EMPTY_TEXT = "";
-const MEAN_TEXT = "均值";
 
-// 这些是“特殊一级分组名”。
-// 命中后不会再渲染成 colgroup，而是把子列直接平铺出来。
-// 这样能贴近当前页面要的表头样式。
+// 这些标题如果命中，会直接平铺显示，不再包一级分组。
 const FLAT_GROUP_TITLES = new Set([
   "试样实测厚度",
   "试样实测宽度",
@@ -14,36 +11,45 @@ const FLAT_GROUP_TITLES = new Set([
   "试验机编号",
 ]);
 
-// 左侧样品信息卡片展示的基础字段。
-// 这些字段来自父记录本身，不来自 projectList。
+// 子表左侧样品信息卡片。
+// 这里优先使用子表接口能明确拿到的字段，再结合父表信息补齐。
 const SAMPLE_INFO_FIELDS = [
-  { label: "试验温度", field: "testTemperature" },
-  { label: "试验方向", field: "sampleDirection" },
-  { label: "长度位置", field: "samplePositionLength" },
-  { label: "宽度位置", field: "samplePositionWidth" },
-  { label: "厚度位置", field: "samplePositionThickness" },
+  { label: "试样编码", field: "sampleCode" },
+  { label: "试样方向", field: "sampleDirection" },
+  { label: "长度位置", field: "sampleLocationLength" },
+  { label: "宽度位置", field: "sampleLocationWidth" },
+  { label: "厚度位置", field: "sampleLocationThickness" },
+  { label: "试样温度", field: "sampleTemperature" },
 ];
 
-// 子表固定展示三行，顺序不能乱：
-// standard 代表成品标准，result 代表试验结果，revision 代表修约结果。
-// 其中只有 result 这一行允许编辑。
+// 子表默认展示三行。
+// 当前文档里明确能对应上的值主要是标准值、输出结果和范围信息，
+// 所以这里把它们组织成只读展示，不强行猜编辑行为。
 const ROW_DEFINITIONS = [
   {
     rowKey: "standard",
     rowLabel: "成品标准",
-    valueKeys: ["standardValue", "standardResult", "referenceValue", "referenceResult", "standard"],
+    valueKeys: ["valueNum", "valueText", "passOptions"],
     editable: false,
   },
   {
     rowKey: "result",
     rowLabel: "试验结果",
-    valueKeys: ["inspectionResult", "testResult", "resultValue", "value"],
-    editable: true,
+    valueKeys: ["giveResult", "valueText", "valueNum"],
+    editable: false,
   },
   {
     rowKey: "revision",
     rowLabel: "修约结果",
-    valueKeys: ["revisionResult", "roundingResult", "adjustedResult", "roundedResult"],
+    valueKeys: [
+      "rangeType",
+      "lowOpsValue",
+      "lowOpsType",
+      "upOpsValue",
+      "upOpsType",
+      "lowOpsOptionKey",
+      "upOpsOptionKey",
+    ],
     editable: false,
   },
 ];
@@ -51,19 +57,22 @@ const ROW_DEFINITIONS = [
 const SAMPLE_CODE_ROW = {
   rowKey: "sampleCode",
   rowLabel: "试样编码",
-  valueKeys: ["samplePreparationCode", "sampleCode", "testCode"],
+  valueKeys: ["sampleCode"],
   editable: false,
 };
 
+// 冲击和落锤需要额外显示试样编码行。
 const SAMPLE_CODE_TEST_TYPES = new Set(["IMPACT", "DROP_WEIGHT"]);
 
-// 保证后续处理时拿到的一定是数组，避免接口返回空值时出错。
+const TEST_TYPE_BY_EXPERIMENT_PROJECT = {
+  "3": "IMPACT",
+  "6": "DROP_WEIGHT",
+};
+
 function safeArray(value) {
   return Array.isArray(value) ? value : [];
 }
 
-// 将空值统一转换成可展示文本。
-// 这样模板层不用再写一堆 null / undefined 判断。
 function toText(value, fallback = EMPTY_TEXT) {
   if (value === null || value === undefined || value === "") {
     return fallback;
@@ -71,8 +80,6 @@ function toText(value, fallback = EMPTY_TEXT) {
   return String(value);
 }
 
-// 按指定 key 去重，只保留第一次出现的项目。
-// 接口如果重复返回同一个项目，这里可以先压掉重复项，避免重复表头。
 function uniqueBy(list, keyGetter) {
   const seen = new Set();
   const result = [];
@@ -87,32 +94,28 @@ function uniqueBy(list, keyGetter) {
   return result;
 }
 
-// 生成动态列的唯一字段名。
-// 优先级从高到低依次是 projectCode / projectId / 组合名 / 项目名。
 function buildProjectKey(project) {
-  return project.projectCode || project.projectId || project.combinationProjectName || project.projectName;
+  return project.projectCode || project.id || project.projectId || project.projectName;
 }
 
-// 生成动态列在表头上显示的文字。
-// 这里代表用户“看到的标题”，不是字段 key。
 function buildProjectTitle(project) {
-  return toText(project.projectName || project.combinationProjectName || project.projectCode);
+  return toText(project.projectName || project.projectCode || project.id);
 }
 
-// 生成动态列所属的分组标题。
-// 这里尽量保留接口原始语义，不额外强行替换成“未分类”。
 function buildGroupTitle(project) {
-  return toText(project.parentProjectName || project.combinationProjectName || project.projectName || project.projectCode);
+  return toText(project.parentProjectName || project.projectName || project.projectCode || project.id);
 }
 
-// 从一个项目对象里，按字段优先级取第一个有效值。
-// 因为接口有时会同时给多个备选字段，所以这里统一做降级选择。
-function pickValue(source, keys) {
+function pickValue(source, keys, rowKey) {
   if (!source) return EMPTY_TEXT;
 
   for (let index = 0; index < keys.length; index += 1) {
     const value = source[keys[index]];
     if (value !== null && value !== undefined && value !== "") {
+      if (rowKey === "result") {
+        if (String(value) === "1") return "是";
+        if (String(value) === "0") return "否";
+      }
       return String(value);
     }
   }
@@ -120,8 +123,6 @@ function pickValue(source, keys) {
   return EMPTY_TEXT;
 }
 
-// 把动态列对象裁成表格真正需要的展示字段。
-// 这样同一份列数据可以同时用于平铺列和分组列。
 function buildColumnView(column) {
   return {
     field: column.field,
@@ -134,11 +135,9 @@ function buildColumnView(column) {
   };
 }
 
-// 根据项目数据生成一列动态表头配置。
-// 这里会顺带判断它是不是“均值”列，因为均值列通常只展示不编辑。
 function buildDynamicColumn(project) {
   const title = buildProjectTitle(project);
-  const isMean = title === MEAN_TEXT;
+  const isMean = title === "均值";
 
   return {
     field: buildProjectKey(project),
@@ -152,9 +151,6 @@ function buildDynamicColumn(project) {
   };
 }
 
-// 把动态列拆成两种结构：
-// 1. flatColumns：不展示一级分组，直接平铺
-// 2. groupColumns：需要显示一级表头的分组列
 function buildGroupColumns(dynamicColumns) {
   const groups = [];
   const groupMap = new Map();
@@ -165,14 +161,11 @@ function buildGroupColumns(dynamicColumns) {
     const viewColumn = buildColumnView(column);
 
     if (FLAT_GROUP_TITLES.has(groupTitle)) {
-      // 命中特殊分组名时，说明这一列应该直接展示，
-      // 不需要再包一层一级表头。
       flatColumns.push(viewColumn);
       return;
     }
 
     let group = groupMap.get(groupTitle);
-
     if (!group) {
       group = {
         title: groupTitle,
@@ -191,8 +184,6 @@ function buildGroupColumns(dynamicColumns) {
   };
 }
 
-// 组装左侧样品信息卡片需要显示的几行文本。
-// 返回值会直接喂给模板里的 v-for。
 function buildSampleInfoLines(row) {
   return SAMPLE_INFO_FIELDS.map((item) => ({
     label: item.label,
@@ -200,33 +191,8 @@ function buildSampleInfoLines(row) {
   }));
 }
 
-// 把一条父记录转换成表格的三行子数据。
-// 每一行都有相同的左侧样品信息，但右侧动态列的值不同。
-function buildRows(row, dynamicColumns, rowDefinitions = ROW_DEFINITIONS) {
-  // projectList 先转成 Map，后面按字段名直接查值，避免每个单元格都循环搜索。
-  const projectMap = new Map(
-    safeArray(row.projectList).map((project) => [buildProjectKey(project), project]),
-  );
-
-  // 样品信息对三行是完全相同的，所以这里提前算一次即可。
-  const sampleInfoLines = buildSampleInfoLines(row);
-
-  return rowDefinitions.map((definition) => {
-    // 每一行都先放固定字段，再把动态列值补进去。
-    const resultRow = {
-      rowKey: definition.rowKey,
-      rowLabel: definition.rowLabel,
-      editable: definition.editable,
-      sampleInfoLines,
-    };
-
-    dynamicColumns.forEach((column) => {
-      const project = projectMap.get(column.field);
-      resultRow[column.field] = pickValue(project, definition.valueKeys);
-    });
-
-    return resultRow;
-  });
+function resolveTestType(row) {
+  return row.testType || TEST_TYPE_BY_EXPERIMENT_PROJECT[String(row.experimentProject)] || "";
 }
 
 function buildRowDefinitions(testType) {
@@ -237,30 +203,41 @@ function buildRowDefinitions(testType) {
   return [SAMPLE_CODE_ROW, ...ROW_DEFINITIONS];
 }
 
-// 这是整个文件的唯一导出入口。
-// 输入一条父记录，输出页面渲染所需的：
-// rows、动态列配置、分组列配置、样品标题。
+function buildRows(row, dynamicColumns, rowDefinitions = ROW_DEFINITIONS) {
+  const projectMap = new Map(safeArray(row.subList).map((project) => [buildProjectKey(project), project]));
+  const sampleInfoLines = buildSampleInfoLines(row);
+
+  return rowDefinitions.map((definition) => {
+    const resultRow = {
+      rowKey: definition.rowKey,
+      rowLabel: definition.rowLabel,
+      editable: definition.editable,
+      sampleInfoLines,
+    };
+
+    dynamicColumns.forEach((column) => {
+      const project = projectMap.get(column.field);
+      resultRow[column.field] = pickValue(project, definition.valueKeys, definition.rowKey);
+    });
+
+    return resultRow;
+  });
+}
+
 export function transformSubInspectionWorkRow(row) {
   const source = row || {};
-
-  // 先对项目去重，再生成动态列。
-  // 否则接口里如果重复返回同一项目，会造成重复表头。
-  const projects = uniqueBy(safeArray(source.projectList), buildProjectKey);
+  const projects = uniqueBy(safeArray(source.subList), buildProjectKey);
   const dynamicColumns = projects.map(buildDynamicColumn);
   const { flatColumns, groupColumns } = buildGroupColumns(dynamicColumns);
-  const rowDefinitions = buildRowDefinitions(source.testType);
+  const testType = resolveTestType(source);
+  const rowDefinitions = buildRowDefinitions(testType);
   const rows = buildRows(source, dynamicColumns, rowDefinitions);
 
   return {
-    // 给模板直接渲染的数据行
     rows,
-    // 生成表头时要用的动态列基础数据
     dynamicColumns,
-    // 直接平铺渲染的列
     flatColumns,
-    // 需要 colgroup 包裹的列
     groupColumns,
-    // 左侧样品卡片顶部标题
-    sampleTitle: toText(source.experimentProject || source.testType || ""),
+    sampleTitle: toText(source.experimentProjectName || source.experimentType || source.experimentProject || source.testType),
   };
 }

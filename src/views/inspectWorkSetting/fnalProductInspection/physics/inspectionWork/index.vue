@@ -88,6 +88,18 @@
           <div class="pagination-wrapper">
             <imc-pagination :page-sizes="[15, 20, 50, 100]" />
           </div>
+
+          <section class="sub-inspection-work-section">
+            <div class="sub-inspection-work-section__title">子表明细</div>
+
+            <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
+              <SubInspectionWork :data="currentRow" />
+            </div>
+
+            <div v-else class="sub-inspection-work-section__empty">
+              点击上方任一记录查看子表
+            </div>
+          </section>
         </div>
       </div>
     </imc-main-container>
@@ -116,7 +128,6 @@ import { dict } from "@/utils/constants";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
-  DEFAULT_EXPERIMENT_PROJECT,
   DEFAULT_INSPECT_TYPE as DEFAULT_ENTRUSTED_TYPE,
   DEFAULT_ROLL_TYPE,
 } from "@/constants/inspectionWork.js";
@@ -130,12 +141,15 @@ import {
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import RetentionDialog from "./RetentionDialog.vue";
+import SubInspectionWork from "./SubInspectionWork.vue";
 import {
   getPhysicsInspectionWorkExperimentProjectCountApi,
   getPhysicsInspectionWorkPageListApi,
   getPhysicsInspectionWorkSubListApi,
   postPhysicsInspectionWorkSubmitApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
+
+const EMPTY_SUB_LIST = [];
 
 export default {
   name: "PhysicsInspectionWork",
@@ -151,6 +165,7 @@ export default {
     TableColumnItem,
     BatchReturn,
     RetentionDialog,
+    SubInspectionWork,
   },
   mixins: [BasePager],
   data() {
@@ -160,52 +175,140 @@ export default {
       tableColumns: INSPECTION_WORK_TABLE_COLUMNS,
       rollTypeTabs: ROLL_TYPE_OPTIONS,
       entrustedTypeTabs: INSPECT_TYPE_OPTIONS,
-      experimentProjectTabs: buildExperimentProjectTabs(),
+      experimentProjectTabs: [],
       rollType: DEFAULT_ROLL_TYPE,
       entrustedType: DEFAULT_ENTRUSTED_TYPE,
-      selectedExperimentProject: DEFAULT_EXPERIMENT_PROJECT,
+      selectedExperimentProject: "",
       returnVisible: false,
       returnTitle: "退回",
       returnData: [],
       retentionVisible: false,
       retentionTitle: "留样",
       retentionData: [],
+      currentRow: null,
+      subInspectionLoading: false,
+      currentSubInspectionRequestId: 0,
+      currentProjectCountRequestId: 0,
+      subInspectionCache: {},
     };
   },
   computed: {
     dict: () => dict,
   },
   methods: {
+    clearCurrentSubInspection() {
+      this.currentSubInspectionRequestId += 1;
+      this.currentRow = null;
+      this.subInspectionLoading = false;
+    },
+    clearSubInspectionCache() {
+      this.subInspectionCache = {};
+    },
     clearSelection() {
       this.selectionMap = {};
       this.curSelectionLen = 0;
       this.$sortIndex = 1;
       this.tableRef?.clearSelection?.();
     },
+    hasExperimentProjectTab(value) {
+      return this.experimentProjectTabs.some((item) => String(item.value) === String(value));
+    },
+    resolveExperimentProjectSelection(projectTabs = []) {
+      const currentValue = String(this.selectedExperimentProject ?? "");
+      if (currentValue && projectTabs.some((item) => String(item.value) === currentValue)) {
+        return currentValue;
+      }
+
+      return String(projectTabs[0]?.value ?? "");
+    },
     buildQueryPayload() {
       return {
-        entrustCode: this.query.entrustmentCode || "",
-        steelGrade: this.query.steelGrade || "",
+        entrustedCode: this.query.entrustedCode || "",
+        grade: this.query.grade || "",
         batchNo: this.query.batchNo || "",
-        makeNo: this.query.coilNumber || "",
-        makeCode: this.query.samplePreparationCode || "",
-        testCategory: this.query.testCategory || "",
+        makeupCode: this.query.makeupCode || "",
+        coilNo: this.query.coilNo || "",
+        experimentType: this.query.experimentType || "",
         entrustedType: this.entrustedType,
       };
     },
-    loadExperimentProjectCount() {
-      return callWithErrorMsg(
+    buildSubInspectionRow(row, subList = EMPTY_SUB_LIST) {
+      const normalizedRow = this.normalizeWorkRow(row);
+      const nextSubList = this.normalizeSubInspectionList(subList);
+
+      return {
+        ...normalizedRow,
+        sampleCode:
+          nextSubList[0]?.sampleCode ||
+          normalizedRow.makeupCode ||
+          normalizedRow.entrustedCode ||
+          normalizedRow.coilNo ||
+          normalizedRow.id ||
+          "",
+        subList: nextSubList,
+      };
+    },
+    getSubInspectionCacheKey(row) {
+      return `${this.rollType}:${row?.id ?? ""}`;
+    },
+    getCachedSubInspectionList(row) {
+      const cacheKey = this.getSubInspectionCacheKey(row);
+      if (Object.prototype.hasOwnProperty.call(this.subInspectionCache, cacheKey)) {
+        return this.subInspectionCache[cacheKey] || EMPTY_SUB_LIST;
+      }
+      return null;
+    },
+    setCachedSubInspectionList(row, list) {
+      const cacheKey = this.getSubInspectionCacheKey(row);
+      this.subInspectionCache = {
+        ...this.subInspectionCache,
+        [cacheKey]: this.normalizeSubInspectionList(list),
+      };
+    },
+    normalizeSubInspectionList(list = []) {
+      return (Array.isArray(list) ? list : []).map((item) => ({ ...item }));
+    },
+    normalizeWorkRow(row = {}) {
+      return { ...row };
+    },
+    async loadExperimentProjectCount() {
+      const requestId = ++this.currentProjectCountRequestId;
+      let projectTabs = [];
+
+      await callWithErrorMsg(
         getPhysicsInspectionWorkExperimentProjectCountApi,
         {
           inspectType: this.inspectType,
           rollType: this.rollType,
         },
         (data) => {
-          this.experimentProjectTabs = buildExperimentProjectTabs(Array.isArray(data) ? data : []);
+          projectTabs = buildExperimentProjectTabs(Array.isArray(data) ? data : []);
         },
       );
+
+      if (requestId !== this.currentProjectCountRequestId) {
+        return [];
+      }
+
+      this.experimentProjectTabs = projectTabs;
+
+      if (!projectTabs.length) {
+        this.selectedExperimentProject = "";
+        return projectTabs;
+      }
+
+      this.selectedExperimentProject = this.resolveExperimentProjectSelection(projectTabs);
+      return projectTabs;
     },
     getTableData() {
+      this.clearCurrentSubInspection();
+
+      if (!this.selectedExperimentProject || !this.hasExperimentProjectTab(this.selectedExperimentProject)) {
+        this.tableData = [];
+        this.total = 0;
+        return Promise.resolve();
+      }
+
       return callWithErrorMsg(
         getPhysicsInspectionWorkPageListApi,
         {
@@ -229,8 +332,11 @@ export default {
         },
       );
     },
-    refreshWorkData({ resetPage = false, refreshCount = true } = {}) {
+    async refreshWorkData({ resetPage = false, refreshCount = true } = {}) {
       this.clearSelection();
+      this.clearCurrentSubInspection();
+      this.clearSubInspectionCache();
+
       if (resetPage) {
         this.pageNum = 1;
       }
@@ -239,14 +345,42 @@ export default {
         return this.updateTable();
       }
 
-      return Promise.all([this.loadExperimentProjectCount(), this.updateTable()]);
+      const projectTabs = await this.loadExperimentProjectCount();
+      if (!projectTabs.length) {
+        this.tableData = [];
+        this.total = 0;
+        return;
+      }
+
+      return this.updateTable();
     },
     handleRollTypeChange() {
       return this.refreshWorkData({ resetPage: true });
     },
+    async fetchSubInspectionList(row) {
+      const makeupId = row?.id;
+      if (makeupId === undefined || makeupId === null || makeupId === "") {
+        return EMPTY_SUB_LIST;
+      }
+
+      let subList = EMPTY_SUB_LIST;
+      await callWithErrorMsg(
+        getPhysicsInspectionWorkSubListApi,
+        {
+          makeupId,
+          rollType: this.rollType,
+        },
+        (data) => {
+          const list = Array.isArray(data) ? data : Array.isArray(data?.records) ? data.records : [];
+          subList = this.normalizeSubInspectionList(list);
+          this.setCachedSubInspectionList(row, subList);
+        },
+      );
+
+      return subList;
+    },
     async handleRowClick(row, column, event) {
       if (!row) return;
-
       if (column?.type === "selection") return;
 
       const target = event?.target;
@@ -254,52 +388,56 @@ export default {
         return;
       }
 
-      const makeupId = row.makeupId ?? row.id;
+      const requestId = ++this.currentSubInspectionRequestId;
+      const cachedSubList = this.getCachedSubInspectionList(row);
+      if (cachedSubList !== null) {
+        this.currentRow = this.buildSubInspectionRow(row, cachedSubList);
+        this.subInspectionLoading = false;
+        return;
+      }
+
+      const makeupId = row?.id;
       if (makeupId === undefined || makeupId === null || makeupId === "") {
         return;
       }
 
+      this.currentRow = this.buildSubInspectionRow(row, []);
+      this.subInspectionLoading = true;
+
       try {
-        await callWithErrorMsg(
-          getPhysicsInspectionWorkSubListApi,
-          {
+        const subList = await this.fetchSubInspectionList(row);
+        if (requestId !== this.currentSubInspectionRequestId) {
+          return;
+        }
+
+        this.currentRow = this.buildSubInspectionRow(row, subList);
+      } catch (error) {
+        if (requestId === this.currentSubInspectionRequestId) {
+          console.error("[inspectionWork] subList request failed", {
             makeupId,
             rollType: this.rollType,
-          },
-          (data) => {
-            console.log("[inspectionWork] subList success", {
-              makeupId,
-              rollType: this.rollType,
-              row,
-              data,
-            });
-          },
-        );
-      } catch (error) {
-        console.error("[inspectionWork] subList request failed", {
-          makeupId,
-          rollType: this.rollType,
-          error,
-        });
+            error,
+          });
+        }
+      } finally {
+        if (requestId === this.currentSubInspectionRequestId) {
+          this.subInspectionLoading = false;
+        }
       }
     },
     handleEntrustedTypeChange() {
       return this.refreshWorkData({ resetPage: true, refreshCount: false });
     },
     handleProjectChange() {
-      this.clearSelection();
-      this.pageNum = 1;
-      return this.updateTable();
+      return this.refreshWorkData({ resetPage: true, refreshCount: false });
     },
     handleSearch() {
-      this.clearSelection();
-      this.pageNum = 1;
-      return this.updateTable();
+      return this.refreshWorkData({ resetPage: true, refreshCount: false });
     },
     handleReset() {
       this.query = {};
       this.entrustedType = DEFAULT_ENTRUSTED_TYPE;
-      return this.refreshWorkData({ resetPage: true });
+      return this.refreshWorkData({ resetPage: true, refreshCount: false });
     },
     handleBatchSubmit() {
       return this.handleSubmit(this.selectedRows, "批量提交");
@@ -325,66 +463,65 @@ export default {
       this.returnData = rows;
       this.returnVisible = true;
     },
-    buildSubmitRowPayload(row) {
+    normalizeSubmitValue(value) {
+      if (value === null || value === undefined || value === "") {
+        return "";
+      }
+      return String(value);
+    },
+    buildResultList(subList = []) {
+      return this.normalizeSubInspectionList(subList).map((item, index) => ({
+        id: item.id || `sub-${index + 1}`,
+        projectCode: item.projectCode || "",
+        checkedOptions: item.passOptions || item.lowOpsOptionKey || item.upOpsOptionKey || "",
+        originInspectionResult:
+          this.normalizeSubmitValue(item.valueText) || this.normalizeSubmitValue(item.valueNum),
+        modifyInspectionResult: this.normalizeSubmitValue(item.giveResult),
+      }));
+    },
+    buildSubmitRowPayload(row, subList = []) {
       return {
         id: row.id,
         equipmentName: row.equipmentName || "",
         testingMachineCode: row.testingMachineCode || "",
-        resultList: this.buildResultList(row),
+        resultList: this.buildResultList(subList),
         fileIds: [],
       };
     },
-    buildResultList(row) {
-      const sourceList = Array.isArray(row.projectList)
-        ? row.projectList
-        : Array.isArray(row.resultList)
-          ? row.resultList
-          : [];
+    resolveSubmitSampleCode(row) {
+      const cachedSubList = this.getCachedSubInspectionList(row);
+      const resolvedSubList =
+        (Array.isArray(row.subList) && row.subList.length ? row.subList : null) ||
+        (Array.isArray(cachedSubList) && cachedSubList.length ? cachedSubList : null);
 
-      return sourceList.map((item, index) => ({
-        id: item.id || `${row.id}-${index + 1}`,
-        projectCode: item.projectCode || "",
-        checkedOptions: item.checkedOptions || "",
-        originInspectionResult: item.originInspectionResult || "",
-        modifyInspectionResult: item.modifyInspectionResult || "",
-      }));
+      return (
+        resolvedSubList?.[0]?.sampleCode ||
+        row.makeupCode ||
+        row.entrustedCode ||
+        row.coilNo ||
+        row.id ||
+        ""
+      );
     },
-    normalizeWorkRow(row = {}) {
-      return {
-        ...row,
-        entrustCode: row.entrustCode || row.entrustmentCode || "",
-        entrustmentCode: row.entrustmentCode || row.entrustCode || "",
-        samplePreparationCode: row.samplePreparationCode || row.makeCode || "",
-        makeCode: row.makeCode || row.samplePreparationCode || "",
-        coilNumber: row.coilNumber || row.makeNo || "",
-        makeNo: row.makeNo || row.coilNumber || "",
-        productionLine: row.productionLine || row.equipmentName || "",
-        equipmentName: row.equipmentName || row.productionLine || "",
-        testCode: row.testCode || row.testingMachineCode || "",
-        testingMachineCode: row.testingMachineCode || row.testCode || "",
-        thickness: row.thickness || row.retentionDuration || "",
-        sampleFlag: row.sampleFlag || row.retentionFlag || "",
-        retentionFlag: row.retentionFlag || row.sampleFlag || "",
-        sampleStatus: row.sampleStatus || row.testStatus || "",
-        testStatus: row.testStatus || row.sampleStatus || "",
-        determineResult: row.determineResult || row.testResult || "",
-        testResult: row.testResult || row.determineResult || "",
-      };
+    async resolveSubInspectionList(row) {
+      if (Array.isArray(row.subList) && row.subList.length) {
+        return this.normalizeSubInspectionList(row.subList);
+      }
+
+      const cachedSubList = this.getCachedSubInspectionList(row);
+      if (cachedSubList !== null) {
+        return this.normalizeSubInspectionList(cachedSubList);
+      }
+
+      return this.fetchSubInspectionList(row);
     },
-    handleSubmit(rows, title) {
+    async handleSubmit(rows, title) {
       if (!rows.length) {
         this.$message.warning("请选择数据");
         return;
       }
 
-      const sampleCode =
-        rows[0]?.samplePreparationCode ||
-        rows[0]?.makeCode ||
-        rows[0]?.coilNumber ||
-        rows[0]?.makeNo ||
-        rows[0]?.entrustmentCode ||
-        rows[0]?.entrustCode ||
-        rows[0]?.id;
+      const sampleCode = this.resolveSubmitSampleCode(rows[0]);
       const message =
         rows.length === 1
           ? `提交编码：${sampleCode}，是否确认提交？`
@@ -392,18 +529,26 @@ export default {
 
       return confirm(
         message,
-        async () =>
-          callWithErrorMsg(
+        async () => {
+          const submitRows = await Promise.all(
+            rows.map(async (row) => {
+              const subList = await this.resolveSubInspectionList(row);
+              return this.buildSubmitRowPayload(row, subList);
+            }),
+          );
+
+          await callWithErrorMsg(
             postPhysicsInspectionWorkSubmitApi,
             {
               rollType: this.rollType,
-              data: rows.map((row) => this.buildSubmitRowPayload(row)),
+              data: submitRows,
             },
             async () => {
               this.$message.success("提交成功");
               await this.handleActionSuccess();
             },
-          ),
+          );
+        },
         {
           title,
         },
@@ -482,5 +627,30 @@ export default {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
+}
+
+.sub-inspection-work-section {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ebeef5;
+}
+
+.sub-inspection-work-section__title {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.sub-inspection-work-section__body {
+  min-height: 120px;
+}
+
+.sub-inspection-work-section__empty {
+  padding: 16px;
+  color: #909399;
+  border: 1px dashed #dcdfe6;
+  border-radius: 8px;
+  background: #fafafa;
 }
 </style>

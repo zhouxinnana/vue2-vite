@@ -81,7 +81,7 @@ export function postPhysicsInspectionWorkSubmitApi(params = {}) {
 }
 
 /**
- * 检验作业 - 子表查询（预留，当前页面不接入）
+ * 检验作业 - 子表查询
  */
 export function getPhysicsInspectionWorkSubListApi(params = {}) {
   const { makeupId, rollType } = params;

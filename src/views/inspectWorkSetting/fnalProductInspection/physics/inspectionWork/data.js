@@ -3,7 +3,6 @@
 import {
   ROLL_TYPE_OPTIONS,
   INSPECT_TYPE_OPTIONS,
-  EXPERIMENT_PROJECT_OPTIONS,
   SAMPLE_STATUS_OPTIONS,
   SAMPLE_FLAG_OPTIONS,
   DETERMINE_RESULT_OPTIONS,
@@ -30,13 +29,13 @@ export const projectTabs = [
 
 export const formData = [
   {
-    fieldEnName: "entrustmentCode",
+    fieldEnName: "entrustedCode",
     fieldName: "委托编码",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "grade",
     fieldName: "炼钢牌号",
     isHide: false,
     type: "input",
@@ -48,19 +47,19 @@ export const formData = [
     type: "input",
   },
   {
-    fieldEnName: "coilNumber",
+    fieldEnName: "coilNo",
     fieldName: "钢卷号",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "samplePreparationCode",
+    fieldEnName: "makeupCode",
     fieldName: "制样编码",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     isHide: false,
     type: "select",
@@ -73,7 +72,7 @@ export const formData = [
 
 export const TableColumn = [
   {
-    fieldEnName: "",
+    fieldEnName: "makeupCode",
     fieldName: "制样编码",
     columnWidth: 150,
     align: "center",
@@ -113,7 +112,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "",
+    fieldEnName: "equipmentName",
     fieldName: "产线",
     columnWidth: 120,
     align: "center",
@@ -121,7 +120,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "",
+    fieldEnName: "testingMachineCode",
     fieldName: "试验编码",
     columnWidth: 150,
     align: "center",
@@ -144,9 +143,10 @@ export const TableColumn = [
     align: "center",
     showOverflowTooltip: true,
     isHide: false,
+    // 文档未定义该字段，保留为空列占位。
   },
   {
-    fieldEnName: "",
+    fieldEnName: "sampleFlag",
     fieldName: "是否留样",
     columnWidth: 120,
     align: "center",
@@ -175,22 +175,15 @@ export const TableColumn = [
 ];
 
 export function buildExperimentProjectTabs(list = []) {
-  const countMap = new Map(
-    (Array.isArray(list) ? list : []).map((item) => [
-      String(item.experimentProject),
-      Number(item.experimentProjectCount || 0),
-    ]),
-  );
-
-  return EXPERIMENT_PROJECT_OPTIONS.map((item) => {
-    const match = Array.isArray(list)
-      ? list.find((entry) => String(entry.experimentProject) === String(item.value))
-      : null;
-
-    return {
-      ...item,
-      label: match?.experimentProjectName || item.label,
-      count: countMap.get(String(item.value)) ?? 0,
-    };
-  });
+  return (Array.isArray(list) ? list : []).map((item) => ({
+    ...item,
+    label: item.experimentProjectName || item.label || "",
+    value:
+      item.experimentProject !== undefined && item.experimentProject !== null
+        ? String(item.experimentProject)
+        : item.value !== undefined && item.value !== null
+          ? String(item.value)
+          : "",
+    count: Number(item.experimentProjectCount || 0),
+  }));
 }

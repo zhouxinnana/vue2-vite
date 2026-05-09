@@ -6,16 +6,86 @@ import {
   SAMPLE_STATUS_OPTIONS,
 } from "../constants/inspectionWork.js";
 import { TestCategoryEnum } from "../constants/finalProductInspection";
-import { normalizeQueryPayload } from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionQuery/constants/index.js";
 
 const PROJECT_LABEL_MAP = Object.fromEntries(
   EXPERIMENT_PROJECT_OPTIONS.map((item) => [String(item.value), item.label]),
 );
+
 const STEEL_GRADE_VALUES = ["Q235B", "Q355B", "SPHC", "DC01", "HC340LA", "HC420LA"];
 const TEST_CATEGORY_VALUES = (TestCategoryEnum.options || []).map((item) => item.value);
+
 const SAMPLE_STATUS_PENDING = SAMPLE_STATUS_OPTIONS[2]?.value || "SAMPLE_PREPARATION_IN_PROGRESS";
 const SAMPLE_STATUS_SUBMITTED = SAMPLE_STATUS_OPTIONS[3]?.value || "TESTING_COMPLETED";
 const SAMPLE_STATUS_RETURNED = SAMPLE_STATUS_OPTIONS[5]?.value || "DELEGATE_RETURNED";
+
+const MAIN_ROW_FIELDS = [
+  "id",
+  "entrustedId",
+  "entrustedCode",
+  "makeupCode",
+  "entrustedType",
+  "sampleFlag",
+  "tagPrintFlag",
+  "gapTypeName",
+  "sampleStatus",
+  "experimentProjectName",
+  "experimentProject",
+  "experimentType",
+  "determineResult",
+  "returnFlag",
+  "returnReason",
+  "returnName",
+  "returnId",
+  "returnTime",
+  "makeupSubmitTime",
+  "makeupSubmitId",
+  "makeupSubmitName",
+  "inspectionSubmitTime",
+  "inspectionSubmitId",
+  "inspectionSubmitName",
+  "inspectSendId",
+  "inspectSendName",
+  "inspectReceiveNumber",
+  "inspectReceiveTime",
+  "inspectReceiveId",
+  "inspectReceiveName",
+  "sampleDirection",
+  "sampleLocationLength",
+  "sampleLocationWidth",
+  "sampleLocationThickness",
+  "sampleTemperature",
+  "coilNo",
+  "remark",
+  "batchNo",
+  "inspectType",
+  "grade",
+  "equipmentName",
+  "testingMachineCode",
+  "auditAccount",
+  "auditName",
+  "auditTime",
+  "auditRejectReason",
+];
+
+const SUB_ROW_FIELDS = [
+  "id",
+  "projectCode",
+  "sampleCode",
+  "parentProjectName",
+  "projectName",
+  "valueType",
+  "passOptions",
+  "rangeType",
+  "lowOpsValue",
+  "lowOpsType",
+  "upOpsValue",
+  "upOpsType",
+  "valueNum",
+  "valueText",
+  "upOpsOptionKey",
+  "lowOpsOptionKey",
+  "giveResult",
+];
 
 function pad(num) {
   return String(num).padStart(2, "0");
@@ -27,39 +97,132 @@ function formatDate(date) {
     target.getFullYear(),
     pad(target.getMonth() + 1),
     pad(target.getDate()),
-  ].join("-") +
-    ` ${pad(target.getHours())}:${pad(target.getMinutes())}:${pad(target.getSeconds())}`;
+  ].join("-") + ` ${pad(target.getHours())}:${pad(target.getMinutes())}:${pad(target.getSeconds())}`;
 }
 
 function addMinutes(base, minutes) {
   return new Date(base.getTime() + minutes * 60 * 1000);
 }
 
-function cloneProjectList(projectList = []) {
-  return projectList.map((item) => ({ ...item }));
+function pickFields(source, fields) {
+  const target = {};
+  fields.forEach((key) => {
+    if (source[key] !== undefined) {
+      target[key] = source[key];
+    }
+  });
+  return target;
 }
 
-function buildProjectList(projectValue, seq) {
-  return [
-    {
-      id: `${projectValue}-${seq}-1`,
-      projectCode: `P-${projectValue}-01`,
-      checkedOptions: "A",
-      originInspectionResult: "合格",
-      modifyInspectionResult: seq % 2 === 0 ? "合格" : "复核合格",
-    },
-    {
-      id: `${projectValue}-${seq}-2`,
-      projectCode: `P-${projectValue}-02`,
-      checkedOptions: "B",
-      originInspectionResult: seq % 2 === 0 ? "合格" : "不合格",
-      modifyInspectionResult: seq % 2 === 0 ? "合格" : "复核合格",
-    },
-  ];
+function cloneMainRow(row) {
+  return pickFields(row, MAIN_ROW_FIELDS);
+}
+
+function cloneSubRow(row) {
+  return pickFields(row, SUB_ROW_FIELDS);
 }
 
 function buildInspectionTime(index) {
   return formatDate(addMinutes(new Date("2026-05-01T08:00:00"), index * 17));
+}
+
+function buildSubList({ row, seq, projectIndex }) {
+  const suffixes = ["主项", "复核", "备注"];
+  const baseValue = Number((seq + projectIndex + 1.23).toFixed(2));
+
+  return suffixes.map((suffix, index) => {
+    const isRangeRow = index === 1;
+    return {
+      id: `${row.id}-${index + 1}`,
+      projectCode: `${row.experimentProject}-${String(index + 1).padStart(2, "0")}`,
+      sampleCode: row.makeupCode,
+      parentProjectName: row.experimentProjectName,
+      projectName: `${row.experimentProjectName}${suffix}`,
+      valueType: isRangeRow ? 4 : 1,
+      passOptions: isRangeRow ? "A,B" : "",
+      rangeType: isRangeRow ? 2 : 0,
+      lowOpsValue: isRangeRow ? Number((baseValue - 0.5).toFixed(2)) : null,
+      lowOpsType: isRangeRow ? 1 : null,
+      upOpsValue: isRangeRow ? Number((baseValue + 0.5).toFixed(2)) : null,
+      upOpsType: isRangeRow ? 1 : null,
+      valueNum: Number((baseValue + index * 0.11).toFixed(2)),
+      valueText: `${row.experimentProjectName}-${suffix}-${seq}`,
+      upOpsOptionKey: "",
+      lowOpsOptionKey: "",
+      giveResult: index === 0 ? 1 : 0,
+    };
+  });
+}
+
+function buildInspectionWorkRow({
+  id,
+  rollType,
+  rollIndex,
+  inspectType,
+  project,
+  projectIndex,
+  seq,
+  inspectionTime,
+}) {
+  const codeSeed = `${rollType.value}${inspectType.value}${project.value}${seq}`;
+  const entrustedCode = `EC-${codeSeed}`;
+  const makeupCode = `MC-${codeSeed}`;
+  const coilNo = `MN-${project.value}-${seq}`;
+  const grade = STEEL_GRADE_VALUES[(rollIndex + projectIndex + seq - 1) % STEEL_GRADE_VALUES.length];
+  const experimentType = TEST_CATEGORY_VALUES[(projectIndex + seq - 1) % TEST_CATEGORY_VALUES.length] || "";
+
+  const row = {
+    id,
+    entrustedId: `ENT-${codeSeed}`,
+    entrustedCode,
+    makeupCode,
+    entrustedType: String(inspectType.value),
+    sampleFlag: "0",
+    tagPrintFlag: seq % 2 === 0 ? "1" : "0",
+    gapTypeName: project.label,
+    sampleStatus: SAMPLE_STATUS_PENDING,
+    experimentProjectName: project.label,
+    experimentProject: String(project.value),
+    experimentType,
+    determineResult: seq === 1 ? "0" : "1",
+    returnFlag: "0",
+    returnReason: "",
+    returnName: "",
+    returnId: "",
+    returnTime: "",
+    makeupSubmitTime: inspectionTime,
+    makeupSubmitId: "system",
+    makeupSubmitName: "system",
+    inspectionSubmitTime: "",
+    inspectionSubmitId: "",
+    inspectionSubmitName: "",
+    inspectSendId: "",
+    inspectSendName: "",
+    inspectReceiveNumber: 0,
+    inspectReceiveTime: "",
+    inspectReceiveId: "",
+    inspectReceiveName: "",
+    sampleDirection: seq === 1 ? "TRANSVERSE" : "LONGITUDINAL",
+    sampleLocationLength: seq === 1 ? "HEAD" : "MIDDLE",
+    sampleLocationWidth: seq === 1 ? "CENTER" : "ANY",
+    sampleLocationThickness: seq === 1 ? "UPPER" : "LOWER",
+    sampleTemperature: seq === 1 ? "20" : "25",
+    coilNo,
+    remark: "",
+    batchNo: `BATCH-${project.value}-${seq}`,
+    inspectType: String(inspectType.value),
+    grade,
+    equipmentName: `检验设备${project.value}-${seq}`,
+    testingMachineCode: `TM-${project.value}-${seq}`,
+    auditAccount: "",
+    auditName: "",
+    auditTime: "",
+    auditRejectReason: "",
+    rollType: String(rollType.value),
+  };
+
+  row.subList = buildSubList({ row, seq, projectIndex });
+  return row;
 }
 
 function buildMockRows() {
@@ -68,66 +231,23 @@ function buildMockRows() {
   let timeIndex = 0;
 
   ROLL_TYPE_OPTIONS.forEach((rollType, rollIndex) => {
-    INSPECT_TYPE_OPTIONS.forEach((inspectType, inspectIndex) => {
+    INSPECT_TYPE_OPTIONS.forEach((inspectType) => {
       EXPERIMENT_PROJECT_OPTIONS.forEach((project, projectIndex) => {
-        const jobInspectType = projectIndex % 2 === 0 ? "0" : "1";
         for (let seq = 1; seq <= 2; seq += 1) {
           const inspectionTime = buildInspectionTime(timeIndex);
           timeIndex += 1;
-          rows.push({
-            id,
-            makeupId: id,
-            rollType: String(rollType.value),
-            inspectType: String(inspectType.value),
-            entrustedType: String(inspectType.value),
-            jobInspectType,
-            experimentProject: String(project.value),
-            experimentProjectName: project.label,
-            experimentType: `${project.label}-${seq === 1 ? "标准" : "复核"}`,
-            steelGrade: STEEL_GRADE_VALUES[(rollIndex + projectIndex + seq - 1) % STEEL_GRADE_VALUES.length],
-            testCategory: TEST_CATEGORY_VALUES[(projectIndex + seq - 1) % TEST_CATEGORY_VALUES.length] || "",
-            entrustDept: inspectIndex === 1 ? "1" : "2",
-            entrustDeptCode: `ED-${rollIndex + 1}${inspectIndex + 1}${projectIndex + 1}`,
-            entrustCode: `EC-${rollType.value}${inspectType.value}${project.value}${seq}`,
-            makeNo: `MN-${project.value}-${seq}`,
-            makeCode: `MC-${rollType.value}${inspectType.value}${project.value}${seq}`,
-            batchNo: `BATCH-${project.value}-${seq}`,
-            equipmentName: `检验设备${project.value}-${seq}`,
-            testingMachineCode: `TM-${project.value}-${seq}`,
-            entrustmentCode: `EC-${rollType.value}${inspectType.value}${project.value}${seq}`,
-            samplePreparationCode: `MC-${rollType.value}${inspectType.value}${project.value}${seq}`,
-            coilNumber: `MN-${project.value}-${seq}`,
-            productionLine: `PL-${project.value}-${seq}`,
-            testCode: `TM-${project.value}-${seq}`,
-            thickness: `${(1.5 + projectIndex * 0.1 + seq * 0.05).toFixed(2)}`,
-            sampleStatus: SAMPLE_STATUS_PENDING,
-            testStatus: SAMPLE_STATUS_PENDING,
-            sampleFlag: "0",
-            retentionFlag: "0",
-            returnFlag: "0",
-            determineResult: seq === 1 ? "0" : "1",
-            testResult: seq === 1 ? "0" : "1",
-            inspectionTime,
-            inspectionSubmitTime: "",
-            inspectionSubmitName: "",
-            inspectionSubmitId: "",
-            returnReason: "",
-            returnTime: "",
-            returnAccount: "",
-            returnName: "",
-            retentionDuration: "",
-            retentionLocation: "",
-            retentionTime: "",
-            retentionAccount: "",
-            retentionName: "",
-            sampleDirection: seq === 1 ? "TRANSVERSE" : "LONGITUDINAL",
-            sampleLocationLength: seq === 1 ? "HEAD" : "MIDDLE",
-            sampleLocationWidth: seq === 1 ? "CENTER" : "ANY",
-            sampleLocationThickness: seq === 1 ? "UPPER" : "LOWER",
-            sampleTemperature: seq === 1 ? "20" : "25",
-            gwpTypeNum: seq === 1 ? "V_TYPE" : "U_TYPE",
-            projectList: buildProjectList(project.value, seq),
-          });
+          rows.push(
+            buildInspectionWorkRow({
+              id,
+              rollType,
+              rollIndex,
+              inspectType,
+              project,
+              projectIndex,
+              seq,
+              inspectionTime,
+            }),
+          );
           id += 1;
         }
       });
@@ -205,32 +325,30 @@ function paginateRows(list, current = 1, size = 15) {
   return list.slice(start, start + pageSize);
 }
 
-function cloneRow(row) {
-  return {
-    ...row,
-    projectList: cloneProjectList(row.projectList),
-  };
-}
-
 function getPendingRows() {
   return WORK_ROWS.filter((row) => String(row.sampleStatus) === String(SAMPLE_STATUS_PENDING));
 }
 
 function filterRowsForPage(payload = {}, experimentProject, inspectType, rollType) {
-  const entrustedType = normalizeEntrustedType(payload.entrustedType ?? payload.inspectType);
+  const entrustedType = normalizeEntrustedType(payload.entrustedType);
+  const entrustedCodeKeyword = payload.entrustedCode ?? "";
+  const gradeKeyword = payload.grade ?? "";
+  const batchNoKeyword = payload.batchNo ?? "";
+  const makeupCodeKeyword = payload.makeupCode ?? "";
+  const coilNoKeyword = payload.coilNo ?? "";
+  const experimentTypeKeyword = payload.experimentType ?? "";
+
   return getPendingRows().filter((row) => {
     if (String(row.experimentProject) !== String(experimentProject)) return false;
-    if (String(row.jobInspectType) !== String(inspectType)) return false;
+    if (String(row.inspectType) !== String(inspectType)) return false;
     if (String(row.rollType) !== String(rollType)) return false;
     if (entrustedType && String(row.entrustedType) !== String(entrustedType)) return false;
-    if (!includesText(row.entrustCode, payload.entrustCode)) return false;
-    if (!includesText(row.steelGrade, payload.steelGrade)) return false;
-    if (!includesText(row.testCategory, payload.testCategory)) return false;
-    if (!includesText(row.entrustDept, payload.entrustDept)) return false;
-    if (!includesText(row.entrustDeptCode, payload.entrustDeptCode)) return false;
-    if (!includesText(row.makeNo, payload.makeNo)) return false;
-    if (!includesText(row.makeCode, payload.makeCode)) return false;
-    if (!includesText(row.batchNo, payload.batchNo)) return false;
+    if (!includesText(row.entrustedCode, entrustedCodeKeyword)) return false;
+    if (!includesText(row.grade, gradeKeyword)) return false;
+    if (!includesText(row.batchNo, batchNoKeyword)) return false;
+    if (!includesText(row.makeupCode, makeupCodeKeyword)) return false;
+    if (!includesText(row.coilNo, coilNoKeyword)) return false;
+    if (!includesText(row.experimentType, experimentTypeKeyword)) return false;
     if (!includesText(row.equipmentName, payload.equipmentName)) return false;
     if (!includesText(row.testingMachineCode, payload.testingMachineCode)) return false;
     if (!isInRange(row.inspectionTime, payload.inspectionTimeStart, payload.inspectionTimeEnd)) {
@@ -252,7 +370,7 @@ function buildExperimentProjectCountList(inspectType, rollType) {
     const count = WORK_ROWS.filter(
       (row) =>
         String(row.sampleStatus) === String(SAMPLE_STATUS_PENDING) &&
-        String(row.jobInspectType) === String(inspectType) &&
+        String(row.inspectType) === String(inspectType) &&
         String(row.rollType) === String(rollType) &&
         String(row.experimentProject) === String(project.value),
     ).length;
@@ -336,16 +454,6 @@ function getNowString() {
   return formatDate(new Date());
 }
 
-function buildSubmitResultList(resultList = []) {
-  return resultList.map((item, index) => ({
-    id: item.id || `${Date.now()}-${index}`,
-    projectCode: item.projectCode || `P-${index + 1}`,
-    checkedOptions: item.checkedOptions || "",
-    originInspectionResult: item.originInspectionResult || "",
-    modifyInspectionResult: item.modifyInspectionResult || "",
-  }));
-}
-
 const mock = [
   {
     url: "/mocks/web/heatRollInspectionManuf/inspectionWork/pageList/:experimentProject/:inspectType/:rollType",
@@ -355,15 +463,12 @@ const mock = [
       const { experimentProject, inspectType, rollType } = parsePathParams(url);
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
-      const rawPayload = reqBody.payload || {};
-      const payload = {
-        ...normalizeQueryPayload(rawPayload),
-        entrustedType: rawPayload.entrustedType ?? rawPayload.inspectType ?? "",
-      };
+      const payload = reqBody.payload || {};
+
       const filtered = filterRowsForPage(payload, experimentProject, inspectType, rollType);
 
       return createMockResponse({
-        list: paginateRows(filtered, current, size).map(cloneRow),
+        list: paginateRows(filtered, current, size).map(cloneMainRow),
         count: filtered.length,
       });
     },
@@ -382,17 +487,12 @@ const mock = [
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
       const ids = Array.isArray(reqBody.ids) ? reqBody.ids : [];
-      const location = reqBody.location || "";
-      const retentionDuration = reqBody.retentionDuration ?? "";
       const now = getNowString();
 
       updateRowsByIds(ids, (row) => {
         row.sampleFlag = "1";
-        row.retentionDuration = retentionDuration;
-        row.retentionLocation = location;
+        row.tagPrintFlag = row.tagPrintFlag || "0";
         row.retentionTime = now;
-        row.retentionAccount = "system";
-        row.retentionName = "system";
       });
 
       return createMockResponse(true, "success");
@@ -414,7 +514,7 @@ const mock = [
         row.returnFlag = "1";
         row.returnReason = returnReason;
         row.returnTime = returnTime;
-        row.returnAccount = returnAccount;
+        row.returnId = returnAccount;
         row.returnName = returnName;
       });
 
@@ -426,7 +526,7 @@ const mock = [
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
-      const rows = Array.isArray(reqBody) ? reqBody : [];
+      const rows = Array.isArray(reqBody.data) ? reqBody.data : Array.isArray(reqBody) ? reqBody : [];
       const now = getNowString();
 
       rows.forEach((item) => {
@@ -437,7 +537,6 @@ const mock = [
         row.inspectionSubmitTime = now;
         row.inspectionSubmitId = "system";
         row.inspectionSubmitName = "system";
-        row.projectList = buildSubmitResultList(item.resultList || row.projectList || []);
       });
 
       return createMockResponse(true, "success");
@@ -447,9 +546,12 @@ const mock = [
     url: "/mocks/web/heatRollInspectionManuf/inspectionWork/subList/:makeupId/:rollType",
     method: "post",
     response: ({ url }) => {
-      const { makeupId } = parsePathParams(url);
-      const row = WORK_ROWS.find((item) => String(item.makeupId) === String(makeupId));
-      return createMockResponse(row ? cloneProjectList(row.projectList) : []);
+      const { makeupId, rollType } = parsePathParams(url);
+      const row = WORK_ROWS.find(
+        (item) => String(item.id) === String(makeupId) && String(item.rollType) === String(rollType),
+      );
+
+      return createMockResponse(row ? row.subList.map(cloneSubRow) : []);
     },
   },
 ];

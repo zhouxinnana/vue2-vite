@@ -183,26 +183,29 @@ export default {
 
 .sample-info-card {
   min-height: 100%;
-  padding: 10px 8px;
+  padding: 6px 8px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 2px;
   text-align: left;
-  line-height: 1.45;
+  line-height: 1.2;
 }
 
 .sample-info-card__title {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: #303133;
   text-align: left;
+  line-height: 1.2;
 }
 
 .sample-info-card__line {
   display: flex;
   align-items: flex-start;
+  font-size: 12px;
+  line-height: 1.2;
   color: #606266;
   word-break: break-all;
 }

@@ -14,7 +14,7 @@
         <div class="left-panel">
           <ImcUnderlineTabs
             v-model="currentProject"
-            :options="projectTabsWithCount"
+            :options="projectTabs"
             direction="vertical"
             indicator-position="left"
             size="default"
@@ -99,7 +99,6 @@ import { dict } from "@/utils/constants";
 import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
 import { formData as reviewFormData, TableColumn as reviewTableColumn } from "./data";
 import {
-  projectTabs,
   reviewFieldMap,
   reviewMessage,
   reviewTableColumnOptions,
@@ -147,6 +146,32 @@ function normalizeRows(rows) {
   return Array.isArray(rows) ? rows.map((row) => normalizeRow(row)) : [];
 }
 
+function normalizeProjectTabs(rows) {
+  if (!Array.isArray(rows)) return [];
+
+  return rows
+    .map((item) => {
+      const value = String(item?.experimentProject ?? "");
+      if (!value) return null;
+
+      return {
+        value,
+        label: String(item?.experimentProjectName ?? value),
+        count: Number(item?.experimentProjectCount || 0),
+      };
+    })
+    .filter(Boolean);
+}
+
+function resolveProjectValue(tabs, preferredValue) {
+  const nextValue = String(preferredValue ?? "");
+  if (nextValue && Array.isArray(tabs) && tabs.some((item) => String(item.value) === nextValue)) {
+    return nextValue;
+  }
+
+  return String(tabs?.[0]?.value ?? "");
+}
+
 function buildQueryPayload(sourceQuery) {
   const payload = {};
 
@@ -187,38 +212,30 @@ export default {
       tableColumns: mergeColumnOptions(reviewTableColumn, reviewTableColumnOptions),
       rollingTabs,
       entrustedTypeTabs: sampleTabs,
-      projectTabs,
-      projectCountList: [],
+      projectTabs: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
       entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
-      currentProject: projectTabs[0].value,
+      currentProject: "",
       rejectTitle: reviewMessage.batchRejectTitle,
       rejectData: [],
       rejectFormVisible: false,
+      tableRequestToken: 0,
     };
   },
   computed: {
     dict: () => dict,
-    projectTabsWithCount() {
-      const countMap = this.projectCountList.reduce((map, item) => {
-        map[String(item.experimentProject)] = Number(item.experimentProjectCount || 0);
-        return map;
-      }, {});
-
-      return this.projectTabs.map((item) => ({
-        ...item,
-        count: countMap[String(item.value)] || 0,
-      }));
-    },
   },
   methods: {
     async updateTable({ refreshCount = true } = {}) {
+      const requestToken = ++this.tableRequestToken;
       this.tableLoading = true;
       try {
-        await this.getTableData(refreshCount);
+        await this.getTableData(requestToken, refreshCount);
       } finally {
-        this.tableLoading = false;
-        if (this.useSelection) {
+        if (requestToken === this.tableRequestToken) {
+          this.tableLoading = false;
+        }
+        if (requestToken === this.tableRequestToken && this.useSelection) {
           this.$syncSelection();
         }
       }
@@ -234,45 +251,70 @@ export default {
         rollType: this.rollingType,
       };
     },
-    getTableData(refreshCount = true) {
+    async getTableData(requestToken, refreshCount = true) {
       const payload = this.buildQueryPayload();
-      const countRequest = refreshCount
-        ? callWithErrorMsg(
+      const pagerQuery = makePagerQuery(this, payload);
+
+      this.tableData = [];
+      this.total = 0;
+
+      let nextTabs = this.projectTabs;
+
+      if (refreshCount) {
+        try {
+          await callWithErrorMsg(
             getPhysicsInspectionReviewExperimentProjectCountApi,
             this.inspectType,
             this.rollingType,
             (data) => {
-              this.projectCountList = Array.isArray(data) ? data : [];
+              if (requestToken !== this.tableRequestToken) return;
+              nextTabs = normalizeProjectTabs(data);
             },
-          )
-        : Promise.resolve();
+          );
+        } catch (error) {
+          return;
+        }
 
-      return Promise.all([
-        countRequest,
-        callWithErrorMsg(
+        if (requestToken !== this.tableRequestToken) return;
+        this.projectTabs = nextTabs;
+      }
+
+      const selectedProject = resolveProjectValue(nextTabs, this.currentProject);
+      this.currentProject = selectedProject;
+
+      if (!selectedProject) {
+        this.projectTabs = [];
+        return;
+      }
+
+      try {
+        await callWithErrorMsg(
           getPhysicsInspectionReviewListApi,
-          this.currentProject,
+          selectedProject,
           this.inspectType,
           this.rollingType,
-          makePagerQuery(this, payload),
+          pagerQuery,
           (data) => {
+            if (requestToken !== this.tableRequestToken) return;
             this.tableData = normalizeRows(data.list || []);
-            this.total = data.count || 0;
+            this.total = Number(data.count || 0);
           },
-        ),
-      ]);
+        );
+      } catch (error) {
+        return;
+      }
     },
     handleSearch() {
       this.resetSelection([]);
       this.pageNum = 1;
-      this.refreshTable();
+      this.refreshTable({ refreshCount: false });
     },
     handleReset() {
       this.query = {};
       this.entrustedType = InspectionTypeEnum.RAW_FUEL_AUXILIARY;
       this.resetSelection([]);
       this.pageNum = 1;
-      this.refreshTable();
+      this.refreshTable({ refreshCount: false });
     },
     handleRollingTypeChange() {
       this.resetSelection([]);
@@ -288,7 +330,7 @@ export default {
       this.currentProject = value;
       this.resetSelection([]);
       this.pageNum = 1;
-      this.refreshTable();
+      this.refreshTable({ refreshCount: false });
     },
     handleSingleReview() {
       this.$message.info(reviewMessage.singleReviewTip);
@@ -313,7 +355,7 @@ export default {
             () => {
               this.$message.success(reviewMessage.batchApproveSuccess);
               this.resetSelection([]);
-              this.refreshTable();
+              this.refreshTable({ refreshCount: false });
             },
           );
         },
@@ -334,7 +376,7 @@ export default {
     },
     handleRejectSuccess() {
       this.resetSelection([]);
-      this.refreshTable();
+      this.refreshTable({ refreshCount: false });
     },
   },
   mounted() {

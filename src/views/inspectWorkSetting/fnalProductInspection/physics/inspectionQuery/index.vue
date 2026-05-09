@@ -21,8 +21,8 @@
             size="default"
             @change="handleProjectChange"
           >
-            <template #suffix="{ value }">
-              <span class="project-count">({{ projectCountMap[value] || 0 }})</span>
+            <template #suffix="{ item }">
+              <span class="project-count">({{ item.count || 0 }})</span>
             </template>
           </ImcUnderlineTabs>
         </aside>
@@ -93,14 +93,11 @@ import TableColumnItem from "./TableColumnItem.vue";
 import ResultDetailDialog from "./ResultDetailDialog.vue";
 import {
   createDefaultQuery,
-  createProjectCountMap,
-  experimentProjectTabs,
   inspectionTypeTabs,
   normalizeQueryPayload,
   queryColumns,
   resultTableColumns,
   rollingTabs,
-  ExperimentProjectEnum,
   InspectionTypeEnum,
   RollingTypeEnum,
 } from "./data.js";
@@ -111,6 +108,32 @@ import {
 
 function cloneRow(row) {
   return row ? JSON.parse(JSON.stringify(row)) : null;
+}
+
+function normalizeExperimentProjectTabs(rows) {
+  if (!Array.isArray(rows)) return [];
+
+  return rows
+    .map((item) => {
+      const value = String(item?.experimentProject ?? "");
+      if (!value) return null;
+
+      return {
+        value,
+        label: String(item?.experimentProjectName ?? value),
+        count: Number(item?.experimentProjectCount || 0),
+      };
+    })
+    .filter(Boolean);
+}
+
+function resolveExperimentProjectValue(tabs, preferredValue) {
+  const nextValue = String(preferredValue ?? "");
+  if (nextValue && Array.isArray(tabs) && tabs.some((item) => String(item.value) === nextValue)) {
+    return nextValue;
+  }
+
+  return String(tabs?.[0]?.value ?? "");
 }
 
 export default {
@@ -135,11 +158,10 @@ export default {
       resultTableColumns,
       rollingTabs,
       entrustedTypeTabs: inspectionTypeTabs,
-      experimentProjectTabs,
-      projectCountMap: createProjectCountMap(),
+      experimentProjectTabs: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
       entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
-      experimentProject: experimentProjectTabs[0]?.value || ExperimentProjectEnum.TENSILE,
+      experimentProject: "",
       detailVisible: false,
       detailTitle: "结果详情",
       detailRow: null,
@@ -165,13 +187,6 @@ export default {
         rollType: this.rollingType,
       };
     },
-    syncProjectCountMap(list) {
-      const nextMap = createProjectCountMap();
-      (Array.isArray(list) ? list : []).forEach((item) => {
-        nextMap[String(item.experimentProject)] = Number(item.experimentProjectCount || 0);
-      });
-      this.projectCountMap = nextMap;
-    },
     async updateTable({ refreshCount = true } = {}) {
       const requestToken = ++this.tableRequestToken;
       this.tableLoading = true;
@@ -189,28 +204,40 @@ export default {
       this.tableData = [];
       this.total = 0;
 
-      if (refreshCount) {
-        this.projectCountMap = createProjectCountMap();
-      }
+      let nextTabs = this.experimentProjectTabs;
 
-      const countRequest = refreshCount
-        ? callWithErrorMsg(
+      if (refreshCount) {
+        try {
+          await callWithErrorMsg(
             getPhysicsInspectionExperimentProjectCountApi,
             this.inspectType,
             this.rollingType,
             this.buildCountPayload(),
             (data) => {
               if (requestToken !== this.tableRequestToken) return;
-              this.syncProjectCountMap(data);
+              nextTabs = normalizeExperimentProjectTabs(data);
             },
-          )
-        : Promise.resolve();
+          );
+        } catch (error) {
+          return;
+        }
 
-      await Promise.allSettled([
-        countRequest,
-        callWithErrorMsg(
+        if (requestToken !== this.tableRequestToken) return;
+        this.experimentProjectTabs = nextTabs;
+      }
+
+      const selectedProject = resolveExperimentProjectValue(nextTabs, this.experimentProject);
+      this.experimentProject = selectedProject;
+
+      if (!selectedProject) {
+        this.experimentProjectTabs = [];
+        return;
+      }
+
+      try {
+        await callWithErrorMsg(
           getPhysicsInspectionResultPageListApi,
-          this.experimentProject,
+          selectedProject,
           this.inspectType,
           this.rollingType,
           pagerQuery,
@@ -220,8 +247,10 @@ export default {
             this.tableData = list;
             this.total = Number(data?.count || 0);
           },
-        ),
-      ]);
+        );
+      } catch (error) {
+        return;
+      }
     },
     refreshTable() {
       return this.updateTable();
@@ -250,7 +279,7 @@ export default {
     },
     handleProjectChange() {
       this.pageNum = 1;
-      this.refreshTable();
+      this.refreshContext({ refreshCount: false });
     },
     handleViewDetail(row) {
       const rowCopy = cloneRow(row);

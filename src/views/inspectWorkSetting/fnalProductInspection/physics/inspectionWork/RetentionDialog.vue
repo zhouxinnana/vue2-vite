@@ -66,7 +66,7 @@ export default {
   computed: {
     sampleCodes() {
       return this.data
-        .map((item) => item.samplePreparationCode || item.makeCode || item.coilNumber || item.makeNo || item.entrustmentCode || item.entrustCode || item.id)
+        .map((item) => item.makeupCode || item.entrustedCode || item.coilNo || item.id)
         .filter(Boolean)
         .join("、");
     },
