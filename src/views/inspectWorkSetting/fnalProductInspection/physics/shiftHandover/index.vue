@@ -321,13 +321,16 @@ export default {
       let requestData = this.dialogRecordId;
 
       if (!isTakeover) {
+        const serializedData = serializeShiftForm({
+          ...payload,
+          id: this.dialogRecordId || payload.id || "",
+        });
+        const { id, name, detailDTOList } = serializedData;
         requestData = {
-          ...serializeShiftForm({
-            ...payload,
-            id: this.dialogRecordId || payload.id || "",
-          }),
+          id,
+          name,
+          detailDTOList,
         };
-        delete requestData.details;
       }
 
       return callWithErrorMsg(requestFn, requestData, async () => {
