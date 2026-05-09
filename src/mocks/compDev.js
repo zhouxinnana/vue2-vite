@@ -3,7 +3,6 @@ import dayjs from "dayjs";
 import { withMockDelay } from "./delay";
 import {
   ComparisonMethodEnum,
-  MAINTENANCE_PROJECT_OPTIONS,
   TREE_ROOT_CODE,
   cloneMaterialTree,
   flattenMaterialTreeOptions,
@@ -81,6 +80,28 @@ const MATERIAL_NODE_LIST = MATERIAL_OPTIONS.map((item) => ({
   label: item.label,
 }));
 
+const LAB_OPTIONS = [
+  { code: "LAB_1", name: "实验室1" },
+  { code: "LAB_2", name: "实验室2" },
+  { code: "LAB_3", name: "实验室3" },
+  { code: "LAB_4", name: "实验室4" },
+];
+
+const EQUIPMENT_OPTIONS = [
+  { code: "EQUIPMENT_1", name: "设备1" },
+  { code: "EQUIPMENT_2", name: "设备2" },
+  { code: "EQUIPMENT_3", name: "设备3" },
+  { code: "EQUIPMENT_4", name: "设备4" },
+];
+
+const PROJECT_ITEM_OPTIONS = [
+  { code: "C", name: "C" },
+  { code: "SI", name: "SI" },
+  { code: "MN", name: "Mn" },
+  { code: "P", name: "P" },
+  { code: "S", name: "S" },
+];
+
 const ROW_VARIANTS = [
   {
     comparisonMethod: ComparisonMethodEnum.LABORATORY_IN,
@@ -109,6 +130,13 @@ const ROW_VARIANTS = [
     comparisonLab: "实验室3、实验室4",
     remark: "±0.02",
     rowUpdateName: "赵六",
+  },
+  {
+    comparisonMethod: ComparisonMethodEnum.SPOT_CHECK,
+    testEquipment: "-",
+    comparisonLab: "-",
+    remark: "抽查",
+    rowUpdateName: "钱七",
   },
 ];
 
@@ -153,15 +181,15 @@ function paginateRows(list, current = 1, size = 15) {
 }
 
 function createDetailSeedRows(row) {
-  return MAINTENANCE_PROJECT_OPTIONS.map((item, index) => ({
+  return PROJECT_ITEM_OPTIONS.slice(0, 4).map((item, index) => ({
     id: Number(row.id) * 100 + index + 1,
-    itemCode: item.value,
-    itemName: item.itemName,
-    minValue: item.minValue,
-    maxValue: item.maxValue,
-    upperDeviation: item.upperDeviation,
-    lowerDeviation: item.lowerDeviation,
-    tolerance: formatToleranceText(item),
+    itemCode: item.code,
+    itemName: item.name,
+    minValue: "",
+    maxValue: "",
+    upperDeviation: "",
+    lowerDeviation: "",
+    tolerance: "",
   }));
 }
 
@@ -215,7 +243,14 @@ function matchComparisonMethods(rowValue, payloadValue) {
         .filter(Boolean);
 
   if (!filters.length) return true;
-  return filters.includes(String(rowValue ?? ""));
+  const rowMethods = Array.isArray(rowValue)
+    ? rowValue
+    : String(rowValue ?? "")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+  return filters.some((item) => rowMethods.includes(String(item)));
 }
 
 function filterRows(payload = {}) {
@@ -267,7 +302,11 @@ function upsertRow(payload = {}) {
     normalized.comparisonLab ||
     (Array.isArray(normalized.comparisonLabCodes) ? normalized.comparisonLabCodes.join("、") : existing?.comparisonLab || "");
 
-  const testEquipment = normalized.testEquipment || normalized.testEquipmentCode || existing?.testEquipment || "";
+  const testEquipment =
+    normalized.testEquipment ||
+    (Array.isArray(normalized.testEquipmentCodes) ? normalized.testEquipmentCodes.join("、") : "") ||
+    existing?.testEquipment ||
+    "";
 
   const row = {
     id: targetId,
@@ -295,6 +334,14 @@ function upsertRow(payload = {}) {
   }
 
   return row;
+}
+
+function upsertRows(payload) {
+  if (Array.isArray(payload)) {
+    return payload.map((item) => upsertRow(item));
+  }
+
+  return upsertRow(payload);
 }
 
 function removeRow(id) {
@@ -329,6 +376,21 @@ const mock = [
     },
   },
   {
+    url: "/mocks/web/tolerance/labs",
+    method: "get",
+    response: () => createMockResponse(cloneJson(LAB_OPTIONS)),
+  },
+  {
+    url: "/mocks/web/tolerance/equipment",
+    method: "get",
+    response: () => createMockResponse(cloneJson(EQUIPMENT_OPTIONS)),
+  },
+  {
+    url: "/mocks/web/tolerance/items",
+    method: "get",
+    response: () => createMockResponse(cloneJson(PROJECT_ITEM_OPTIONS)),
+  },
+  {
     url: "/mocks/web/tolerance/getList",
     method: "post",
     response: ({ body }) => {
@@ -358,7 +420,7 @@ const mock = [
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
-      upsertRow(reqBody);
+      upsertRows(reqBody);
       return createMockResponse(true, "success");
     },
   },

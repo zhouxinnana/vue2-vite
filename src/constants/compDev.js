@@ -5,9 +5,11 @@ export const TREE_ROOT_LABEL = "全部";
 export const ComparisonMethodEnum = {
   LABORATORY_IN: "LABORATORY_IN",
   LABORATORY_OUT: "LABORATORY_OUT",
+  SPOT_CHECK: "SPOT_CHECK",
   options: [
     { label: "实验室内", value: "LABORATORY_IN" },
     { label: "实验室间", value: "LABORATORY_OUT" },
+    { label: "抽查比对", value: "SPOT_CHECK" },
   ],
 };
 

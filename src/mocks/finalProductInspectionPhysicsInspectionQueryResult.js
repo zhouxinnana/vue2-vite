@@ -78,27 +78,6 @@ function parseRequestBody(body) {
   return body;
 }
 
-function parseQueryFromUrl(url = "") {
-  const queryIndex = url.indexOf("?");
-  if (queryIndex < 0) return {};
-  const query = new URLSearchParams(url.slice(queryIndex + 1));
-  const result = {};
-  for (const [key, value] of query.entries()) {
-    result[key] = value;
-  }
-  return result;
-}
-
-function parseQueryDTOFromUrl(url = "") {
-  const query = parseQueryFromUrl(url);
-  const result = {};
-  Object.entries(query).forEach(([key, value]) => {
-    if (!key.startsWith("queryDTO.")) return;
-    result[key.slice("queryDTO.".length)] = value;
-  });
-  return result;
-}
-
 function normalizeEntrustedType(value) {
   const text = String(value ?? "");
   if (!text) return "";
@@ -423,13 +402,13 @@ const mock = [
   },
   {
     url: /\/mocks\/web\/heatRollInspectionManuf\/result\/experimentProjectCount\/([^/?]+)\/([^/?]+)(?:\?.*)?$/,
-    method: "get",
-    response: ({ url }) => {
+    method: "post",
+    response: ({ body, url }) => {
       const match = url.match(/experimentProjectCount\/([^/?]+)\/([^/?]+)(?:\?.*)?$/);
       const inspectType = decodeURIComponent(match?.[1] || "");
       const rollType = decodeURIComponent(match?.[2] || "");
-      const rawQueryDTO = parseQueryDTOFromUrl(url);
-      const queryDTO = normalizeQueryPayload(rawQueryDTO);
+      const rawPayload = parseRequestBody(body);
+      const queryDTO = normalizeQueryPayload(rawPayload.queryDTO || rawPayload.payload || rawPayload);
       const filtered = filterRows(
         MOCK_ROWS,
         {

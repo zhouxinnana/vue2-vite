@@ -1,8 +1,5 @@
 import {
   ComparisonMethodEnum,
-  EQUIPMENT_OPTIONS,
-  LABORATORY_OPTIONS,
-  MAINTENANCE_PROJECT_OPTIONS,
   createEmptyDetailRow,
 } from "@/constants/compDev";
 
@@ -34,12 +31,12 @@ export function createDefaultQuery() {
 export function createDefaultDialogForm() {
   return {
     id: "",
-    comparisonMethod: ComparisonMethodEnum.LABORATORY_IN,
+    comparisonMethod: [],
     materialCode: "",
     materialName: "",
     comparisonLabCodes: [],
     comparisonLab: "",
-    testEquipmentCode: "",
+    testEquipmentCodes: [],
     testEquipment: "",
     remark: "",
   };
@@ -73,7 +70,12 @@ export function createQueryColumns(materialOptions = []) {
   ];
 }
 
-export function createDialogTopColumns(materialOptions = []) {
+export function createDialogTopColumns(
+  materialOptions = [],
+  laboratoryOptions = [],
+  equipmentOptions = [],
+  requiredState = {}
+) {
   return [
     {
       fieldEnName: "comparisonMethod",
@@ -82,6 +84,8 @@ export function createDialogTopColumns(materialOptions = []) {
       type: "select",
       required: true,
       attrs: createSelectAttrs(ComparisonMethodEnum.options, {
+        multiple: true,
+        "collapse-tags": true,
         placeholder: "请选择比对类型",
       }),
     },
@@ -101,21 +105,23 @@ export function createDialogTopColumns(materialOptions = []) {
       fieldName: "实验室",
       span: 12,
       type: "select",
-      required: true,
-      attrs: createSelectAttrs(LABORATORY_OPTIONS, {
+      required: !!requiredState.comparisonLabCodes,
+      attrs: createSelectAttrs(laboratoryOptions, {
         multiple: true,
         "collapse-tags": true,
         placeholder: "请选择，支持多选",
       }),
     },
     {
-      fieldEnName: "testEquipmentCode",
+      fieldEnName: "testEquipmentCodes",
       fieldName: "设备",
       span: 12,
       type: "select",
-      required: true,
-      attrs: createSelectAttrs(EQUIPMENT_OPTIONS, {
-        placeholder: "请选择",
+      required: !!requiredState.testEquipmentCodes,
+      attrs: createSelectAttrs(equipmentOptions, {
+        multiple: true,
+        "collapse-tags": true,
+        placeholder: "请选择，支持多选",
       }),
     },
   ];
@@ -220,7 +226,7 @@ export function createExpandTableColumns() {
   ];
 }
 
-export function createDialogDetailColumns(projectOptions = MAINTENANCE_PROJECT_OPTIONS) {
+export function createDialogDetailColumns(projectOptions = []) {
   return [
     {
       fieldEnName: "itemCode",
@@ -241,8 +247,7 @@ export function createDialogDetailColumns(projectOptions = MAINTENANCE_PROJECT_O
       align: "center",
       type: "input",
       attrs: {
-        placeholder: "自动带出",
-        disabled: true,
+        placeholder: "请输入Min",
       },
     },
     {
@@ -252,8 +257,7 @@ export function createDialogDetailColumns(projectOptions = MAINTENANCE_PROJECT_O
       align: "center",
       type: "input",
       attrs: {
-        placeholder: "自动带出",
-        disabled: true,
+        placeholder: "请输入Max",
       },
     },
     {
@@ -287,9 +291,6 @@ export const DialogDetailColumn = createDialogDetailColumns();
 
 export {
   ComparisonMethodEnum,
-  EQUIPMENT_OPTIONS,
-  LABORATORY_OPTIONS,
-  MAINTENANCE_PROJECT_OPTIONS,
   createEmptyDetailRow,
 };
 
@@ -307,8 +308,5 @@ export default {
   DialogTopColumn,
   DialogDetailColumn,
   ComparisonMethodEnum,
-  EQUIPMENT_OPTIONS,
-  LABORATORY_OPTIONS,
-  MAINTENANCE_PROJECT_OPTIONS,
   createEmptyDetailRow,
 };

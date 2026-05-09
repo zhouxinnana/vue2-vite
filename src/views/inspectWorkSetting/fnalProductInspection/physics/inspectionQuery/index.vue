@@ -12,6 +12,20 @@
 
       <div class="query-layout">
         <aside class="left-panel">
+          <el-button-group class="shift-filter" aria-label="班别切换">
+            <el-button
+              v-for="item in shiftTabs"
+              :key="item.value"
+              size="small"
+              class="shift-button"
+              :style="{ width: '60px' }"
+              :type="query.shiftType === item.value ? 'primary' : 'default'"
+              @click="handleShiftTypeChange(item.value)"
+            >
+              {{ item.label }}
+            </el-button>
+          </el-button-group>
+
           <ImcUnderlineTabs
             v-model="experimentProject"
             class="left-tabs"
@@ -98,6 +112,7 @@ import {
   queryColumns,
   resultTableColumns,
   rollingTabs,
+  shiftTabs,
   InspectionTypeEnum,
   RollingTypeEnum,
 } from "./data.js";
@@ -157,6 +172,7 @@ export default {
       queryColumns,
       resultTableColumns,
       rollingTabs,
+      shiftTabs,
       entrustedTypeTabs: inspectionTypeTabs,
       experimentProjectTabs: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
@@ -273,6 +289,12 @@ export default {
       this.pageNum = 1;
       this.refreshContext();
     },
+    handleShiftTypeChange(value) {
+      if (this.query.shiftType === value) return;
+      this.$set(this.query, "shiftType", value);
+      this.pageNum = 1;
+      this.refreshContext();
+    },
     handleEntrustedTypeChange() {
       this.pageNum = 1;
       this.refreshContext({ refreshCount: false });
@@ -326,6 +348,34 @@ export default {
 .left-panel {
   margin-right: 20px;
   flex-shrink: 0;
+}
+
+.shift-filter {
+  display: inline-block;
+  width: 180px;
+  margin-bottom: 12px;
+}
+
+.shift-button {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.shift-filter :deep(.shift-button.el-button--default) {
+  background-color: #f5f7fa;
+  border-color: #dcdfe6;
+  color: #606266;
+}
+
+.shift-filter :deep(.shift-button.el-button--default:hover),
+.shift-filter :deep(.shift-button.el-button--default:focus) {
+  background-color: #ecf5ff;
+  border-color: #b3d8ff;
+  color: #409eff;
+}
+
+.shift-filter :deep(.shift-button.el-button--primary) {
+  color: #fff;
 }
 
 .left-tabs {

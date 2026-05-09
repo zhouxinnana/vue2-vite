@@ -20,6 +20,70 @@ const selectProps = {
   "popper-append-to-body": false,
 };
 
+export const shiftTabs = [
+  { label: "\u767d", value: "DAY" },
+  { label: "\u665a", value: "NIGHT" },
+  { label: "\u5168\u90e8", value: "ALL" },
+];
+
+export function createDefaultQuery() {
+  return {
+    entrustCode: "",
+    grade: "",
+    makeupCode: "",
+    makeNo: "",
+    batchNo: "",
+    coilNo: "",
+    entrustedBy: "",
+    entrustDept: "",
+    experimentType: "",
+    shiftType: "DAY",
+    inspectionTimeRange: [],
+  };
+}
+
+export function normalizeQueryPayload(query = {}) {
+  const {
+    entrustCode,
+    entrustedCode,
+    entrustmentCode,
+    grade,
+    steelGrade,
+    makeupCode,
+    samplePreparationCode,
+    makeNo,
+    makeupNo,
+    batchNo,
+    coilNo,
+    coilNumber,
+    entrustedBy,
+    entrustDept,
+    experimentType,
+    shiftType,
+    inspectionTimeRange,
+    inspectionTimeStart,
+    inspectionTimeEnd,
+  } = query || {};
+
+  const range = Array.isArray(inspectionTimeRange) ? inspectionTimeRange : [];
+  const [rangeStart, rangeEnd] = range;
+
+  return {
+    entrustCode: String(entrustCode ?? entrustedCode ?? entrustmentCode ?? "").trim(),
+    grade: String(grade ?? steelGrade ?? "").trim(),
+    makeupCode: String(makeupCode ?? samplePreparationCode ?? "").trim(),
+    makeNo: String(makeNo ?? makeupNo ?? "").trim(),
+    batchNo: String(batchNo ?? "").trim(),
+    coilNo: String(coilNo ?? coilNumber ?? "").trim(),
+    entrustedBy: String(entrustedBy ?? "").trim(),
+    entrustDept: String(entrustDept ?? "").trim(),
+    experimentType: String(experimentType ?? "").trim(),
+    shiftType: String(shiftType ?? "").trim(),
+    inspectionTimeStart: String(inspectionTimeStart ?? rangeStart ?? "").trim(),
+    inspectionTimeEnd: String(inspectionTimeEnd ?? rangeEnd ?? "").trim(),
+  };
+}
+
 export const rollingTabs = RollingTypeEnum.options;
 
 export const inspectionTypeTabs = InspectionTypeEnum.options;

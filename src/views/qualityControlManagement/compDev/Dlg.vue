@@ -12,7 +12,7 @@
       label-width="90px"
       size="small"
       class="maintenance-form"
-      v-loading="detailLoading"
+      v-loading="detailLoading || optionLoading"
     >
       <el-row :gutter="16">
         <el-col
@@ -155,7 +155,7 @@
 
 <script>
 import { BaseDialog, BaseForm } from "@/mixins";
-import { callWithErrorMsg, makeRequiredRules } from "@/utils";
+import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import {
   createDefaultDialogForm,
   createDialogDetailColumns,
@@ -167,7 +167,11 @@ import {
   formatToleranceText,
 } from "@/constants/compDev";
 import {
+  equipmentOptionsApi,
   itemApi,
+  labOptionsApi,
+  listApi,
+  projectItemOptionsApi,
   saveApi,
 } from "@/api/qualityControlManagement/compDev";
 
@@ -176,10 +180,71 @@ function clonePlain(value) {
 }
 
 function splitTextList(value) {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => String(item || "").trim())
+      .filter(Boolean);
+  }
+
   return String(value || "")
     .split(/[、,，]/)
     .map((item) => item.trim())
     .filter(Boolean);
+}
+
+function normalizeOptions(list = []) {
+  if (!Array.isArray(list)) {
+    return [];
+  }
+
+  return list
+    .map((item) => {
+      const value = item.code ?? item.value ?? item.id ?? item.name ?? item.label;
+      const label = item.name ?? item.label ?? item.projectName ?? item.itemName ?? item.code ?? item.value;
+
+      if (value === undefined || value === null || label === undefined || label === null) {
+        return null;
+      }
+
+      return {
+        ...item,
+        value,
+        label,
+      };
+    })
+    .filter(Boolean);
+}
+
+function resolveOptionLabels(options = [], values = []) {
+  return values.map((value) => {
+    const matched = options.find(
+      (item) => String(item.value) === String(value) || String(item.label) === String(value)
+    );
+    return matched ? matched.label : value;
+  });
+}
+
+function normalizeSelectedValues(options = [], values = []) {
+  return values.map((value) => {
+    const matched = options.find(
+      (item) => String(item.value) === String(value) || String(item.label) === String(value)
+    );
+    return matched ? matched.value : value;
+  });
+}
+
+function buildPairwiseGroups(values = []) {
+  if (values.length <= 1) {
+    return [values];
+  }
+
+  const groups = [];
+  for (let start = 0; start < values.length; start += 1) {
+    for (let end = start + 1; end < values.length; end += 1) {
+      groups.push([values[start], values[end]]);
+    }
+  }
+  return groups;
 }
 
 export default {
@@ -204,13 +269,11 @@ export default {
       form: createDefaultDialogForm(),
       detailRows: [createEmptyDetailRow()],
       detailLoading: false,
+      optionLoading: false,
+      laboratoryOptions: [],
+      equipmentOptions: [],
+      projectOptions: [],
       rowSeq: 0,
-      rules: makeRequiredRules({
-        comparisonMethod: "请选择比对类型",
-        materialCode: "请选择物料名称",
-        comparisonLabCodes: "请选择实验室",
-        testEquipmentCode: "请选择设备",
-      }),
     };
   },
   computed: {
@@ -218,14 +281,47 @@ export default {
       return this.mode === "edit" ? "编辑成分允许偏差" : "新增成分允许偏差";
     },
     topColumns() {
-      return createDialogTopColumns(this.materialOptions);
+      return createDialogTopColumns(this.materialOptions, this.laboratoryOptions, this.equipmentOptions, {
+        comparisonLabCodes: this.requiresLaboratory,
+        testEquipmentCodes: this.requiresEquipment,
+      });
     },
     detailColumns() {
-      return createDialogDetailColumns();
+      return createDialogDetailColumns(this.projectOptions);
     },
-    projectOptions() {
-      const firstColumn = this.detailColumns[0];
-      return Array.isArray(firstColumn?.attrs?.options) ? firstColumn.attrs.options : [];
+    selectedComparisonMethods() {
+      return splitTextList(this.form.comparisonMethod);
+    },
+    requiresLaboratory() {
+      return this.selectedComparisonMethods.includes(ComparisonMethodEnum.LABORATORY_OUT);
+    },
+    requiresEquipment() {
+      return this.selectedComparisonMethods.includes(ComparisonMethodEnum.LABORATORY_IN);
+    },
+    rules() {
+      const requiredArray = (message, shouldValidate = true) => ({
+        validator: (rule, value, callback) => {
+          if (!shouldValidate) {
+            callback();
+            return;
+          }
+
+          if (!Array.isArray(value) || !value.length) {
+            callback(new Error(message));
+            return;
+          }
+
+          callback();
+        },
+        trigger: "change",
+      });
+
+      return {
+        comparisonMethod: [requiredArray("请选择比对类型")],
+        materialCode: [{ required: true, message: "请选择物料名称", trigger: "change" }],
+        comparisonLabCodes: [requiredArray("请选择实验室", this.requiresLaboratory)],
+        testEquipmentCodes: [requiredArray("请选择设备", this.requiresEquipment)],
+      };
     },
   },
   methods: {
@@ -249,7 +345,7 @@ export default {
       }
 
       if (record.comparisonMethod) {
-        nextForm.comparisonMethod = record.comparisonMethod;
+        nextForm.comparisonMethod = splitTextList(record.comparisonMethod);
       }
 
       if (record.comparisonLab) {
@@ -258,7 +354,7 @@ export default {
       }
 
       if (record.testEquipment) {
-        nextForm.testEquipmentCode = record.testEquipment;
+        nextForm.testEquipmentCodes = splitTextList(record.testEquipment);
         nextForm.testEquipment = record.testEquipment;
       }
 
@@ -268,12 +364,12 @@ export default {
 
       if (this.mode === "edit" && this.record) {
         nextForm.id = this.record.id || "";
-        nextForm.comparisonMethod = this.record.comparisonMethod || ComparisonMethodEnum.LABORATORY_IN;
+        nextForm.comparisonMethod = splitTextList(this.record.comparisonMethod);
         nextForm.materialCode = this.record.materialCode || "";
         nextForm.materialName = this.resolveMaterialLabel(nextForm.materialCode) || this.record.materialName || "";
         nextForm.comparisonLabCodes = splitTextList(this.record.comparisonLab);
         nextForm.comparisonLab = this.record.comparisonLab || "";
-        nextForm.testEquipmentCode = this.record.testEquipment || "";
+        nextForm.testEquipmentCodes = splitTextList(this.record.testEquipment);
         nextForm.testEquipment = this.record.testEquipment || "";
         nextForm.remark = this.record.remark || "";
       }
@@ -299,7 +395,7 @@ export default {
 
       this.detailLoading = true;
       try {
-    await callWithErrorMsg(itemApi, this.record.id, (data) => {
+        await callWithErrorMsg(itemApi, this.record.id, (data) => {
           const rows = Array.isArray(data) ? data : [];
           const normalizedRows = rows.map((row, index) => this.normalizeDetailRow(row, index));
           this.detailRows = normalizedRows.length ? normalizedRows : [this.createDetailRow()];
@@ -308,8 +404,44 @@ export default {
         this.detailLoading = false;
       }
     },
-    onShow() {
+    async loadSelectOptions() {
+      this.optionLoading = true;
+      try {
+        const fetchOptions = (api) =>
+          new Promise((resolve) => {
+            callWithErrorMsg(api, {
+              success: (data) => resolve(normalizeOptions(data)),
+              fail: () => resolve([]),
+            }).catch(() => resolve([]));
+          });
+
+        const [laboratoryOptions, equipmentOptions, projectOptions] = await Promise.all([
+          fetchOptions(labOptionsApi),
+          fetchOptions(equipmentOptionsApi),
+          fetchOptions(projectItemOptionsApi),
+        ]);
+
+        this.laboratoryOptions = laboratoryOptions;
+        this.equipmentOptions = equipmentOptions;
+        this.projectOptions = projectOptions;
+        this.normalizeSelectionValues();
+      } finally {
+        this.optionLoading = false;
+      }
+    },
+    normalizeSelectionValues() {
+      this.form.comparisonLabCodes = normalizeSelectedValues(
+        this.laboratoryOptions,
+        splitTextList(this.form.comparisonLabCodes)
+      );
+      this.form.testEquipmentCodes = normalizeSelectedValues(
+        this.equipmentOptions,
+        splitTextList(this.form.testEquipmentCodes)
+      );
+    },
+    async onShow() {
       this.resetForm();
+      await this.loadSelectOptions();
       this.$nextTick(() => {
         this.$refs.form && this.$refs.form.clearValidate();
       });
@@ -324,11 +456,17 @@ export default {
       }
 
       if (column.fieldEnName === "comparisonLabCodes") {
-        this.form.comparisonLab = Array.isArray(value) ? value.join("、") : "";
+        this.form.comparisonLab = resolveOptionLabels(this.laboratoryOptions, splitTextList(value)).join("、");
       }
 
-      if (column.fieldEnName === "testEquipmentCode") {
-        this.form.testEquipment = value || "";
+      if (column.fieldEnName === "testEquipmentCodes") {
+        this.form.testEquipment = resolveOptionLabels(this.equipmentOptions, splitTextList(value)).join("、");
+      }
+
+      if (column.fieldEnName === "comparisonMethod") {
+        this.$nextTick(() => {
+          this.$refs.form && this.$refs.form.clearValidate(["comparisonLabCodes", "testEquipmentCodes"]);
+        });
       }
     },
     handleProjectChange(row, value) {
@@ -345,8 +483,8 @@ export default {
       }
 
       row.itemName = matched.itemName || matched.label || "";
-      row.minValue = matched.minValue || "";
-      row.maxValue = matched.maxValue || "";
+      row.minValue = "";
+      row.maxValue = "";
       row.upperDeviation = matched.upperDeviation || "";
       row.lowerDeviation = matched.lowerDeviation || "";
       row.tolerance = formatToleranceText(matched);
@@ -399,6 +537,7 @@ export default {
       return true;
     },
     buildSavePayload() {
+      const comparisonMethods = this.selectedComparisonMethods;
       const materialName = this.resolveMaterialLabel(this.form.materialCode) || this.form.materialName || "";
       const detailRows = this.detailRows.map((row) => ({
         itemCode: row.itemCode,
@@ -409,28 +548,101 @@ export default {
         lowerDeviation: row.lowerDeviation,
         tolerance: row.tolerance || formatToleranceText(row),
       }));
+      const labValues = splitTextList(this.form.comparisonLabCodes);
+      const equipmentValues = splitTextList(this.form.testEquipmentCodes);
+      const labGroups = comparisonMethods.includes(ComparisonMethodEnum.LABORATORY_OUT)
+        ? buildPairwiseGroups(labValues)
+        : [labValues];
+      const equipmentText = resolveOptionLabels(this.equipmentOptions, equipmentValues).join("、");
 
-      return {
+      const basePayload = {
         ...clonePlain(this.form),
         materialName,
-        comparisonLab: Array.isArray(this.form.comparisonLabCodes)
-          ? this.form.comparisonLabCodes.join("、")
-          : this.form.comparisonLab || "",
-        testEquipment: this.form.testEquipmentCode || this.form.testEquipment || "",
+        comparisonMethod: comparisonMethods.join(","),
+        testEquipment: equipmentText,
         item: detailRows,
       };
+
+      delete basePayload.comparisonLabCodes;
+      delete basePayload.testEquipmentCodes;
+
+      return labGroups.map((group) => ({
+        ...basePayload,
+        comparisonLab: resolveOptionLabels(this.laboratoryOptions, group).join("、"),
+      }));
+    },
+    async hasLaboratoryOutPlan() {
+      const query = {
+        pageNum: 1,
+        pageSize: 1,
+      };
+
+      return new Promise((resolve) => {
+        callWithErrorMsg(
+          listApi,
+          makePagerQuery(query, {
+            materialCode: this.form.materialCode,
+            comparisonMethod: ComparisonMethodEnum.LABORATORY_OUT,
+          }),
+          {
+            success: (data) => {
+              const rows = Array.isArray(data?.list)
+                ? data.list
+                : Array.isArray(data?.records)
+                ? data.records
+                : [];
+              const count = Number(data?.count ?? data?.total ?? rows.length);
+              const matched = rows.some((row) =>
+                splitTextList(row.comparisonMethod).includes(ComparisonMethodEnum.LABORATORY_OUT)
+              );
+              resolve(count > 0 || matched);
+            },
+            fail: () => resolve(false),
+          }
+        ).catch(() => resolve(false));
+      });
+    },
+    async validateComparisonPlan() {
+      const methods = this.selectedComparisonMethods;
+      const onlySpotCheck = methods.length === 1 && methods.includes(ComparisonMethodEnum.SPOT_CHECK);
+
+      if (this.mode !== "add" || !onlySpotCheck || !this.form.materialCode) {
+        return true;
+      }
+
+      const exists = await this.hasLaboratoryOutPlan();
+      if (exists) {
+        this.$message.warning("该物料已配置实验室间比对计划，不允许单独新增抽查比对计划");
+        return false;
+      }
+
+      return true;
+    },
+    async saveOnePayload(payload) {
+      return new Promise((resolve, reject) => {
+        callWithErrorMsg(saveApi, payload, {
+          success: () => resolve(),
+          fail: (error) => reject(error),
+        }).catch(reject);
+      });
     },
     async doSave() {
       if (!this.validateDetailRows()) {
         return;
       }
 
-      const payload = this.buildSavePayload();
-      await callWithErrorMsg(saveApi, payload, () => {
-        this.$message.success(this.mode === "edit" ? "编辑成功" : "新增成功");
-        this.$emit("success");
-        this.handleClose();
-      });
+      if (!(await this.validateComparisonPlan())) {
+        return;
+      }
+
+      const payloads = this.buildSavePayload();
+      for (const payload of payloads) {
+        await this.saveOnePayload(payload);
+      }
+
+      this.$message.success(this.mode === "edit" ? "编辑成功" : "新增成功");
+      this.$emit("success");
+      this.handleClose();
     },
   },
 };

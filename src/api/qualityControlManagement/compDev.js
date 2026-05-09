@@ -57,6 +57,27 @@ export function treeApi() {
   return http.get(resolveTolerancePath(`${BASE_PATH}/materialsTree`));
 }
 
+/**
+ * 成分允许偏差 - 实验室下拉
+ */
+export function labOptionsApi() {
+  return http.get(resolveTolerancePath(`${BASE_PATH}/labs`));
+}
+
+/**
+ * 成分允许偏差 - 设备下拉
+ */
+export function equipmentOptionsApi() {
+  return http.get(resolveTolerancePath(`${BASE_PATH}/equipment`));
+}
+
+/**
+ * 成分允许偏差 - 项目名称下拉
+ */
+export function projectItemOptionsApi() {
+  return http.get(resolveTolerancePath(`${BASE_PATH}/items`));
+}
+
 export default {
   listApi,
   itemApi,
@@ -65,4 +86,7 @@ export default {
   expApi,
   matApi,
   treeApi,
+  labOptionsApi,
+  equipmentOptionsApi,
+  projectItemOptionsApi,
 };

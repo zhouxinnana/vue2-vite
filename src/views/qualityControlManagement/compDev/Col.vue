@@ -65,6 +65,22 @@ export default {
         return value;
       }
 
+      const values = Array.isArray(value)
+        ? value
+        : String(value)
+            .split(/[、,，]/)
+            .map((item) => item.trim())
+            .filter(Boolean);
+
+      if (values.length > 1) {
+        return values
+          .map((itemValue) => {
+            const matched = options.find((item) => String(item.value) === String(itemValue));
+            return matched ? matched.label : itemValue;
+          })
+          .join("、");
+      }
+
       const matched = options.find((item) => String(item.value) === String(value));
       return matched ? matched.label : value;
     },

@@ -1,3 +1,9 @@
+import {
+  createDefaultQuery,
+  normalizeQueryPayload,
+  shiftTabs,
+} from "../../../../../../constants/fnalProductInspectionPhysicsInspectionQuery";
+
 const selectProps = {
   props: {
     value: "value",
@@ -7,6 +13,11 @@ const selectProps = {
 };
 
 export { selectProps };
+export {
+  createDefaultQuery,
+  normalizeQueryPayload,
+  shiftTabs,
+};
 
 export const RollingTypeEnum = {
   HOT_ROLLING: "0",
@@ -175,11 +186,6 @@ export const SamplePositionThicknessEnum = {
 export const rollingTabs = RollingTypeEnum.options;
 export const sampleTabs = InspectionTypeEnum.options;
 export const inspectionTypeTabs = InspectionTypeEnum.options;
-export const shiftTabs = [
-  { label: "白", value: "DAY" },
-  { label: "晚", value: "NIGHT" },
-  { label: "全部", value: "ALL" },
-];
 export const projectTabs = [
   { label: "拉伸", value: "TENSILE" },
   { label: "冲击", value: "IMPACT" },
@@ -188,66 +194,11 @@ export const projectTabs = [
 ];
 export const experimentProjectTabs = ExperimentProjectEnum.options;
 
-export function createDefaultQuery() {
-  return {
-    entrustCode: "",
-    grade: "",
-    makeupCode: "",
-    makeNo: "",
-    batchNo: "",
-    coilNo: "",
-    entrustedBy: "",
-    entrustDept: "",
-    experimentType: "",
-    inspectionTimeRange: [],
-  };
-}
-
 export function createProjectCountMap() {
   return experimentProjectTabs.reduce((acc, item) => {
     acc[item.value] = 0;
     return acc;
   }, {});
-}
-
-export function normalizeQueryPayload(query = {}) {
-  const {
-    entrustCode,
-    entrustedCode,
-    entrustmentCode,
-    grade,
-    steelGrade,
-    makeupCode,
-    samplePreparationCode,
-    makeNo,
-    makeupNo,
-    batchNo,
-    coilNo,
-    coilNumber,
-    entrustedBy,
-    entrustDept,
-    experimentType,
-    inspectionTimeRange,
-    inspectionTimeStart,
-    inspectionTimeEnd,
-  } = query || {};
-
-  const range = Array.isArray(inspectionTimeRange) ? inspectionTimeRange : [];
-  const [rangeStart, rangeEnd] = range;
-
-  return {
-    entrustCode: String(entrustCode ?? entrustedCode ?? entrustmentCode ?? "").trim(),
-    grade: String(grade ?? steelGrade ?? "").trim(),
-    makeupCode: String(makeupCode ?? samplePreparationCode ?? "").trim(),
-    makeNo: String(makeNo ?? makeupNo ?? "").trim(),
-    batchNo: String(batchNo ?? "").trim(),
-    coilNo: String(coilNo ?? coilNumber ?? "").trim(),
-    entrustedBy: String(entrustedBy ?? "").trim(),
-    entrustDept: String(entrustDept ?? "").trim(),
-    experimentType: String(experimentType ?? "").trim(),
-    inspectionTimeStart: String(inspectionTimeStart ?? rangeStart ?? "").trim(),
-    inspectionTimeEnd: String(inspectionTimeEnd ?? rangeEnd ?? "").trim(),
-  };
 }
 
 export default {

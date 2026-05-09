@@ -10,16 +10,6 @@ function encodePathValue(value) {
   return encodeURIComponent(String(value ?? ""));
 }
 
-function toQueryDTOParams(queryDTO = {}) {
-  const params = new URLSearchParams();
-  Object.entries(queryDTO || {}).forEach(([key, value]) => {
-    if (value === "" || value === null || value === undefined) return;
-    if (Array.isArray(value)) return;
-    params.append(`queryDTO.${key}`, String(value));
-  });
-  return params.toString();
-}
-
 /**
  * 热轧结果查询 - 分页查询
  */
@@ -46,11 +36,9 @@ export function getPhysicsInspectionResultHistoryListApi(rollType, id) {
 /**
  * 热轧结果查询 - 左侧项目数量
  */
-export function getPhysicsInspectionExperimentProjectCountApi(inspectType, rollType, queryDTO = {}) {
-  const queryString = toQueryDTOParams(queryDTO);
+export function getPhysicsInspectionExperimentProjectCountApi(inspectType, rollType, data = {}) {
   const basePath = `/web/heatRollInspectionManuf/result/experimentProjectCount/${encodePathValue(inspectType)}/${encodePathValue(rollType)}`;
-  const nextPath = queryString ? `${basePath}?${queryString}` : basePath;
-  return http.get(resolveInspectionQueryPath(nextPath));
+  return http.post(resolveInspectionQueryPath(basePath), data);
 }
 
 /**
