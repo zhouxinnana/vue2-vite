@@ -318,12 +318,17 @@ export default {
         : this.dialogMode === "edit"
         ? updateShiftHandoverApi
         : createShiftHandoverApi;
-      const requestData = isTakeover
-        ? this.dialogRecordId
-        : serializeShiftForm({
+      let requestData = this.dialogRecordId;
+
+      if (!isTakeover) {
+        requestData = {
+          ...serializeShiftForm({
             ...payload,
             id: this.dialogRecordId || payload.id || "",
-          });
+          }),
+        };
+        delete requestData.details;
+      }
 
       return callWithErrorMsg(requestFn, requestData, async () => {
         if (isTakeover) {

@@ -13,14 +13,12 @@ const selectProps = {
 };
 
 const handoverGroupOptions = [
-  { label: "全部", value: "" },
   { label: "一班组", value: "一班组" },
   { label: "二班组", value: "二班组" },
   { label: "三班组", value: "三班组" },
 ];
 
 const inspectionShiftOptions = [
-  { label: "全部", value: "" },
   { label: "早班", value: "早班" },
   { label: "中班", value: "中班" },
   { label: "晚班", value: "晚班" },
