@@ -326,11 +326,17 @@ export default {
           id: this.dialogRecordId || payload.id || "",
         });
         const { id, name, detailDTOList } = serializedData;
-        requestData = {
-          id,
-          name,
-          detailDTOList,
-        };
+        requestData =
+          this.dialogMode === "edit"
+            ? {
+                id: this.dialogRecordId || id || payload.id || "",
+                name,
+                detailDTOList,
+              }
+            : {
+                name,
+                detailDTOList,
+              };
       }
 
       return callWithErrorMsg(requestFn, requestData, async () => {
