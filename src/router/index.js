@@ -155,6 +155,14 @@ const demoPageRoutes = [
     },
   },
   {
+    path: "demo/globe-demo",
+    name: "GlobeDemo",
+    component: () => import("../views/pages/GlobeDemo.vue"),
+    meta: {
+      title: "3D地球可视化",
+    },
+  },
+  {
     path: "demo/underline-tabs-demo",
     name: "UnderlineTabsDemo",
     component: () => import("../views/UnderlineTabsDemo/index.vue"),
