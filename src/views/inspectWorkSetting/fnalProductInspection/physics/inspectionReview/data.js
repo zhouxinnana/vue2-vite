@@ -5,21 +5,9 @@ export const formData = [
     isHide: false,
     type: "input",
   },
-  {
-    fieldEnName: "grade",
-    fieldName: "钢种牌号",
-    isHide: false,
-    type: "input",
-  },
-  {
-    fieldEnName: "experimentType",
-    fieldName: "试验种类",
-    isHide: false,
-    type: "input",
-  },
-  {
-    fieldEnName: "makeupCode",
-    fieldName: "制样编码",
+    {
+    fieldEnName: "batchNo",
+    fieldName: "批次号",
     isHide: false,
     type: "input",
   },
@@ -30,13 +18,19 @@ export const formData = [
     type: "input",
   },
   {
-    fieldEnName: "steelGrade",
+    fieldEnName: "makeupCode",
+    fieldName: "制样编码",
+    isHide: false,
+    type: "input",
+  },
+  {
+    fieldEnName: "grade",
     fieldName: "炼钢牌号",
     isHide: false,
     type: "input",
   },
   {
-    fieldEnName: "testCategory",
+    fieldEnName: "experimentType",
     fieldName: "试验种类",
     isHide: false,
     type: "input",

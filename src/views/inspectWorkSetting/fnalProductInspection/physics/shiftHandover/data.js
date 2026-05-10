@@ -4,31 +4,14 @@ import {
   RawShiftTakeoverStatusEnum,
 } from "@/utils/constants";
 
-const selectProps = {
-  props: {
-    value: "value",
-    label: "label",
-  },
-  "popper-append-to-body": false,
-};
-
-const handoverGroupOptions = [
-  { label: "一班组", value: "一班组" },
-  { label: "二班组", value: "二班组" },
-  { label: "三班组", value: "三班组" },
-];
-
-const inspectionShiftOptions = [
-  { label: "早班", value: "早班" },
-  { label: "中班", value: "中班" },
-  { label: "晚班", value: "晚班" },
-];
-
+// 新增记录时默认回填当前时间
 const defaultHandoverTime = () => dayjs().format("YYYY-MM-DD HH:mm:ss");
 
+// 生成临时行 id，供前端新增/复制明细时使用
 const createTempId = (prefix = "shift") =>
   `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
+// 页面顶部的查询条件配置，由 customSearchForm 统一渲染
 export const searchColumns = [
   {
     fieldEnName: "handoverTime",
@@ -47,20 +30,13 @@ export const searchColumns = [
   {
     fieldEnName: "inspectionGroup",
     fieldName: "检验班组",
-    type: "select",
-    attrs: {
-      ...selectProps,
-      options: handoverGroupOptions,
-    },
+    type: "input",
+   
   },
   {
     fieldEnName: "inspectionShift",
     fieldName: "检验班次",
-    type: "select",
-    attrs: {
-      ...selectProps,
-      options: inspectionShiftOptions,
-    },
+    type: "input",
   },
   {
     fieldEnName: "handoverPersonName",
@@ -72,6 +48,7 @@ export const searchColumns = [
   },
 ];
 
+// 主表列配置：交班信息 + 接班信息 两个分组
 export const mainTableColumns = [
   {
     fieldEnName: "handoverGroup",
@@ -137,6 +114,7 @@ export const mainTableColumns = [
   },
 ];
 
+// 明细表列配置：明细内容、完成时间和状态
 export const detailTableColumns = [
   {
     fieldEnName: "handoverDetail",
@@ -160,6 +138,7 @@ export const detailTableColumns = [
   },
 ];
 
+// 创建一条可编辑的明细行，默认带有临时 id 和未接班状态
 export function createDetailRow(overrides = {}) {
   const row = {
     id: createTempId("detail"),
@@ -181,6 +160,7 @@ export function createDetailRow(overrides = {}) {
   };
 }
 
+// 复制一条明细时使用，保持内容一致，但视为新的临时记录
 export function cloneDetailRow(detail = {}, overrides = {}) {
   const merged = {
     ...detail,
@@ -196,6 +176,7 @@ export function cloneDetailRow(detail = {}, overrides = {}) {
   });
 }
 
+// 将接口返回的明细数组归一成页面所需结构
 export function normalizeDetailRows(rows = [], shiftId = "") {
   if (!Array.isArray(rows)) {
     return [];
@@ -218,6 +199,7 @@ export function normalizeDetailRows(rows = [], shiftId = "") {
   );
 }
 
+// 空表单默认值，新增交班时直接复用
 export function emptyShiftForm() {
   const details = [createDetailRow(), createDetailRow()];
 
@@ -240,6 +222,7 @@ export function emptyShiftForm() {
   };
 }
 
+// 将列表接口返回的一条交班记录归一成表格可直接展示的字段
 export function normalizeShiftRow(row = {}) {
   const name = row.name || row.handoverName || row.handoverContent || "";
 
@@ -260,6 +243,7 @@ export function normalizeShiftRow(row = {}) {
   };
 }
 
+// 打开弹窗时使用：把主表记录和明细拼成完整表单数据
 export function buildShiftForm(row = {}, detailRows = []) {
   if (!row || !Object.keys(row).length) {
     return emptyShiftForm();
@@ -289,6 +273,7 @@ export function buildShiftForm(row = {}, detailRows = []) {
   };
 }
 
+// 提交接口前序列化：把页面表单转换成后端需要的 payload
 export function serializeShiftForm(form = {}) {
   const normalized = buildShiftForm(form, form.detailDTOList || form.details);
   const rows = Array.isArray(normalized.detailDTOList) && normalized.detailDTOList.length

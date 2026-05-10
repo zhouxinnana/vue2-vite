@@ -85,22 +85,3 @@ export function revokeShiftHandoverDetailApi(detailId) {
     )
   );
 }
-
-export function createOrUpdateShiftHandoverApi(data) {
-  if (data && data.id) {
-    return updateShiftHandoverApi(data);
-  }
-  return createShiftHandoverApi(data);
-}
-
-export default {
-  getShiftHandoverListApi,
-  createShiftHandoverApi,
-  updateShiftHandoverApi,
-  getShiftHandoverDetailApi,
-  takeoverShiftHandoverApi,
-  getHandoverRemindFlagApi,
-  completeShiftHandoverDetailApi,
-  revokeShiftHandoverDetailApi,
-  createOrUpdateShiftHandoverApi,
-};
