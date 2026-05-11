@@ -1,0 +1,188 @@
+<template>
+  <imc-main-container class="role-management-page">
+    <customSearchForm
+      v-model="query"
+      class="query-form"
+      :columns="searchColumns"
+      @search="handleSearch"
+      @reset="handleReset"
+    />
+
+    <div class="toolbar-row">
+      <el-button type="primary" plain icon="el-icon-plus" @click="handleAdd">
+        新增角色
+      </el-button>
+
+      <el-button
+        circle
+        plain
+        size="mini"
+        icon="el-icon-refresh"
+        @click="handleRefresh"
+      />
+    </div>
+
+    <imc-table class="main-table" :data="tableData" row-key="id" useIndex border height="auto">
+      <Col
+        v-for="column in tableColumns"
+        :key="column.prop"
+        :column="column"
+      />
+
+      <el-table-column label="操作" width="140" align="center" fixed="right">
+        <template slot-scope="{ row }">
+          <el-button type="text" size="small" @click.stop="handleEdit(row)">
+            编辑
+          </el-button>
+          <span class="action-split">|</span>
+          <el-button
+            type="text"
+            size="small"
+            class="danger-action"
+            @click.stop="handleDelete(row)"
+          >
+            删除
+          </el-button>
+        </template>
+      </el-table-column>
+    </imc-table>
+
+    <div class="pagination-row">
+      <imc-pagination :page-sizes="[10, 15, 20, 50, 100]" />
+    </div>
+
+    <Dlg
+      :visible.sync="dialogVisible"
+      :mode="dialogMode"
+      :data="dialogRecord"
+      @success="handleDialogSuccess"
+    />
+  </imc-main-container>
+</template>
+
+<script>
+import { BasePager } from "@/mixins";
+import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
+import customSearchForm from "@/components/custom/custom-search-form/index.vue";
+import {
+  createDefaultRoleForm,
+  createDefaultRoleQuery,
+} from "@/constants/roleManagement";
+import {
+  createSearchColumns,
+  createTableColumns,
+} from "./data";
+import Col from "./Col.vue";
+import Dlg from "./Dlg.vue";
+import {
+  deleteRoleApi,
+  getRoleListApi,
+} from "@/api/systemManagement/roleManagement";
+
+function clonePlain(value) {
+  return JSON.parse(JSON.stringify(value ?? {}));
+}
+
+export default {
+  name: "RoleManagement",
+  components: {
+    customSearchForm,
+    Col,
+    Dlg,
+  },
+  mixins: [BasePager],
+  data() {
+    return {
+      query: createDefaultRoleQuery(),
+      searchColumns: createSearchColumns(),
+      tableColumns: createTableColumns(),
+      dialogVisible: false,
+      dialogMode: "add",
+      dialogRecord: createDefaultRoleForm(),
+    };
+  },
+  mounted() {
+    this.updateTable();
+  },
+  methods: {
+    handleReset() {
+      this.query = createDefaultRoleQuery();
+      this.$handleCurrentChange(1);
+    },
+    handleAdd() {
+      this.dialogMode = "add";
+      this.dialogRecord = createDefaultRoleForm();
+      this.dialogVisible = true;
+    },
+    handleEdit(row) {
+      this.dialogMode = "edit";
+      this.dialogRecord = clonePlain(row);
+      this.dialogVisible = true;
+    },
+    async handleDelete(row) {
+      await confirm(
+        `确认删除角色为「${row.roleName}」吗？`,
+        () =>
+          callWithErrorMsg(deleteRoleApi, row.id, () => {
+            this.$message.success("删除成功");
+            this.updateTable();
+          }),
+        {
+          title: "删除确认",
+          type: "warning",
+          confirmButtonText: "确定",
+          cancelButtonText: "取消",
+        }
+      );
+    },
+    handleDialogSuccess() {
+      this.updateTable();
+    },
+    handleRefresh() {
+      this.updateTable();
+    },
+    async getTableData() {
+      const payload = makePagerQuery(this, this.query);
+      await callWithErrorMsg(getRoleListApi, payload, (data) => {
+        const list = Array.isArray(data?.list) ? data.list : [];
+        this.tableData = list;
+        this.total = Number(data?.count || 0);
+      });
+    },
+  },
+};
+</script>
+
+<style scoped lang="scss">
+.role-management-page {
+  min-width: 0;
+}
+
+.query-form {
+  margin-bottom: 12px;
+}
+
+.toolbar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.pagination-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.action-split {
+  display: inline-block;
+  margin: 0 6px;
+  color: #dcdfe6;
+}
+
+.danger-action {
+  color: #f56c6c;
+}
+</style>

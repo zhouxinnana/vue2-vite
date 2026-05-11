@@ -1,7 +1,8 @@
----
+***
+
 name: "api-development-helper"
 description: "API 开发助手。当用户需要创建、调试、分析 API 模块，生成 mock 数据，或需要遵循项目 API 规范时使用。"
----
+--------------------------------------------------------------------------
 
 # API 开发助手
 
@@ -10,7 +11,9 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 ## 核心功能
 
 ### 1. API 模块生成
+
 根据业务需求自动生成符合项目规范的 API 文件，包括：
+
 - 标准 CRUD 操作（列表、详情、保存、删除）
 - 批量操作
 - 下拉选项和数据查询
@@ -18,7 +21,9 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 - 导出功能
 
 ### 2. Mock 数据生成
+
 为 API 生成配套的 mock 数据，支持：
+
 - 分页列表查询
 - 复杂查询条件过滤
 - 详情查询
@@ -27,7 +32,9 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 - 多表关联数据
 
 ### 3. API 规范检查
+
 验证 API 命名、结构、路径是否符合项目约定：
+
 - 函数命名：`get...ListApi`、`get...DetailApi`、`saveApi`、`delApi`、`batch...Api`
 - 路径规范：`/web/{domain}/{module}/{operation}`
 - Mock 开关和路径解析
@@ -40,43 +47,40 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 1. **确定业务域和模块名**
    - 业务域：`baseLabManagement`、`inspectWorkSetting`、`qualityControlManagement`、`systemManagement`
    - 模块名：按功能命名，如 `compDev`、`dailyTasks`、`createSample`
-
 2. **设计 API 端点**
    - 基础路径：`/web/{业务域}/{模块}`
    - 示例：`/web/tolerance/getList`
-
 3. **创建 API 文件**
    ```javascript
    import http from "@/http";
-   
+
    const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? "false").toLowerCase() === "true";
    const BASE_PATH = "/web/your-module";
-   
+
    function resolveYourModulePath(path) {
      return USE_MOCK ? `/mocks${path}` : path;
    }
-   
+
    // 列表查询
    export function listApi(data) {
      return http.post(resolveYourModulePath(`${BASE_PATH}/getList`), data);
    }
-   
+
    // 详情查询
    export function detailApi(id) {
      return http.get(resolveYourModulePath(`${BASE_PATH}/getItem/${id}`));
    }
-   
+
    // 保存
    export function saveApi(data) {
      return http.post(resolveYourModulePath(`${BASE_PATH}/save`), data);
    }
-   
+
    // 删除
    export function delApi(id) {
      return http.delete(resolveYourModulePath(`${BASE_PATH}/delete/${id}`));
    }
    ```
-
 4. **创建配套 Mock**
    - 文件路径：`src/mocks/{module}.js`
    - 包含数据存储、分页、过滤逻辑
@@ -87,12 +91,10 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 1. **查找现有模块**
    - 路径：`src/api/{domain}/{module}/` 或 `src/api/{domain}/{module}/{subfeature}.js`
    - 参考：`src/api/qualityControlManagement/compDev.js`
-
 2. **添加新接口**
    - 遵循命名规范
    - 使用 `resolve...Path()` 包装路径
    - 导出为独立函数
-
 3. **同步 Mock 数据**
    - 在对应的 mock 文件中添加处理函数
    - 保持 API 和 Mock 路径一致
@@ -100,6 +102,7 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 ## 常用模式
 
 ### 分页查询模式
+
 ```javascript
 // API
 export function getListApi(data) {
@@ -126,6 +129,7 @@ response: ({ body }) => {
 ```
 
 ### 批量操作模式
+
 ```javascript
 // 批量退回
 export function batchReturnApi(data) {
@@ -149,6 +153,7 @@ function normalizeIds(data) {
 ```
 
 ### 树形结构模式
+
 ```javascript
 // Mock 树形数据
 const TREE_DATA = [
@@ -177,6 +182,7 @@ function flattenTree(nodes, result = []) {
 ```
 
 ### 下拉选项模式
+
 ```javascript
 // 静态选项
 const STATUS_OPTIONS = [
@@ -201,6 +207,7 @@ export function statusOptionsApi() {
 ## Mock 响应规范
 
 ### 标准响应结构
+
 ```javascript
 function createMockResponse(data = {}, message = "success") {
   return {
@@ -216,6 +223,7 @@ function createMockResponse(data = {}, message = "success") {
 ```
 
 ### 带延迟的 Mock
+
 ```javascript
 import { withMockDelay } from "./delay";
 
@@ -230,6 +238,7 @@ export default mock;
 ## 错误处理约定
 
 ### 页面层调用
+
 ```javascript
 import { callWithErrorMsg } from "@/utils/httpHandling";
 
@@ -244,6 +253,7 @@ async function fetchList() {
 ```
 
 ### 请求参数规范化
+
 ```javascript
 // 分页参数
 function makePagerQuery(payload, current = 1, size = 15) {
@@ -291,6 +301,7 @@ src/
 ## 参考文档
 
 详细示例和模式请查看：
+
 - `references/api-patterns.md` - API 模式和最佳实践
 - `references/mock-patterns.md` - Mock 数据生成模式
 - `references/project-map.md` - 项目结构映射
@@ -305,3 +316,4 @@ src/
 - 检查 API 命名和规范
 - 调试 API 请求问题
 - 理解项目 API 结构
+

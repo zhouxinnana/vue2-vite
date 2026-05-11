@@ -6,10 +6,12 @@ export const ComparisonMethodEnum = {
   LABORATORY_IN: "LABORATORY_IN",
   LABORATORY_OUT: "LABORATORY_OUT",
   SPOT_CHECK: "SPOT_CHECK",
+  LABORATORY_IN_SPOT_CHECK: "LABORATORY_IN_SPOT_CHECK",
   options: [
     { label: "实验室内", value: "LABORATORY_IN" },
     { label: "实验室间", value: "LABORATORY_OUT" },
     { label: "抽查比对", value: "SPOT_CHECK" },
+    { label: "实验室间,抽查比对", value: "LABORATORY_IN_SPOT_CHECK" },
   ],
 };
 
