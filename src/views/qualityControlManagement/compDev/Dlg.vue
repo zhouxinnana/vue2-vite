@@ -304,13 +304,13 @@ export default {
       return rows;
     },
     selectedComparisonMethods() {
-      return splitTextList(this.form.comparisonMethod);
+      return this.form.comparisonMethod;
     },
     requiresLaboratory() {
-      return this.selectedComparisonMethods.includes(ComparisonMethodEnum.LABORATORY_OUT);
+      return this.form.comparisonMethod === ComparisonMethodEnum.LABORATORY_OUT;
     },
     requiresEquipment() {
-      return this.selectedComparisonMethods.includes(ComparisonMethodEnum.LABORATORY_IN);
+      return this.form.comparisonMethod === ComparisonMethodEnum.LABORATORY_IN;
     },
     rules() {
       const requiredArray = (message, shouldValidate = true) => ({
@@ -330,8 +330,25 @@ export default {
         trigger: "change",
       });
 
+      const requiredValue = (message, shouldValidate = true) => ({
+        validator: (rule, value, callback) => {
+          if (!shouldValidate) {
+            callback();
+            return;
+          }
+
+          if (!value) {
+            callback(new Error(message));
+            return;
+          }
+
+          callback();
+        },
+        trigger: "change",
+      });
+
       return {
-        comparisonMethod: [requiredArray("请选择比对类型")],
+        comparisonMethod: [requiredValue("请选择比对类型")],
         materialCode: [{ required: true, message: "请选择物料名称", trigger: "change" }],
         comparisonLabCodes: [requiredArray("请选择实验室", this.requiresLaboratory)],
         testEquipmentCodes: [requiredArray("请选择设备", this.requiresEquipment)],
@@ -359,7 +376,7 @@ export default {
       }
 
       if (record.comparisonMethod) {
-        nextForm.comparisonMethod = splitTextList(record.comparisonMethod);
+        nextForm.comparisonMethod = record.comparisonMethod;
       }
 
       if (record.comparisonLab) {
@@ -378,7 +395,7 @@ export default {
 
       if (this.mode === "edit" && this.record) {
         nextForm.id = this.record.id || "";
-        nextForm.comparisonMethod = splitTextList(this.record.comparisonMethod);
+        nextForm.comparisonMethod = this.record.comparisonMethod;
         nextForm.materialCode = this.record.materialCode || "";
         nextForm.materialName = this.resolveMaterialLabel(nextForm.materialCode) || this.record.materialName || "";
         nextForm.comparisonLabCodes = splitTextList(this.record.comparisonLab);
@@ -564,7 +581,7 @@ export default {
       }));
       const labValues = splitTextList(this.form.comparisonLabCodes);
       const equipmentValues = splitTextList(this.form.testEquipmentCodes);
-      const labGroups = comparisonMethods.includes(ComparisonMethodEnum.LABORATORY_OUT)
+      const labGroups = comparisonMethods === ComparisonMethodEnum.LABORATORY_OUT
         ? buildPairwiseGroups(labValues)
         : [labValues];
       const equipmentText = resolveOptionLabels(this.equipmentOptions, equipmentValues).join("、");
@@ -572,7 +589,7 @@ export default {
       const basePayload = {
         ...clonePlain(this.form),
         materialName,
-        comparisonMethod: comparisonMethods.join(","),
+        comparisonMethod: comparisonMethods,
         testEquipment: equipmentText,
         item: detailRows,
       };
@@ -618,7 +635,7 @@ export default {
     },
     async validateComparisonPlan() {
       const methods = this.selectedComparisonMethods;
-      const onlySpotCheck = methods.length === 1 && methods.includes(ComparisonMethodEnum.SPOT_CHECK);
+      const onlySpotCheck = methods === ComparisonMethodEnum.SPOT_CHECK;
 
       if (this.mode !== "add" || !onlySpotCheck || !this.form.materialCode) {
         return true;

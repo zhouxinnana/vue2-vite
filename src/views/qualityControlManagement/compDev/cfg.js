@@ -31,7 +31,7 @@ export function createDefaultQuery() {
 export function createDefaultDialogForm() {
   return {
     id: "",
-    comparisonMethod: [],
+    comparisonMethod: "",
     materialCode: "",
     materialName: "",
     comparisonLabCodes: [],
@@ -84,8 +84,6 @@ export function createDialogTopColumns(
       type: "select",
       required: true,
       attrs: createSelectAttrs(ComparisonMethodEnum.options, {
-        multiple: true,
-        "collapse-tags": true,
         placeholder: "请选择比对类型",
       }),
     },
