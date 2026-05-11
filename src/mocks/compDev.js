@@ -87,6 +87,14 @@ const LAB_OPTIONS = [
   { code: "LAB_4", name: "实验室4" },
 ];
 
+const INSPECTION_OPTIONS = [
+  { projectCode: "C", projectName: "碳含量", type: 1, demoName: "碳检测" },
+  { projectCode: "SI", projectName: "硅含量", type: 1, demoName: "硅检测" },
+  { projectCode: "MN", projectName: "锰含量", type: 1, demoName: "锰检测" },
+  { projectCode: "P", projectName: "磷含量", type: 1, demoName: "磷检测" },
+  { projectCode: "S", projectName: "硫含量", type: 1, demoName: "硫检测" },
+];
+
 const EQUIPMENT_OPTIONS = [
   { code: "EQUIPMENT_1", name: "设备1" },
   { code: "EQUIPMENT_2", name: "设备2" },
@@ -379,6 +387,11 @@ const mock = [
     url: "/mocks/web/tolerance/labs",
     method: "get",
     response: () => createMockResponse(cloneJson(LAB_OPTIONS)),
+  },
+  {
+    url: "/mocks/web/tolerance/inspection",
+    method: "get",
+    response: () => createMockResponse(cloneJson(INSPECTION_OPTIONS)),
   },
   {
     url: "/mocks/web/tolerance/equipment",

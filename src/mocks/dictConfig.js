@@ -36,6 +36,10 @@ const DICT_SOURCE = {
     { value: "RECEIVED", label: "Received" },
     { value: "RETURNED", label: "Returned" },
   ],
+  LAB: [
+    { value: "100000000000144304", label: "一钢光谱实验室" },
+    { value: "100000000000144002", label: "二钢光谱实验室" },
+  ],
 };
 
 function toAllDictItem(dictionaryCode, list) {

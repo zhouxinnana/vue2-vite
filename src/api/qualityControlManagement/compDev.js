@@ -66,9 +66,17 @@ export function labOptionsApi() {
 
 /**
  * 成分允许偏差 - 设备下拉
+ * @param {string|number} treeId - 实验室ID
  */
-export function equipmentOptionsApi() {
-  return http.get(resolveTolerancePath(`${BASE_PATH}/equipment`));
+export function equipmentOptionsApi(treeId) {
+  return http.get(resolveTolerancePath(`${BASE_PATH}/equipment`), { params: { treeId } });
+}
+
+/**
+ * 成分允许偏差 - 检验项目查询
+ */
+export function inspectionOptionsApi() {
+  return http.get(resolveTolerancePath(`${BASE_PATH}/inspection`));
 }
 
 /**
@@ -88,5 +96,6 @@ export default {
   treeApi,
   labOptionsApi,
   equipmentOptionsApi,
+  inspectionOptionsApi,
   projectItemOptionsApi,
 };

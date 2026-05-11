@@ -15,14 +15,17 @@ export const useDictStore  = defineStore({
   },
   actions: {
     setDictList() {
-      callWithErrorMsg(
-        getAllDictApi,
-        '',
-        (data, res) => {
-          this.dictList = data
-          this.setDictData(data)
-        }
-      )
+      return new Promise((resolve) => {
+        callWithErrorMsg(
+          getAllDictApi,
+          '',
+          (data, res) => {
+            this.dictList = data || []
+            this.setDictData(data || [])
+            resolve(data)
+          }
+        )
+      })
     },
     // 设置字典数据
     setDictData(dictList) {
@@ -42,16 +45,19 @@ export const useDictStore  = defineStore({
 
     // 获取字典选项（用于下拉框）
     getDictOptions(code, isformat) {
-      const dictItem = this.getDictList?.find(item => item.dictionaryCode === code)
-      console.log("🚀 ~ dict.js:46 ~ dictItem:", dictItem)
+      const dictList = this.dictList;
+      if (!Array.isArray(dictList)) {
+        return [];
+      }
+      const dictItem = dictList.find(item => item.dictionaryCode === code);
       if (isformat) {
-        return dictItem?.configVOList.map(el => {
+        return dictItem?.configVOList?.map(el => {
           return {
             ...el,
             label: el.dictionaryName,
-            value: el.dictionaryValue // 注意：此处原图中两行都写了dictionaryName，通常value应为dictionaryValue
+            value: el.dictionaryValue
           }
-        })
+        }) || [];
       } else {
         return dictItem?.configVOList || []
       }

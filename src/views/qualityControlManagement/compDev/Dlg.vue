@@ -163,6 +163,7 @@
 <script>
 import { BaseDialog, BaseForm } from "@/mixins";
 import { callWithErrorMsg, makePagerQuery } from "@/utils";
+import { useDictStore } from "@/stores/dict";
 import {
   createDefaultDialogForm,
   createDialogDetailColumns,
@@ -175,8 +176,8 @@ import {
 } from "@/constants/compDev";
 import {
   equipmentOptionsApi,
+  inspectionOptionsApi,
   itemApi,
-  labOptionsApi,
   listApi,
   projectItemOptionsApi,
   saveApi,
@@ -206,8 +207,8 @@ function normalizeOptions(list = []) {
 
   return list
     .map((item) => {
-      const value = item.code ?? item.value ?? item.id ?? item.name ?? item.label;
-      const label = item.name ?? item.label ?? item.projectName ?? item.itemName ?? item.code ?? item.value;
+      const value = item.code ?? item.value ?? item.id ?? item.projectCode ?? item.name ?? item.label;
+      const label = item.projectName ?? item.name ?? item.label ?? item.itemName ?? item.code ?? item.value;
 
       if (value === undefined || value === null || label === undefined || label === null) {
         return null;
@@ -438,22 +439,28 @@ export default {
     async loadSelectOptions() {
       this.optionLoading = true;
       try {
-        const fetchOptions = (api) =>
+        const fetchOptions = (api, params) =>
           new Promise((resolve) => {
-            callWithErrorMsg(api, {
+            callWithErrorMsg(api, params, {
               success: (data) => resolve(normalizeOptions(data)),
               fail: () => resolve([]),
             }).catch(() => resolve([]));
           });
 
-        const [laboratoryOptions, equipmentOptions, projectOptions] = await Promise.all([
-          fetchOptions(labOptionsApi),
-          fetchOptions(equipmentOptionsApi),
-          fetchOptions(projectItemOptionsApi),
+        const dictStore = useDictStore();
+        const labOptions = dictStore.getDictOptions("LAB", true) || [];
+        const laboratoryOptions = labOptions.map((item) => ({
+          ...item,
+          value: item.dictionaryValue || item.value,
+          label: item.dictionaryName || item.label,
+        }));
+
+        const [projectOptions] = await Promise.all([
+          fetchOptions(inspectionOptionsApi),
         ]);
 
-        this.laboratoryOptions = [{label: "一钢光谱实验室", value: "100000000000144304"},{label: "二钢光谱实验室", value: "100000000000144002"} ];
-        this.equipmentOptions = equipmentOptions;
+        this.laboratoryOptions = laboratoryOptions;
+        this.equipmentOptions = [];
         this.projectOptions = projectOptions;
         this.normalizeSelectionValues();
       } finally {
@@ -472,6 +479,10 @@ export default {
     },
     async onShow() {
       this.resetForm();
+      const dictStore = useDictStore();
+      if (!dictStore.dictList || dictStore.dictList.length === 0) {
+        await dictStore.setDictList();
+      }
       await this.loadSelectOptions();
       this.$nextTick(() => {
         this.$refs.form && this.$refs.form.clearValidate();
@@ -488,6 +499,7 @@ export default {
 
       if (column.fieldEnName === "comparisonLabCodes") {
         this.form.comparisonLab = resolveOptionLabels(this.laboratoryOptions, splitTextList(value)).join("、");
+        this.loadEquipmentOptions(value);
       }
 
       if (column.fieldEnName === "testEquipmentCodes") {
@@ -498,6 +510,26 @@ export default {
         this.$nextTick(() => {
           this.$refs.form && this.$refs.form.clearValidate(["comparisonLabCodes", "testEquipmentCodes"]);
         });
+      }
+    },
+    async loadEquipmentOptions(labCodes) {
+      const firstLabCode = splitTextList(labCodes)[0];
+      if (!firstLabCode) {
+        this.equipmentOptions = [];
+        return;
+      }
+      
+      try {
+        const data = await new Promise((resolve) => {
+          callWithErrorMsg(equipmentOptionsApi, firstLabCode, {
+            success: (data) => resolve(data || []),
+            fail: () => resolve([]),
+          }).catch(() => resolve([]));
+        });
+        this.equipmentOptions = normalizeOptions(data);
+        this.normalizeSelectionValues();
+      } catch (e) {
+        this.equipmentOptions = [];
       }
     },
     handleProjectChange(row, value) {
@@ -513,7 +545,8 @@ export default {
         return;
       }
 
-      row.itemName = matched.itemName || matched.label || "";
+      row.itemName = matched.projectName || matched.label || "";
+      row.itemCode = matched.projectCode || matched.value || "";
       row.minValue = "";
       row.maxValue = "";
       row.upperDeviation = matched.upperDeviation || "";
