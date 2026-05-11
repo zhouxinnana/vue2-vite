@@ -452,7 +452,7 @@ export default {
           fetchOptions(projectItemOptionsApi),
         ]);
 
-        this.laboratoryOptions = laboratoryOptions;
+        this.laboratoryOptions = [{label: "一钢光谱实验室", value: "100000000000144304"},{label: "二钢光谱实验室", value: "100000000000144002"} ];
         this.equipmentOptions = equipmentOptions;
         this.projectOptions = projectOptions;
         this.normalizeSelectionValues();
