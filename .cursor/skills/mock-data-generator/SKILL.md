@@ -314,6 +314,6 @@ const STATUS_FLOW = {
 
 ### Reference Patterns
 For detailed examples, see:
-- `src/mocks/compDev.js` - Complex CRUD with tree data
+- `src/mocks/compositionTolerance.js` - Complex CRUD with tree data
 - `src/mocks/dailyTasks.js` - List with multiple filters
 - `src/mocks/userManagement.js` - User management patterns

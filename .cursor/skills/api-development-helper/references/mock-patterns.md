@@ -819,7 +819,7 @@ const mock = [
 ## 11. 现有参考实现
 
 ### 简单模块 Mock
-- `src/mocks/compDev.js` - 成分偏差模块，包含完整的 CRUD、过滤、分页、树形数据
+- `src/mocks/compositionTolerance.js` - 成分允许偏差模块，包含完整的 CRUD、过滤、分页、树形数据
 
 ### 复杂模块 Mock
 - `src/mocks/finalProductInspectionPhysicsInspectionWork.js` - 检验作业

@@ -17,7 +17,7 @@ test('成分允许偏差 - 使用正确的英文路由路径', async ({ page }) 
   
   try {
     // 使用正确的英文路由路径
-    const targetPath = '/qualityControlManagement/compDev';
+    const targetPath = '/qualityControlManagement/compositionTolerance';
     console.log(`📍 目标路径: ${targetPath}`);
     
     await page.goto(`http://localhost:5174${targetPath}`, { 

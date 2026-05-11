@@ -46,7 +46,7 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 
 1. **确定业务域和模块名**
    - 业务域：`baseLabManagement`、`inspectWorkSetting`、`qualityControlManagement`、`systemManagement`
-   - 模块名：按功能命名，如 `compDev`、`dailyTasks`、`createSample`
+   - 模块名：按功能命名，如 `compositionTolerance`、`dailyTasks`、`createSample`
 2. **设计 API 端点**
    - 基础路径：`/web/{业务域}/{模块}`
    - 示例：`/web/tolerance/getList`
@@ -90,7 +90,7 @@ description: "API 开发助手。当用户需要创建、调试、分析 API 模
 
 1. **查找现有模块**
    - 路径：`src/api/{domain}/{module}/` 或 `src/api/{domain}/{module}/{subfeature}.js`
-   - 参考：`src/api/qualityControlManagement/compDev.js`
+   - 参考：`src/api/qualityControlManagement/compositionTolerance.js`
 2. **添加新接口**
    - 遵循命名规范
    - 使用 `resolve...Path()` 包装路径

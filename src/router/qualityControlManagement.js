@@ -1,10 +1,14 @@
-import CompDev from "@/views/qualityControlManagement/compDev/index.vue";
+import CompositionTolerance from "@/views/qualityControlManagement/compositionTolerance/index.vue";
 
 export default [
   {
     path: "qualityControlManagement/compDev",
-    name: "CompDev",
-    component: CompDev,
+    redirect: { name: "CompositionTolerance" },
+  },
+  {
+    path: "qualityControlManagement/compositionTolerance",
+    name: "CompositionTolerance",
+    component: CompositionTolerance,
     meta: {
       title: "成分允许偏差",
     },

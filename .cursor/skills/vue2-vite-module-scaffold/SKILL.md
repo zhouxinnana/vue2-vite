@@ -20,7 +20,7 @@ Use this skill to create new feature modules that match the repository's existin
 ## Default Layouts
 
 - Single-module: `src/views/<domain>/<module>/index.vue`, `src/api/<domain>/<module>.js`, `src/constants/<module>.js`
-- Multi-subpage: `src/views/<domain>/<module>/<subfeature>/index.vue`, `data.js`, `TableColumnItem.vue` or `Col.vue`, dialogs, `src/api/<domain>/<module>/<subfeature>.js`, optional `constants/index.js`
+- Multi-subpage: `src/views/<domain>/<module>/<subfeature>/index.vue`, `data.js`, `TableColumnItem.vue`, dialogs, `src/api/<domain>/<module>/<subfeature>.js`, optional `constants/index.js`
 - Keep existing typo-heavy paths exactly as they are.
 
 ## Core Conventions
@@ -34,4 +34,4 @@ Use this skill to create new feature modules that match the repository's existin
 
 ## Reference
 
-Read `references/module-patterns.md` for the concrete file naming, API, constant, and component patterns copied from `qualityControlManagement/compDev` and `inspectWorkSetting/fnalProductInspection`.
+Read `references/module-patterns.md` for the concrete file naming, API, constant, and component patterns copied from `qualityControlManagement/compositionTolerance` and `inspectWorkSetting/fnalProductInspection`.

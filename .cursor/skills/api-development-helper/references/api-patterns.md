@@ -411,7 +411,7 @@ async handleExport() {
 ## 9. 现有参考实现
 
 ### 简单模块参考
-- `src/api/qualityControlManagement/compDev.js` - 成分偏差模块
+- `src/api/qualityControlManagement/compositionTolerance.js` - 成分允许偏差模块
 
 ### 复杂模块参考
 - `src/api/inspectWorkSetting/fnalProductInspection/physics/createSample.js` - 成品制样

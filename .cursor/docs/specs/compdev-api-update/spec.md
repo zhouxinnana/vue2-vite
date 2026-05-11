@@ -2,7 +2,7 @@
 
 ## Why
 用户在 API 文档中新增了"查询设备接口"和"化验项目查询接口"，需要：
-1. 在 `compDev.js` API 文件中补全这两个接口
+1. 在 `compositionTolerance.js` API 文件中补全这两个接口
 2. 修改 `Dlg.vue` 中相关元素使用的字段，使其与后端接口返回的字段一致
 
 ## What Changes
@@ -18,9 +18,9 @@
 ## Impact
 
 ### Affected Files
-- `src/api/qualityControlManagement/compDev.js` - 新增 API 函数
-- `src/views/qualityControlManagement/compdev/Dlg.vue` - 修改字段映射
-- `src/views/qualityControlManagement/compdev/cfg.js` - 可能需要调整配置
+- `src/api/qualityControlManagement/compositionTolerance.js` - 新增 API 函数
+- `src/views/qualityControlManagement/compositionTolerance/CompositionToleranceDialog.vue` - 修改字段映射
+- `src/views/qualityControlManagement/compositionTolerance/cfg.js` - 可能需要调整配置
 
 ### API 接口详情
 

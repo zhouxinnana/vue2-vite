@@ -1,10 +1,10 @@
 # 计划：补全 inspection 接口的 Mock 数据
 
 ## 任务目标
-在 `src/mocks/compDev.js` 中为 `/web/tolerance/inspection` 接口添加 Mock 数据处理。
+在 `src/mocks/compositionTolerance.js` 中为 `/web/tolerance/inspection` 接口添加 Mock 数据处理。
 
 ## 修改文件
-- `src/mocks/compDev.js`
+- `src/mocks/compositionTolerance.js`
 
 ## API 接口信息
 - **URL**: `GET /web/tolerance/inspection`

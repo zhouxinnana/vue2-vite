@@ -2,23 +2,23 @@
 
 This reference captures the concrete structure used by the two strongest module patterns in the repo:
 
-- `src/views/qualityControlManagement/compDev`
+- `src/views/qualityControlManagement/compositionTolerance`
 - `src/views/inspectWorkSetting/fnalProductInspection`
 
 Use it when scaffolding a new module and you want to match the repo's file layout, API naming, constant naming, and component composition.
 
 ## 1. Single-Module Pattern
 
-`qualityControlManagement/compDev` is the cleanest example of a self-contained module.
+`qualityControlManagement/compositionTolerance` is the cleanest example of a self-contained module.
 
 ### Typical files
 
-- `src/views/qualityControlManagement/compDev/index.vue`
-- `src/views/qualityControlManagement/compDev/cfg.js`
-- `src/views/qualityControlManagement/compDev/Col.vue`
-- `src/views/qualityControlManagement/compDev/Dlg.vue`
-- `src/api/qualityControlManagement/compDev.js`
-- `src/constants/compDev.js`
+- `src/views/qualityControlManagement/compositionTolerance/index.vue`
+- `src/views/qualityControlManagement/compositionTolerance/cfg.js`
+- `src/views/qualityControlManagement/compositionTolerance/CompositionToleranceTableColumn.vue`
+- `src/views/qualityControlManagement/compositionTolerance/CompositionToleranceDialog.vue`
+- `src/api/qualityControlManagement/compositionTolerance.js`
+- `src/constants/compositionTolerance.js`
 
 ### What it looks like
 
@@ -58,7 +58,7 @@ This entry page usually only switches between subpages or roles.
 
 - `index.vue` for the page
 - `data.js` for table and form configs
-- `TableColumnItem.vue` or `Col.vue` for recursive table columns
+- `TableColumnItem.vue` for recursive table columns
 - `Batch*.vue`, `*Dialog.vue`, `Sub*.vue` for local actions and subtables
 - `constants/index.js` when a subfeature needs its own constants facade
 - API files under `src/api/inspectWorkSetting/fnalProductInspection/physics/`

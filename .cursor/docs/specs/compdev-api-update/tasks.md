@@ -2,7 +2,7 @@
 
 ## 任务清单
 
-- [x] Task 1: 更新 API 文件 - 在 `compDev.js` 中添加设备查询接口和化验项目查询接口
+- [x] Task 1: 更新 API 文件 - 在 `compositionTolerance.js` 中添加设备查询接口和化验项目查询接口
   - 新增 `equipmentOptionsApi(treeId)` 函数
   - 新增 `inspectionOptionsApi()` 函数
   - 更新 default 导出

@@ -34,4 +34,4 @@ Use this skill to create new feature modules that match the repository's existin
 
 ## Reference
 
-Read `references/module-patterns.md` for the concrete file naming, API, constant, and component patterns copied from `qualityControlManagement/compDev` and `inspectWorkSetting/fnalProductInspection`.
+Read `references/module-patterns.md` for the concrete file naming, API, constant, and component patterns copied from `qualityControlManagement/compositionTolerance` and `inspectWorkSetting/fnalProductInspection`.

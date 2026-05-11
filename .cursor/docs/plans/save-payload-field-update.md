@@ -25,7 +25,7 @@
 ## Step 1: 修改 Mock 数据
 
 ### 1.1 修改 `createDetailSeedRows` 函数
-文件：`src/mocks/compDev.js`
+文件：`src/mocks/compositionTolerance.js`
 
 ```javascript
 function createDetailSeedRows(row) {

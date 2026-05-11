@@ -77,17 +77,17 @@ Read `references/project-map.md` for the folder map, feature areas, and practica
 
 ## 模块仿照规范
 
-这部分是从 `qualityControlManagement/compDev` 和 `inspectWorkSetting/fnalProductInspection` 两条线总结出来的，适合以后直接照着新建模块。
+这部分是从 `qualityControlManagement/compositionTolerance` 和 `inspectWorkSetting/fnalProductInspection` 两条线总结出来的，适合以后直接照着新建模块。
 
 ### 两种常见模板
 
-- 单模块模板：`qualityControlManagement/compDev`
-  - 页面通常是 `[index.vue](D:/code/vue2-vite/src/views/qualityControlManagement/compDev/index.vue)`。
-  - 页面配置通常拆成 `[cfg.js](D:/code/vue2-vite/src/views/qualityControlManagement/compDev/cfg.js)`。
-  - 列渲染器通常单独写成 `[Col.vue](D:/code/vue2-vite/src/views/qualityControlManagement/compDev/Col.vue)`。
-  - 弹窗通常单独写成 `[Dlg.vue](D:/code/vue2-vite/src/views/qualityControlManagement/compDev/Dlg.vue)`。
-  - API 通常放在 `[src/api/qualityControlManagement/compDev.js](D:/code/vue2-vite/src/api/qualityControlManagement/compDev.js)`。
-  - 模块常量通常放在 `[src/constants/compDev.js](D:/code/vue2-vite/src/constants/compDev.js)`。
+- 单模块模板：`qualityControlManagement/compositionTolerance`
+  - 页面通常是 `[index.vue](D:/code/vue2-vite/src/views/qualityControlManagement/compositionTolerance/index.vue)`。
+  - 页面配置通常拆成 `[cfg.js](D:/code/vue2-vite/src/views/qualityControlManagement/compositionTolerance/cfg.js)`。
+  - 列渲染器通常单独写成 `[CompositionToleranceTableColumn.vue](D:/code/vue2-vite/src/views/qualityControlManagement/compositionTolerance/CompositionToleranceTableColumn.vue)`。
+  - 弹窗通常单独写成 `[CompositionToleranceDialog.vue](D:/code/vue2-vite/src/views/qualityControlManagement/compositionTolerance/CompositionToleranceDialog.vue)`。
+  - API 通常放在 `[src/api/qualityControlManagement/compositionTolerance.js](D:/code/vue2-vite/src/api/qualityControlManagement/compositionTolerance.js)`。
+  - 模块常量通常放在 `[src/constants/compositionTolerance.js](D:/code/vue2-vite/src/constants/compositionTolerance.js)`。
 
 - 多子页模板：`inspectWorkSetting/fnalProductInspection`
   - 总入口通常是 `[src/views/inspectWorkSetting/fnalProductInspection/index.vue](D:/code/vue2-vite/src/views/inspectWorkSetting/fnalProductInspection/index.vue)`。
@@ -106,7 +106,7 @@ Read `references/project-map.md` for the folder map, feature areas, and practica
 
 ### 常量和字典
 
-- 模块级常量放在 `src/constants/*.js`，文件名直接按业务命名，例如 `compDev.js`、`finalProductInspection.js`、`inspectionWork.js`。
+- 模块级常量放在 `src/constants/*.js`，文件名直接按业务命名，例如 `compositionTolerance.js`、`finalProductInspection.js`、`inspectionWork.js`。
 - 页面子功能常量可以下沉到页面目录里的 `constants/index.js`。
 - 枚举对象统一用 `SomethingEnum`，选项数组统一用 `somethingTabs` 或 `options`。
 - 表单和表格配置常见命名是 `formData`、`TableColumn`、`ExpandTableColumn`、`DialogTopColumn`、`DialogDetailColumn`。
@@ -116,7 +116,7 @@ Read `references/project-map.md` for the folder map, feature areas, and practica
 
 - 查询表单优先用 `customSearchForm`，它底层由 `customForm` 驱动列配置渲染。
 - 主容器、表格、分页、弹窗、按钮优先用 `imc-main-container`、`imc-table`、`imc-pagination`、`imc-dialog`、`imc-button`。
-- 复杂表头、递归列、子表明细优先用 `TableColumnItem.vue`、`Col.vue`、`Sub*.vue` 这类局部组件。
+- 复杂表头、递归列、子表明细优先用 `TableColumnItem.vue`、带业务前缀的列组件（如 `CompositionToleranceTableColumn.vue`）、`Sub*.vue` 这类局部组件。
 - 分页状态优先交给 `BasePager`，弹窗表单优先交给 `BaseDialog`、`BaseForm`、`BaseFormDialog`。
 - 危险操作优先走 `confirm(...)`，请求成功/失败统一走 `callWithErrorMsg(...)`。
 - 多个页面都会维护“当前选中项”“请求 token”“缓存子表”等状态，避免快速切换导致旧请求覆盖新请求。
