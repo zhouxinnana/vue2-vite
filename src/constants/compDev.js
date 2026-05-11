@@ -34,8 +34,8 @@ export const MAINTENANCE_PROJECT_OPTIONS = [
     itemName: "C",
     minValue: "0",
     maxValue: "0.01",
-    upperDeviation: "0.005",
-    lowerDeviation: "0.005",
+    upNum: "0.005",
+    lowNum: "0.005",
   },
   {
     label: "C（0.1 - 0.19）",
@@ -43,8 +43,8 @@ export const MAINTENANCE_PROJECT_OPTIONS = [
     itemName: "C",
     minValue: "0.1",
     maxValue: "0.19",
-    upperDeviation: "0.01",
-    lowerDeviation: "0.01",
+    upNum: "0.01",
+    lowNum: "0.01",
   },
   {
     label: "SI（0 - 0.01）",
@@ -52,8 +52,8 @@ export const MAINTENANCE_PROJECT_OPTIONS = [
     itemName: "SI",
     minValue: "0",
     maxValue: "0.01",
-    upperDeviation: "0.005",
-    lowerDeviation: "0.005",
+    upNum: "0.005",
+    lowNum: "0.005",
   },
   {
     label: "SI（0.010 - 0.19）",
@@ -61,8 +61,8 @@ export const MAINTENANCE_PROJECT_OPTIONS = [
     itemName: "SI",
     minValue: "0.010",
     maxValue: "0.19",
-    upperDeviation: "0.01",
-    lowerDeviation: "0.01",
+    upNum: "0.01",
+    lowNum: "0.01",
   },
 ];
 
@@ -136,34 +136,14 @@ export function cloneMaterialTree(tree = []) {
   return JSON.parse(JSON.stringify(tree || []));
 }
 
-export function formatToleranceText(row = {}) {
-  const upper = String(row.upperDeviation ?? "").trim();
-  const lower = String(row.lowerDeviation ?? "").trim();
-  const tolerance = String(row.tolerance ?? "").trim();
-
-  if (!upper && !lower) {
-    return tolerance || "-";
-  }
-
-  if (upper && lower && upper === lower) {
-    return `±${upper}`;
-  }
-
-  if (upper && lower) {
-    return `+${upper}/-${lower}`;
-  }
-
-  return tolerance || upper || lower || "-";
-}
-
 export function createEmptyDetailRow(seed = {}) {
   return {
     itemCode: "",
     itemName: "",
     minValue: "",
     maxValue: "",
-    upperDeviation: "",
-    lowerDeviation: "",
+    upNum: "",
+    lowNum: "",
     tolerance: "",
     ...seed,
   };
@@ -179,6 +159,5 @@ export default {
   MATERIAL_TREE_SEED,
   flattenMaterialTreeOptions,
   cloneMaterialTree,
-  formatToleranceText,
   createEmptyDetailRow,
 };

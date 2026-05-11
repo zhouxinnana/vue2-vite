@@ -6,7 +6,6 @@ import {
   TREE_ROOT_CODE,
   cloneMaterialTree,
   flattenMaterialTreeOptions,
-  formatToleranceText,
 } from "../constants/compDev.js";
 
 const BASE_TIME = dayjs("2026-05-06T08:00:00");
@@ -96,10 +95,36 @@ const INSPECTION_OPTIONS = [
 ];
 
 const EQUIPMENT_OPTIONS = [
-  { code: "EQUIPMENT_1", name: "设备1" },
-  { code: "EQUIPMENT_2", name: "设备2" },
-  { code: "EQUIPMENT_3", name: "设备3" },
-  { code: "EQUIPMENT_4", name: "设备4" },
+  {
+    id: "100000000000144006",
+    equipmentTreeId: "100000000000144002",
+    equipmentTreeCode: "1081001001",
+    truthEquipment: "1#8860直读光谱仪",
+    status: "0",
+    deviceId: "10000030",
+    equipmentCode: "zl_1g_8860_dgy_1",
+    equipmentName: "P800_2锅炉理化室_8860直读光谱仪_1",
+  },
+  {
+    id: "100000000000144007",
+    equipmentTreeId: "100000000000144002",
+    equipmentTreeCode: "1081001001",
+    truthEquipment: "3#8860直读光谱仪",
+    status: "0",
+    deviceId: "10000029",
+    equipmentCode: "zl_1g_8860_dgy_3",
+    equipmentName: "P800_2锅炉理化室_8860直读光谱仪_3",
+  },
+  {
+    id: "100000000000144008",
+    equipmentTreeId: "100000000000144002",
+    equipmentTreeCode: "1081001001",
+    truthEquipment: "2#8860直读光谱仪",
+    status: "0",
+    deviceId: "10000031",
+    equipmentCode: "zl_1g_8860_dgy_2",
+    equipmentName: "P800_2锅炉理化室_8860直读光谱仪_2",
+  },
 ];
 
 const PROJECT_ITEM_OPTIONS = [
@@ -108,6 +133,13 @@ const PROJECT_ITEM_OPTIONS = [
   { code: "MN", name: "Mn" },
   { code: "P", name: "P" },
   { code: "S", name: "S" },
+];
+
+const DETAIL_ROW_SEEDS = [
+  { minValue: "0.000", maxValue: "0.010", tolerance: "±0.005" },
+  { minValue: "0.010", maxValue: "0.020", tolerance: "±0.010" },
+  { minValue: "0.020", maxValue: "0.030", tolerance: "+0.010/-0.020" },
+  { minValue: "0.030", maxValue: "0.040", tolerance: "+0.020/-0.010" },
 ];
 
 const ROW_VARIANTS = [
@@ -176,6 +208,25 @@ function cloneJson(value) {
   return JSON.parse(JSON.stringify(value ?? {}));
 }
 
+function buildToleranceText(upNum = "", lowNum = "") {
+  const upper = String(upNum ?? "").trim();
+  const lower = String(lowNum ?? "").trim();
+
+  if (!upper && !lower) {
+    return "";
+  }
+
+  if (upper && lower && upper === lower) {
+    return `±${upper}`;
+  }
+
+  if (upper && lower) {
+    return `+${upper}/-${lower}`;
+  }
+
+  return upper || lower || "";
+}
+
 function includesText(value, keyword) {
   if (!keyword) return true;
   return String(value ?? "").includes(String(keyword));
@@ -193,11 +244,9 @@ function createDetailSeedRows(row) {
     id: Number(row.id) * 100 + index + 1,
     itemCode: item.code,
     itemName: item.name,
-    minValue: "",
-    maxValue: "",
-    upperDeviation: "",
-    lowerDeviation: "",
-    tolerance: "",
+    minValue: DETAIL_ROW_SEEDS[index]?.minValue || "",
+    maxValue: DETAIL_ROW_SEEDS[index]?.maxValue || "",
+    tolerance: DETAIL_ROW_SEEDS[index]?.tolerance || "",
   }));
 }
 
@@ -286,9 +335,7 @@ function updateDetailRowsFromPayload(rowId, payload = {}) {
     itemName: item.itemName || "",
     minValue: item.minValue !== undefined ? item.minValue : "",
     maxValue: item.maxValue !== undefined ? item.maxValue : "",
-    upperDeviation: item.upperDeviation !== undefined ? item.upperDeviation : "",
-    lowerDeviation: item.lowerDeviation !== undefined ? item.lowerDeviation : "",
-    tolerance: item.tolerance || formatToleranceText(item),
+    tolerance: item.tolerance || buildToleranceText(item.upNum, item.lowNum),
   }));
 
   DETAIL_STORE.set(String(rowId), detailRows);
@@ -323,7 +370,17 @@ function upsertRow(payload = {}) {
     materialName,
     comparisonMethod: normalized.comparisonMethod || existing?.comparisonMethod || ComparisonMethodEnum.LABORATORY_IN,
     testEquipment,
+    testEquipmentCode:
+      normalized.testEquipmentCode ||
+      (Array.isArray(normalized.testEquipmentCodes) ? normalized.testEquipmentCodes.join(",") : "") ||
+      existing?.testEquipmentCode ||
+      "",
     comparisonLab,
+    comparisonLabCode:
+      normalized.comparisonLabCode ||
+      (Array.isArray(normalized.comparisonLabCodes) ? normalized.comparisonLabCodes.join(",") : "") ||
+      existing?.comparisonLabCode ||
+      "",
     remark: normalized.remark || existing?.remark || "",
     rowUpdateTime: BASE_TIME.add(ROW_STORE.length + 1, "minute").format("YYYY-MM-DD HH:mm:ss"),
     rowUpdateName: normalized.rowUpdateName || existing?.rowUpdateName || "系统",
@@ -434,15 +491,6 @@ const mock = [
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
       upsertRows(reqBody);
-      return createMockResponse(true, "success");
-    },
-  },
-  {
-    url: "/mocks/web/tolerance/add",
-    method: "post",
-    response: ({ body }) => {
-      const reqBody = parseRequestBody(body);
-      upsertRow(reqBody);
       return createMockResponse(true, "success");
     },
   },

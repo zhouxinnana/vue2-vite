@@ -259,7 +259,7 @@ export function createDialogDetailColumns(projectOptions = []) {
       },
     },
     {
-      fieldEnName: "upperDeviation",
+      fieldEnName: "upNum",
       fieldName: "上偏差",
       columnWidth: 140,
       align: "center",
@@ -269,7 +269,7 @@ export function createDialogDetailColumns(projectOptions = []) {
       },
     },
     {
-      fieldEnName: "lowerDeviation",
+      fieldEnName: "lowNum",
       fieldName: "下偏差",
       columnWidth: 140,
       align: "center",

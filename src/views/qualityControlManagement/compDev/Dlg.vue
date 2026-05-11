@@ -170,17 +170,14 @@ import {
   createDialogTopColumns,
   createEmptyDetailRow,
 } from "./cfg.js";
-import {
-  ComparisonMethodEnum,
-  formatToleranceText,
-} from "@/constants/compDev";
+import { ComparisonMethodEnum } from "@/constants/compDev";
 import {
   equipmentOptionsApi,
   inspectionOptionsApi,
   itemApi,
   listApi,
-  projectItemOptionsApi,
   saveApi,
+  updateApi,
 } from "@/api/qualityControlManagement/compDev";
 
 function clonePlain(value) {
@@ -200,27 +197,64 @@ function splitTextList(value) {
     .filter(Boolean);
 }
 
-function normalizeOptions(list = []) {
+function normalizeEquipmentOptions(list = []) {
   if (!Array.isArray(list)) {
     return [];
   }
 
   return list
-    .map((item) => {
-      const value = item.code ?? item.value ?? item.id ?? item.projectCode ?? item.name ?? item.label;
-      const label = item.projectName ?? item.name ?? item.label ?? item.itemName ?? item.code ?? item.value;
+    .map((item) => ({
+      ...item,
+      value: item.equipmentCode,
+      label: item.equipmentName,
+    }))
+    .filter((item) => item.value && item.label);
+}
 
-      if (value === undefined || value === null || label === undefined || label === null) {
-        return null;
-      }
+function normalizeInspectionOptions(list = []) {
+  if (!Array.isArray(list)) {
+    return [];
+  }
 
-      return {
-        ...item,
-        value,
-        label,
-      };
-    })
-    .filter(Boolean);
+  return list
+    .map((item) => ({
+      ...item,
+      value: item.projectCode,
+      label: item.projectName,
+    }))
+    .filter((item) => item.value && item.label);
+}
+
+function parseToleranceText(value = "") {
+  const text = String(value || "").trim();
+  if (!text) {
+    return {
+      upNum: "",
+      lowNum: "",
+    };
+  }
+
+  const prefixMatch = text.match(/^[±卤](.+)$/);
+  if (prefixMatch) {
+    const nextValue = prefixMatch[1].trim();
+    return {
+      upNum: nextValue,
+      lowNum: nextValue,
+    };
+  }
+
+  const rangeMatch = text.match(/^\+?(.*?)\/-?(.*)$/);
+  if (rangeMatch && rangeMatch[1] && rangeMatch[2]) {
+    return {
+      upNum: rangeMatch[1].trim(),
+      lowNum: rangeMatch[2].trim(),
+    };
+  }
+
+  return {
+    upNum: text,
+    lowNum: text,
+  };
 }
 
 function resolveOptionLabels(options = [], values = []) {
@@ -414,10 +448,14 @@ export default {
       return matched ? matched.label : "";
     },
     normalizeDetailRow(row = {}, index = 0) {
+      const tolerance = String(row.tolerance ?? "").trim();
+      const normalizedTolerance = parseToleranceText(tolerance);
+
       return this.createDetailRow({
         ...clonePlain(row),
+        ...normalizedTolerance,
+        tolerance,
         __rowKey: row.id ? `detail-row-${row.id}` : `detail-row-${index + 1}`,
-        tolerance: row.tolerance || formatToleranceText(row),
       });
     },
     async loadDetailRows() {
@@ -439,14 +477,6 @@ export default {
     async loadSelectOptions() {
       this.optionLoading = true;
       try {
-        const fetchOptions = (api, params) =>
-          new Promise((resolve) => {
-            callWithErrorMsg(api, params, {
-              success: (data) => resolve(normalizeOptions(data)),
-              fail: () => resolve([]),
-            }).catch(() => resolve([]));
-          });
-
         const dictStore = useDictStore();
         const labOptions = dictStore.getDictOptions("LAB", true) || [];
         const laboratoryOptions = labOptions.map((item) => ({
@@ -455,13 +485,16 @@ export default {
           label: item.dictionaryName || item.label,
         }));
 
-        const [projectOptions] = await Promise.all([
-          fetchOptions(inspectionOptionsApi),
-        ]);
+        const inspectionData = await new Promise((resolve) => {
+          callWithErrorMsg(inspectionOptionsApi, undefined, {
+            success: (data) => resolve(data || []),
+            fail: () => resolve([]),
+          }).catch(() => resolve([]));
+        });
 
         this.laboratoryOptions = laboratoryOptions;
         this.equipmentOptions = [];
-        this.projectOptions = projectOptions;
+        this.projectOptions = normalizeInspectionOptions(inspectionData);
         this.normalizeSelectionValues();
       } finally {
         this.optionLoading = false;
@@ -526,7 +559,7 @@ export default {
             fail: () => resolve([]),
           }).catch(() => resolve([]));
         });
-        this.equipmentOptions = normalizeOptions(data);
+        this.equipmentOptions = normalizeEquipmentOptions(data);
         this.normalizeSelectionValues();
       } catch (e) {
         this.equipmentOptions = [];
@@ -539,9 +572,8 @@ export default {
         row.itemName = "";
         row.minValue = "";
         row.maxValue = "";
-        row.upperDeviation = "";
-        row.lowerDeviation = "";
-        row.tolerance = "";
+        row.upNum = "";
+        row.lowNum = "";
         return;
       }
 
@@ -549,9 +581,8 @@ export default {
       row.itemCode = matched.projectCode || matched.value || "";
       row.minValue = "";
       row.maxValue = "";
-      row.upperDeviation = matched.upperDeviation || "";
-      row.lowerDeviation = matched.lowerDeviation || "";
-      row.tolerance = formatToleranceText(matched);
+      row.upNum = "";
+      row.lowNum = "";
     },
     handleInsertRow(index) {
       const nextRows = this.detailRows.slice();
@@ -588,11 +619,11 @@ export default {
           this.$message.warning(`${rowLabel}请确认Max值`);
           return false;
         }
-        if (row.upperDeviation === "" || row.upperDeviation === null || row.upperDeviation === undefined) {
+        if (row.upNum === "" || row.upNum === null || row.upNum === undefined) {
           this.$message.warning(`${rowLabel}请填写上偏差`);
           return false;
         }
-        if (row.lowerDeviation === "" || row.lowerDeviation === null || row.lowerDeviation === undefined) {
+        if (row.lowNum === "" || row.lowNum === null || row.lowNum === undefined) {
           this.$message.warning(`${rowLabel}请填写下偏差`);
           return false;
         }
@@ -608,9 +639,8 @@ export default {
         itemName: row.itemName,
         minValue: row.minValue,
         maxValue: row.maxValue,
-        upperDeviation: row.upperDeviation,
-        lowerDeviation: row.lowerDeviation,
-        tolerance: row.tolerance || formatToleranceText(row),
+        upNum: row.upNum,
+        lowNum: row.lowNum,
       }));
       const labValues = splitTextList(this.form.comparisonLabCodes);
       const equipmentValues = splitTextList(this.form.testEquipmentCodes);
@@ -618,22 +648,25 @@ export default {
         ? buildPairwiseGroups(labValues)
         : [labValues];
       const equipmentText = resolveOptionLabels(this.equipmentOptions, equipmentValues).join("、");
+      return labGroups.map((group) => {
+        const payload = {
+          materialCode: this.form.materialCode,
+          materialName,
+          comparisonMethod: comparisonMethods,
+          comparisonLab: resolveOptionLabels(this.laboratoryOptions, group).join("、"),
+          comparisonLabCode: group.join(","),
+          testEquipment: equipmentText,
+          testEquipmentCode: equipmentValues.join(","),
+          remark: this.form.remark,
+          item: detailRows,
+        };
 
-      const basePayload = {
-        ...clonePlain(this.form),
-        materialName,
-        comparisonMethod: comparisonMethods,
-        testEquipment: equipmentText,
-        item: detailRows,
-      };
+        if (this.mode === "edit" && this.form.id !== "" && this.form.id !== null && this.form.id !== undefined) {
+          payload.id = this.form.id;
+        }
 
-      delete basePayload.comparisonLabCodes;
-      delete basePayload.testEquipmentCodes;
-
-      return labGroups.map((group) => ({
-        ...basePayload,
-        comparisonLab: resolveOptionLabels(this.laboratoryOptions, group).join("、"),
-      }));
+        return payload;
+      });
     },
     async hasLaboratoryOutPlan() {
       const query = {
@@ -683,8 +716,10 @@ export default {
       return true;
     },
     async saveOnePayload(payload) {
+      const requestApi = this.mode === "edit" ? updateApi : saveApi;
+
       return new Promise((resolve, reject) => {
-        callWithErrorMsg(saveApi, payload, {
+        callWithErrorMsg(requestApi, payload, {
           success: () => resolve(),
           fail: (error) => reject(error),
         }).catch(reject);

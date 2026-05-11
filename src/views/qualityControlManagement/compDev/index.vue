@@ -175,7 +175,6 @@ import {
   TREE_ROOT_CODE,
   TREE_ROOT_LABEL,
   flattenMaterialTreeOptions,
-  formatToleranceText,
   ComparisonMethodEnum,
 } from "@/constants/compDev";
 import {
@@ -466,7 +465,7 @@ export default {
         itemName: row.itemName || "",
         minValue: row.minValue ?? "",
         maxValue: row.maxValue ?? "",
-        tolerance: row.tolerance || formatToleranceText(row),
+        tolerance: row.tolerance ?? "",
       };
     },
     getDetailSpanMethod({ rowIndex, columnIndex }) {

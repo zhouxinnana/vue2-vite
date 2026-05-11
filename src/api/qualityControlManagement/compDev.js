@@ -30,6 +30,13 @@ export function saveApi(data) {
 }
 
 /**
+ * 成分允许偏差 - 编辑
+ */
+export function updateApi(data) {
+  return http.post(resolveTolerancePath(`${BASE_PATH}/update`), data);
+}
+
+/**
  * 成分允许偏差 - 删除
  */
 export function delApi(id) {
@@ -79,17 +86,11 @@ export function inspectionOptionsApi() {
   return http.get(resolveTolerancePath(`${BASE_PATH}/inspection`));
 }
 
-/**
- * 成分允许偏差 - 项目名称下拉
- */
-export function projectItemOptionsApi() {
-  return http.get(resolveTolerancePath(`${BASE_PATH}/items`));
-}
-
 export default {
   listApi,
   itemApi,
   saveApi,
+  updateApi,
   delApi,
   expApi,
   matApi,
@@ -97,5 +98,4 @@ export default {
   labOptionsApi,
   equipmentOptionsApi,
   inspectionOptionsApi,
-  projectItemOptionsApi,
 };
