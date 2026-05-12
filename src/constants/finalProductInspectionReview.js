@@ -21,14 +21,13 @@ export const projectTabs = [
 
 export const reviewMessage = {
   singleReviewTip: "单条审核入口已保留，当前仅支持批量审核",
-  batchApproveTitle: "批量审核通过",
-  batchApproveConfirm: "是否确认批量审核通过所选数据？",
-  batchApproveSuccess: "审核通过成功",
-  batchRejectTitle: "批量审核不通过",
-  batchRejectSuccess: "审核不通过成功",
-  batchRejectSelectedLabel: "待审核样品",
-  batchRejectReasonLabel: "审核不通过原因",
-  batchRejectReasonPlaceholder: "请输入审核不通过原因",
+  auditTitle: "批量审核",
+  auditApprove: "通过",
+  auditReject: "不通过",
+  auditRejectReasonLabel: "审核不通过原因",
+  auditRejectReasonPlaceholder: "请输入审核不通过原因",
+  auditApproveSuccess: "审核通过成功",
+  auditRejectSuccess: "审核不通过成功",
   noSelection: "请选择数据",
 };
 

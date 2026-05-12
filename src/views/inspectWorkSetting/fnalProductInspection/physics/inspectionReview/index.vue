@@ -38,11 +38,8 @@
 
           <div class="tool-wrapp">
             <div class="table-header-button">
-              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchApprove">
-                批量通过
-              </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReject">
-                批量不通过
+              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchReview">
+                审核
               </el-button>
             </div>
           </div>
@@ -74,23 +71,23 @@
       </div>
     </imc-main-container>
 
-    <BatchRejectDialog
-      :visible.sync="rejectFormVisible"
-      :title="rejectTitle"
-      :data="rejectData"
+    <AuditDialog
+      :visible.sync="auditVisible"
+      :title="auditTitle"
+      :data="selectedRows"
       :roll-type="rollingType"
-      @success="handleRejectSuccess"
+      @success="handleAuditSuccess"
     />
   </div>
 </template>
 
 <script>
 import { BasePager } from "@/mixins";
-import { callWithErrorMsg, confirm, makePagerQuery } from "@/utils";
+import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import TableColumnItem from "./TableColumnItem.vue";
-import BatchRejectDialog from "./BatchRejectDialog.vue";
+import AuditDialog from "./AuditDialog.vue";
 import { dict } from "@/utils/constants";
 import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
 import { formData as reviewFormData, TableColumn as reviewTableColumn } from "./data";
@@ -102,7 +99,6 @@ import {
   sampleTabs,
 } from "@/constants/finalProductInspectionReview";
 import {
-  batchPhysicsInspectionReviewApproveApi,
   getPhysicsInspectionReviewExperimentProjectCountApi,
   getPhysicsInspectionReviewListApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionReview";
@@ -199,7 +195,7 @@ export default {
     customSearchForm,
     ImcUnderlineTabs,
     TableColumnItem,
-    BatchRejectDialog,
+    AuditDialog,
   },
   data() {
     return {
@@ -212,9 +208,8 @@ export default {
       rollingType: RollingTypeEnum.HOT_ROLLING,
       entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
       currentProject: "",
-      rejectTitle: reviewMessage.batchRejectTitle,
-      rejectData: [],
-      rejectFormVisible: false,
+      auditVisible: false,
+      auditTitle: reviewMessage.auditTitle,
       tableRequestToken: 0,
     };
   },
@@ -331,48 +326,20 @@ export default {
     handleSingleReview() {
       this.$message.info(reviewMessage.singleReviewTip);
     },
-    handleBatchApprove() {
-      const rows = this.selectedRows.slice();
-      if (!rows.length) {
-        this.$message.warning(reviewMessage.noSelection);
-        return;
-      }
-
-      return confirm(
-        reviewMessage.batchApproveConfirm,
-        async () => {
-          return callWithErrorMsg(
-            batchPhysicsInspectionReviewApproveApi,
-            this.rollingType,
-            {
-              idList: rows.map((item) => item.id),
-              auditRejectReason: "",
-            },
-            () => {
-              this.$message.success(reviewMessage.batchApproveSuccess);
-              this.resetSelection([]);
-              this.refreshTable({ refreshCount: false });
-            },
-          );
-        },
-        {
-          title: reviewMessage.batchApproveTitle,
-        },
-      );
-    },
-    handleBatchReject() {
+    handleBatchReview() {
       if (!this.selectedRows.length) {
         this.$message.warning(reviewMessage.noSelection);
         return;
       }
-
-      this.rejectTitle = reviewMessage.batchRejectTitle;
-      this.rejectData = this.selectedRows.slice();
-      this.rejectFormVisible = true;
+      this.auditTitle = `${reviewMessage.auditTitle}(${this.selectedRows.length})`;
+      this.auditVisible = true;
     },
-    handleRejectSuccess() {
+    handleAuditSuccess() {
       this.resetSelection([]);
       this.refreshTable({ refreshCount: false });
+    },
+    handleAuditClose() {
+      this.auditVisible = false;
     },
   },
   mounted() {

@@ -50,15 +50,15 @@
               <el-button plain size="small" :disabled="!selectedRows.length" @click="handleRetention">
                 留样
               </el-button>
-              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
-                批量提交
-              </el-button>
               <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReturn">
                 批量退回
               </el-button>
+              <el-button plain size="small" @click="handleReprintLabel">补打样品标签</el-button>
+              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
+                批量提交
+              </el-button>
+              <el-button type="primary" size="small" @click="handleOpenImportDialog">导入</el-button>
             </div>
-
-            <div class="table-summary">共 {{ total }} 条</div>
           </div>
 
           <imc-table
@@ -117,6 +117,18 @@
       :roll-type="rollType"
       @success="handleActionSuccess"
     />
+    <ImportDialog
+      :visible.sync="importVisible"
+      title="导入"
+      @close="handleImportClose"
+    />
+    <PrintDialog
+      :visible.sync="printFormVisible"
+      title="补打印一次加密标签"
+      :barcodes="printData"
+      @print-confirm="handleUpdatePrintFlag"
+      @cancel="handleCancel"
+    />
   </div>
 </template>
 
@@ -141,6 +153,8 @@ import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import RetentionDialog from "./RetentionDialog.vue";
 import SubInspectionWork from "./SubInspectionWork.vue";
+import ImportDialog from "./ImportDialog.vue";
+import PrintDialog from "@/components/print/PrintDialog.vue";
 import {
   getPhysicsInspectionWorkExperimentProjectCountApi,
   getPhysicsInspectionWorkPageListApi,
@@ -165,6 +179,8 @@ export default {
     BatchReturn,
     RetentionDialog,
     SubInspectionWork,
+    ImportDialog,
+    PrintDialog,
   },
   mixins: [BasePager],
   data() {
@@ -184,6 +200,9 @@ export default {
       retentionVisible: false,
       retentionTitle: "留样",
       retentionData: [],
+      importVisible: false,
+      printData: [],
+      printFormVisible: false,
       currentRow: null,
       subInspectionLoading: false,
       currentSubInspectionRequestId: 0,
@@ -440,6 +459,31 @@ export default {
     },
     handleBatchSubmit() {
       return this.handleSubmit(this.selectedRows, "批量提交");
+    },
+    handleOpenImportDialog() {
+      this.importVisible = true;
+    },
+    handleImportClose() {
+      this.importVisible = false;
+    },
+    handleReprintLabel() {
+      if (!this.selectedRows.length) {
+        this.$message.warning("请选择数据");
+        return;
+      }
+      this.printData = this.selectedRows.map((el) => ({
+        code: [el.makeupCode, el.entrustedCode].filter(Boolean).join("-"),
+        material: [el.grade, el.equipmentName].filter(Boolean).join("-"),
+        date: "",
+      }));
+      this.printFormVisible = true;
+    },
+    handleUpdatePrintFlag() {
+      this.$message.success("打印功能已触发");
+      this.printFormVisible = false;
+    },
+    handleCancel() {
+      this.printFormVisible = false;
     },
     handleRetention() {
       if (!this.selectedRows.length) {

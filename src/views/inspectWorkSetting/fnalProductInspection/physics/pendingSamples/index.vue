@@ -41,7 +41,6 @@
 
           <div class="tool-wrapp">
             <div class="table-header-button">
-              <el-button type="primary" size="small" @click="handleOpenImportDialog">导入</el-button>
               <el-button type="primary" size="small" @click="handleScanReceive">扫码接样</el-button>
               <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReceive">
                 批量接样
@@ -86,7 +85,13 @@
       :roll-type="rollingType"
       @success="handleReturnSuccess"
     />
-    <ImportDialog :visible.sync="importFormVisible" title="导入" @close="handleImportClose" />
+    <PrintDialog
+      :visible.sync="printFormVisible"
+      title="补打印一次加密标签"
+      :barcodes="printData"
+      @print-confirm="handleUpdatePrintFlag"
+      @cancel="handleCancel"
+    />
   </div>
 </template>
 
@@ -105,7 +110,7 @@ import {
 } from "./data";
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
-import ImportDialog from "./ImportDialog.vue";
+import PrintDialog from "@/components/print/PrintDialog.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
   batchPendingSamplesAcceptApi,
@@ -123,7 +128,7 @@ export default {
     customSearchForm,
     TableColumnItem,
     BatchReturn,
-    ImportDialog,
+    PrintDialog,
     ImcUnderlineTabs,
   },
   data() {
@@ -141,7 +146,8 @@ export default {
       returnTitle: "批量退回",
       returnData: [],
       returnFormVisible: false,
-      importFormVisible: false,
+      printData: [],
+      printFormVisible: false,
       skipActivatedRefresh: true,
     };
   },
@@ -255,17 +261,27 @@ export default {
       this.projectType = value;
       this.refreshTable();
     },
-    handleOpenImportDialog() {
-      this.importFormVisible = true;
-    },
-    handleImportClose() {
-      this.importFormVisible = false;
-    },
     handleScanReceive() {
       this.$message.info("扫码接样功能暂未开放，当前仅保留按钮样式。");
     },
     handleReprintLabel() {
-      this.$message.info("补打样品标签功能暂未开放，当前仅保留按钮样式。");
+      if (this.selectedRows.length) {
+        this.printData = this.selectedRows.map((el) => ({
+          code: [el.makeupCode, el.sampleCode].filter(Boolean).join("-"),
+          material: [el.productionLineName, el.experimentProjectName].filter(Boolean).join("-"),
+          date: el.makeupSubmitTime || "",
+        }));
+        this.printFormVisible = true;
+      } else {
+        this.$message.warning("请选择数据");
+      }
+    },
+    handleUpdatePrintFlag() {
+      this.$message.success("打印功能已触发");
+      this.printFormVisible = false;
+    },
+    handleCancel() {
+      this.printFormVisible = false;
     },
     handleReceive(row) {
       this.handleReceiveRows([row], "接样");
