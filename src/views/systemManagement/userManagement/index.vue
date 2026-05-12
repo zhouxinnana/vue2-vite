@@ -23,7 +23,7 @@
     </div>
 
     <imc-table class="main-table" :data="tableData" row-key="id" useIndex border height="auto">
-      <Col
+      <UserManagementTableColumn
         v-for="column in tableColumns"
         :key="column.prop"
         :column="column"
@@ -51,7 +51,7 @@
       <imc-pagination :page-sizes="[10, 15, 20, 50, 100]" />
     </div>
 
-    <Dlg
+    <UserManagementDialog
       :visible.sync="dialogVisible"
       :mode="dialogMode"
       :data="dialogRecord"
@@ -72,8 +72,8 @@ import {
   createSearchColumns,
   createTableColumns,
 } from "./data";
-import Col from "./Col.vue";
-import Dlg from "./Dlg.vue";
+import UserManagementTableColumn from "./UserManagementTableColumn.vue";
+import UserManagementDialog from "./UserManagementDialog.vue";
 import {
   deleteUserApi,
   getUserListApi,
@@ -87,8 +87,8 @@ export default {
   name: "UserManagement",
   components: {
     customSearchForm,
-    Col,
-    Dlg,
+    UserManagementTableColumn,
+    UserManagementDialog,
   },
   mixins: [BasePager],
   data() {

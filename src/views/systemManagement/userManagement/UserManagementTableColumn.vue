@@ -16,7 +16,7 @@
 
 <script>
 export default {
-  name: "UserManagementCol",
+  name: "UserManagementTableColumn",
   props: {
     column: {
       type: Object,

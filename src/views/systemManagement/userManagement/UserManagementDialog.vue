@@ -86,7 +86,7 @@ function clonePlain(value) {
 }
 
 export default {
-  name: "UserManagementDlg",
+  name: "UserManagementDialog",
   mixins: [BaseFormDialog],
   props: {
     mode: {
