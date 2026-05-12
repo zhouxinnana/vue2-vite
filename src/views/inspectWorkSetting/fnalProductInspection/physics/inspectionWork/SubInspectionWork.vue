@@ -99,6 +99,40 @@
     </div>
 
     <div v-else class="sub-inspection-work__empty">{{ emptyText }}</div>
+
+    <div v-if="inspectType === '1'" class="upload-section">
+      <el-form :model="uploadForm" label-width="120px">
+        <el-form-item label="金相检验报告" class="upload-form-item">
+          <el-upload
+            action="#"
+            accept=".pdf,.jpg"
+            :auto-upload="false"
+            :file-list="metallographicReportFileList"
+            :on-change="handleMetallographicReportChange"
+            :on-remove="handleMetallographicReportRemove"
+            class="upload-component"
+          >
+            <el-button size="small" type="primary">上传文件</el-button>
+            <span class="upload-hint">支持 pdf、jpg 格式</span>
+          </el-upload>
+        </el-form-item>
+
+        <el-form-item label="照片上传" class="upload-form-item">
+          <el-upload
+            action="#"
+            accept=".jpg"
+            :auto-upload="false"
+            :file-list="photoFileList"
+            :on-change="handlePhotoChange"
+            :on-remove="handlePhotoRemove"
+            list-type="picture-card"
+            class="upload-component"
+          >
+            <i class="el-icon-plus"></i>
+          </el-upload>
+        </el-form-item>
+      </el-form>
+    </div>
   </div>
 </template>
 
@@ -112,6 +146,10 @@ export default {
       type: Object,
       default: () => ({}),
     },
+    inspectType: {
+      type: [String, Number],
+      default: "",
+    },
   },
   data() {
     return {
@@ -119,8 +157,11 @@ export default {
       flatColumns: [],
       groupColumns: [],
       sampleTitle: "",
-      emptyText: "\u6682\u65e0\u5b50\u8868\u6570\u636e",
-      placeholderText: "\u8bf7\u8f93\u5165",
+      emptyText: "暂无子表数据",
+      placeholderText: "请输入",
+      metallographicReportFileList: [],
+      photoFileList: [],
+      uploadForm: {},
     };
   },
   watch: {
@@ -157,6 +198,18 @@ export default {
       if (row.rowKey === "standard") return "is-standard-row";
       if (row.rowKey === "result") return "is-result-row";
       return "is-revision-row";
+    },
+    handleMetallographicReportChange(file, fileList) {
+      this.metallographicReportFileList = fileList;
+    },
+    handleMetallographicReportRemove(file, fileList) {
+      this.metallographicReportFileList = fileList;
+    },
+    handlePhotoChange(file, fileList) {
+      this.photoFileList = fileList;
+    },
+    handlePhotoRemove(file, fileList) {
+      this.photoFileList = fileList;
     },
   },
 };
@@ -290,5 +343,31 @@ export default {
 
 :deep(.vxe-header--column .vxe-cell .vxe-cell--title) {
   text-align: center;
+}
+
+.upload-section {
+  margin-top: 16px;
+  padding: 16px;
+  background: #f5f7fa;
+  border-radius: 8px;
+}
+
+.upload-form-item {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.upload-component {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.upload-hint {
+  color: #909399;
+  font-size: 12px;
 }
 </style>

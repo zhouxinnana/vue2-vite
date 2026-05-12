@@ -41,6 +41,7 @@
           </ImcUnderlineTabs>
         </aside>
 
+        <section class="right-content">
           <customSearchForm
             v-model="query"
             class="search-form"
@@ -49,7 +50,6 @@
             @reset="handleReset"
           />
 
-        <section class="right-content">
           <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
             <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
               {{ item.label }}
@@ -323,6 +323,7 @@ export default {
 <style lang="scss" scoped>
 .inspection-query-page {
   width: 100%;
+  height: 100%;
 }
 
 .rolling-filter {
@@ -331,7 +332,7 @@ export default {
 
 .query-layout {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
   min-width: 0;
   overflow: hidden;
@@ -383,6 +384,7 @@ export default {
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  align-items: stretch;
 }
 
 .sample-type {
@@ -391,6 +393,7 @@ export default {
 
 .search-form {
   margin-bottom: 12px;
+  flex-shrink: 0;
 }
 
 .tool-wrapp {

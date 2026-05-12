@@ -6,7 +6,7 @@ export default [
     path: "inspectWorkSetting/material-qa",
     name: "MaterialQA",
     component: MaterialQA,
-    meta: {},
+    meta: {title: "原料质检" },
   },
   {
     path: "inspectWorkSetting/fnalProductInspection",

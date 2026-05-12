@@ -13,14 +13,12 @@
 
 <script>
 import Physics from "./physics/index.vue";
-import Microscopy from "./microscopy/index.vue";
 import LowMagnification from "./lowMagnification/index.vue";
 
 export default {
   name: "workbenchInFrontOfTheFurnace",
   components: {
     Physics,
-    Microscopy,
     LowMagnification,
   },
   data() {
@@ -28,7 +26,7 @@ export default {
       activeName: "first",
       stepComponents: {
         first: Physics,      // 物理检验岗
-        second: Microscopy,  // 金相检验岗
+        second: Physics,    // 金相检验岗
         three: LowMagnification, // 低倍检验岗
       },
     };

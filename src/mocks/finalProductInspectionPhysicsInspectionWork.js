@@ -2,13 +2,13 @@ import { withMockDelay } from "./delay";
 import subInspectionWorkJson from "./SubInspectionWork.json";
 
 const RollingTypeEnum = {
-  HOT_ROLLING: "HOT_ROLLING",
-  COLD_ROLLING: "COLD_ROLLING",
+  HOT_ROLLING: "0",
+  COLD_ROLLING: "1",
 };
 
 const InspectionTypeEnum = {
-  RAW_FUEL_AUXILIARY: "RAW_FUEL_AUXILIARY",
-  TEMPORARY_SAMPLE: "TEMPORARY_SAMPLE",
+  RAW_FUEL_AUXILIARY: "0",
+  TEMPORARY_SAMPLE: "1",
 };
 
 const TestTypeEnum = {
@@ -170,7 +170,7 @@ function resolveRollingType(index) {
 }
 
 function resolveInspectionType(index) {
-  return InspectionTypeEnum.RAW_FUEL_AUXILIARY;
+  return "0";
 }
 
 function normalizeInspectionWorkRow(record, index) {

@@ -92,7 +92,7 @@
           <section class="sub-inspection-work-section">
 
             <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
-              <SubInspectionWork :data="currentRow" />
+              <SubInspectionWork :data="currentRow" :inspect-type="inspectType" />
             </div>
 
             <div v-else class="sub-inspection-work-section__empty">

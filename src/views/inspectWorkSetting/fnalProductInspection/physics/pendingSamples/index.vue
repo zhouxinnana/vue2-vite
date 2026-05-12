@@ -92,6 +92,12 @@
       @print-confirm="handleUpdatePrintFlag"
       @cancel="handleCancel"
     />
+    <ScanConfirm
+      :visible.sync="scanFormVisible"
+      title="扫码接样"
+      v-if="scanFormVisible"
+      :scanConfirmMethod="scanConfirmMethod"
+    />
   </div>
 </template>
 
@@ -111,24 +117,31 @@ import {
 import TableColumnItem from "./TableColumnItem.vue";
 import BatchReturn from "./BatchReturn.vue";
 import PrintDialog from "@/components/print/PrintDialog.vue";
+import ScanConfirm from "@/components/scan/ScanConfirm.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import {
   batchPendingSamplesAcceptApi,
   getPendingSamplesListApi,
   getPendingSamplesProjectCountApi,
+  scanPendingSamplesAcceptApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/pendingSamples";
-
-const PHYSICS_INSPECT_TYPE = "0";
 
 export default {
   name: "PhysicsPendingSamples",
   mixins: [BasePager],
   inject: ["userInfo"],
+  props: {
+    inspectType: {
+      type: [String, Number],
+      default: "0",
+    },
+  },
   components: {
     customSearchForm,
     TableColumnItem,
     BatchReturn,
     PrintDialog,
+    ScanConfirm,
     ImcUnderlineTabs,
   },
   data() {
@@ -141,11 +154,11 @@ export default {
       projectTabs: [],
       rollingType: RollingTypeEnum.HOT_ROLLING,
       entrustedType: sampleTabs[0]?.value || "0",
-      inspectType: PHYSICS_INSPECT_TYPE,
       projectType: "",
       returnTitle: "批量退回",
       returnData: [],
       returnFormVisible: false,
+      scanFormVisible: false,
       printData: [],
       printFormVisible: false,
       skipActivatedRefresh: true,
@@ -262,7 +275,7 @@ export default {
       this.refreshTable();
     },
     handleScanReceive() {
-      this.$message.info("扫码接样功能暂未开放，当前仅保留按钮样式。");
+      this.scanFormVisible = true;
     },
     handleReprintLabel() {
       if (this.selectedRows.length) {
@@ -342,6 +355,34 @@ export default {
     },
     handleReturnSuccess() {
       this.refreshContext();
+    },
+    async scanConfirmMethod(data) {
+      const { sampleCode } = data;
+
+      const row = this.tableData.find(
+        (item) => item.sampleCode === sampleCode || item.makeupCode === sampleCode
+      );
+
+      if (!row) {
+        this.$message.warning("未找到匹配的样品");
+        return;
+      }
+
+      await callWithErrorMsg(
+        scanPendingSamplesAcceptApi,
+        this.rollingType,
+        {
+          sampleReceiptPersonAccount: "system",
+          sampleReceiptPersonName: this.userInfo?.userName || "system",
+          codes: [this.getRowCode(row)],
+          ids: [row.id],
+        },
+        () => {
+          this.$message.success("接样成功");
+          this.refreshContext();
+          this.scanFormVisible = false;
+        },
+      );
     },
   },
   mounted() {

@@ -163,6 +163,7 @@ function buildInspectionWorkRow({
   projectIndex,
   seq,
   inspectionTime,
+  entrustedTypeOverride,
 }) {
   const codeSeed = `${rollType.value}${inspectType.value}${project.value}${seq}`;
   const entrustedCode = `EC-${codeSeed}`;
@@ -170,13 +171,14 @@ function buildInspectionWorkRow({
   const coilNo = `MN-${project.value}-${seq}`;
   const grade = STEEL_GRADE_VALUES[(rollIndex + projectIndex + seq - 1) % STEEL_GRADE_VALUES.length];
   const experimentType = TEST_CATEGORY_VALUES[(projectIndex + seq - 1) % TEST_CATEGORY_VALUES.length] || "";
+  const finalEntrustedType = entrustedTypeOverride !== undefined ? String(entrustedTypeOverride) : String(inspectType.value);
 
   const row = {
     id,
     entrustedId: `ENT-${codeSeed}`,
     entrustedCode,
     makeupCode,
-    entrustedType: String(inspectType.value),
+    entrustedType: finalEntrustedType,
     sampleFlag: "0",
     tagPrintFlag: seq % 2 === 0 ? "1" : "0",
     gapTypeName: project.label,
@@ -236,19 +238,54 @@ function buildMockRows() {
         for (let seq = 1; seq <= 2; seq += 1) {
           const inspectionTime = buildInspectionTime(timeIndex);
           timeIndex += 1;
-          rows.push(
-            buildInspectionWorkRow({
-              id,
-              rollType,
-              rollIndex,
-              inspectType,
-              project,
-              projectIndex,
-              seq,
-              inspectionTime,
-            }),
-          );
-          id += 1;
+
+          if (inspectType.value === "1") {
+            rows.push(
+              buildInspectionWorkRow({
+                id,
+                rollType,
+                rollIndex,
+                inspectType,
+                project,
+                projectIndex,
+                seq,
+                inspectionTime,
+                entrustedTypeOverride: "0",
+              }),
+            );
+            id += 1;
+
+            const inspectionTime2 = buildInspectionTime(timeIndex);
+            timeIndex += 1;
+            rows.push(
+              buildInspectionWorkRow({
+                id,
+                rollType,
+                rollIndex,
+                inspectType,
+                project,
+                projectIndex,
+                seq: seq + 0.5,
+                inspectionTime: inspectionTime2,
+                entrustedTypeOverride: "1",
+              }),
+            );
+            id += 1;
+          } else {
+            rows.push(
+              buildInspectionWorkRow({
+                id,
+                rollType,
+                rollIndex,
+                inspectType,
+                project,
+                projectIndex,
+                seq,
+                inspectionTime,
+              }),
+            );
+            id += 1;
+          }
         }
       });
     });

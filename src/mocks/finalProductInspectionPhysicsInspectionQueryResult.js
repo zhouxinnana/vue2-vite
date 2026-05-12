@@ -12,7 +12,6 @@ import {
   SampleStatusEnum,
   TestTypeEnum,
   experimentProjectTabs,
-  normalizeQueryPayload,
   RollingTypeEnum,
 } from "../views/inspectWorkSetting/fnalProductInspection/physics/inspectionQuery/constants/index.js";
 
@@ -322,15 +321,22 @@ experimentProjectTabs.forEach((projectMeta, projectIndex) => {
 });
 
 function filterRows(list, payload = {}, { ignoreExperimentProject = false } = {}) {
-  const entrustedType = normalizeEntrustedType(payload.entrustedType);
-  const jobInspectType = String(payload.jobInspectType ?? "");
+  const inspectType = normalizeEntrustedType(payload.entrustedType ?? payload.inspectType ?? "");
+  const shiftType = String(payload.shiftType ?? "").toUpperCase();
+
   return list.filter((row) => {
     if (!ignoreExperimentProject && payload.experimentProject && String(row.experimentProject) !== String(payload.experimentProject)) {
       return false;
     }
-    if (jobInspectType && String(row.jobInspectType) !== jobInspectType) return false;
+    const jobInspectType = String(payload.jobInspectType ?? "");
+    if (jobInspectType && String(row.inspectType) !== jobInspectType) return false;
     if (payload.rollType && String(row.rollType) !== String(payload.rollType)) return false;
-    if (entrustedType && String(row.entrustedType) !== String(entrustedType)) return false;
+    if (inspectType && String(row.inspectType) !== inspectType) return false;
+    if (shiftType && shiftType !== "ALL") {
+      const hour = dayjs(row.inspectionSubmitTime).hour();
+      if (shiftType === "DAY" && (hour < 8 || hour >= 20)) return false;
+      if (shiftType === "NIGHT" && (hour >= 8 || hour < 20)) return false;
+    }
     if (!includesText(row.entrustCode, payload.entrustCode)) return false;
     if (!includesText(row.grade, payload.grade)) return false;
     if (!includesText(row.makeupCode, payload.makeupCode)) return false;
@@ -373,12 +379,20 @@ const mock = [
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
       const rawPayload = reqBody.payload || {};
-      const payload = {
-        ...normalizeQueryPayload(rawPayload),
-        entrustedType: rawPayload.entrustedType ?? rawPayload.inspectType ?? "",
-      };
       const filtered = filterRows(MOCK_ROWS, {
-        ...payload,
+        entrustedType: rawPayload.entrustedType ?? rawPayload.inspectType ?? "",
+        shiftType: rawPayload.shiftType ?? "",
+        entrustCode: rawPayload.entrustCode ?? "",
+        grade: rawPayload.grade ?? "",
+        makeupCode: rawPayload.makeupCode ?? "",
+        makeNo: rawPayload.makeNo ?? "",
+        batchNo: rawPayload.batchNo ?? "",
+        coilNo: rawPayload.coilNo ?? "",
+        entrustedBy: rawPayload.entrustedBy ?? "",
+        entrustDept: rawPayload.entrustDept ?? "",
+        experimentType: rawPayload.experimentType ?? "",
+        inspectionTimeStart: rawPayload.inspectionTimeStart ?? "",
+        inspectionTimeEnd: rawPayload.inspectionTimeEnd ?? "",
         experimentProject,
         rollType,
         jobInspectType: inspectType,
@@ -408,11 +422,23 @@ const mock = [
       const inspectType = decodeURIComponent(match?.[1] || "");
       const rollType = decodeURIComponent(match?.[2] || "");
       const rawPayload = parseRequestBody(body);
-      const queryDTO = normalizeQueryPayload(rawPayload.queryDTO || rawPayload.payload || rawPayload);
+      const queryPayload = rawPayload.queryDTO || rawPayload.payload || rawPayload;
       const filtered = filterRows(
         MOCK_ROWS,
         {
-          ...queryDTO,
+          entrustedType: queryPayload.entrustedType ?? queryPayload.inspectType ?? "",
+          shiftType: queryPayload.shiftType ?? "",
+          entrustCode: queryPayload.entrustCode ?? "",
+          grade: queryPayload.grade ?? "",
+          makeupCode: queryPayload.makeupCode ?? "",
+          makeNo: queryPayload.makeNo ?? "",
+          batchNo: queryPayload.batchNo ?? "",
+          coilNo: queryPayload.coilNo ?? "",
+          entrustedBy: queryPayload.entrustedBy ?? "",
+          entrustDept: queryPayload.entrustDept ?? "",
+          experimentType: queryPayload.experimentType ?? "",
+          inspectionTimeStart: queryPayload.inspectionTimeStart ?? "",
+          inspectionTimeEnd: queryPayload.inspectionTimeEnd ?? "",
           rollType,
           jobInspectType: inspectType,
         },

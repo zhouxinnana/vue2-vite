@@ -53,9 +53,22 @@ export function batchPhysicsInspectionPendingReturnApi(rollType, data) {
   );
 }
 
+/**
+ * 热轧检验待接样 - 扫码接样
+ */
+export function scanPhysicsInspectionPendingAcceptApi(rollType, data) {
+  return http.post(
+    resolveFinalProductInspectionPath(
+      `/web/heatRollInspectionManuf/inspectionPending/scanAccept/${rollType}`,
+    ),
+    data,
+  );
+}
+
 export default {
   getPhysicsInspectionPendingListApi,
   getPhysicsInspectionPendingProjectCountApi,
   batchPhysicsInspectionPendingAcceptApi,
   batchPhysicsInspectionPendingReturnApi,
+  scanPhysicsInspectionPendingAcceptApi,
 };

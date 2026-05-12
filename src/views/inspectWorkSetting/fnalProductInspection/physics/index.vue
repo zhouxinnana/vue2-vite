@@ -2,11 +2,11 @@
   <div class="material-qa-page">
     <div class="tabs-container">
       <el-tabs v-model="active">
-        <el-tab-pane label="制样作业" name="createSample">
+        <el-tab-pane label="制样作业" name="createSample" v-if="inspectType === '0'">
           <CreateSample v-if="active === 'createSample'" />
         </el-tab-pane>
         <el-tab-pane label="检验待接样" name="pendingSamples">
-          <PendingSamples v-if="active === 'pendingSamples'" />
+          <PendingSamples v-if="active === 'pendingSamples'" :inspect-type="inspectType" />
         </el-tab-pane>
         <el-tab-pane label="检验作业" name="inspectionWork">
           <InspectionWork v-if="active === 'inspectionWork'" :inspect-type="inspectType" />
@@ -53,6 +53,18 @@ export default {
     return {
       active: "createSample",
     };
+  },
+  watch: {
+    inspectType: {
+      immediate: true,
+      handler(val) {
+        if (val === "0") {
+          this.active = "createSample";
+        } else {
+          this.active = "pendingSamples";
+        }
+      },
+    },
   },
 };
 </script>
