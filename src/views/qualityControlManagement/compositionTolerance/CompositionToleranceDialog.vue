@@ -176,6 +176,7 @@ import {
   inspectionOptionsApi,
   itemApi,
   listApi,
+  matApi,
   saveApi,
   updateApi,
 } from "@/api/qualityControlManagement/compositionTolerance";
@@ -315,6 +316,7 @@ export default {
       laboratoryOptions: [],
       equipmentOptions: [],
       projectOptions: [],
+      dialogMaterialOptions: [],
       rowSeq: 0,
     };
   },
@@ -323,7 +325,7 @@ export default {
       return this.mode === "edit" ? "编辑成分允许偏差" : "新增成分允许偏差";
     },
     topColumns() {
-      return createDialogTopColumns(this.materialOptions, this.laboratoryOptions, this.equipmentOptions, {
+      return createDialogTopColumns(this.dialogMaterialOptions, this.laboratoryOptions, this.equipmentOptions, {
         comparisonLabCodes: this.requiresLaboratory,
         testEquipmentCodes: this.requiresEquipment,
       });
@@ -485,16 +487,29 @@ export default {
           label: item.dictionaryName || item.label,
         }));
 
-        const inspectionData = await new Promise((resolve) => {
-          callWithErrorMsg(inspectionOptionsApi, undefined, {
-            success: (data) => resolve(data || []),
-            fail: () => resolve([]),
-          }).catch(() => resolve([]));
-        });
+        const [inspectionData, materialData] = await Promise.all([
+          new Promise((resolve) => {
+            callWithErrorMsg(inspectionOptionsApi, undefined, {
+              success: (data) => resolve(data || []),
+              fail: () => resolve([]),
+            }).catch(() => resolve([]));
+          }),
+          new Promise((resolve) => {
+            callWithErrorMsg(matApi, undefined, {
+              success: (data) => resolve(data || []),
+              fail: () => resolve([]),
+            }).catch(() => resolve([]));
+          }),
+        ]);
 
         this.laboratoryOptions = laboratoryOptions;
         this.equipmentOptions = [];
         this.projectOptions = normalizeInspectionOptions(inspectionData);
+        this.dialogMaterialOptions = (materialData || []).map((item) => ({
+          ...item,
+          value: item.code || item.value,
+          label: item.name || item.label,
+        }));
         this.normalizeSelectionValues();
       } finally {
         this.optionLoading = false;

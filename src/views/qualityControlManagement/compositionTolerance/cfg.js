@@ -161,7 +161,7 @@ export function createMainTableColumns() {
       isHide: false,
     },
     {
-      fieldEnName: "rowUpdateTime",
+      fieldEnName: "rowUpdate",
       fieldName: "维护时间",
       columnWidth: 180,
       align: "center",

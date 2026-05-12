@@ -23,10 +23,10 @@ export function itemApi(id) {
 }
 
 /**
- * 成分允许偏差 - 保存
+ * 成分允许偏差 - 保存add
  */
 export function saveApi(data) {
-  return http.post(resolveTolerancePath(`${BASE_PATH}/save`), data);
+  return http.post(resolveTolerancePath(`${BASE_PATH}/add`), data);
 }
 
 /**
@@ -53,8 +53,8 @@ export function expApi(data) {
 /**
  * 成分允许偏差 - 物料名称查询
  */
-export function matApi(code) {
-  return http.post(resolveTolerancePath(`${BASE_PATH}/materials`), { code });
+export function matApi(data) {
+  return http.post(resolveTolerancePath(`${BASE_PATH}/materials`), data);
 }
 
 /**

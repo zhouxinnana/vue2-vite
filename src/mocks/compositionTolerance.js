@@ -270,7 +270,7 @@ function buildRow(materialNode, variant, index) {
     testEquipment: variant.testEquipment,
     comparisonLab: variant.comparisonLab,
     remark: variant.remark,
-    rowUpdateTime: BASE_TIME.add(index, "minute").format("YYYY-MM-DD HH:mm:ss"),
+    rowUpdate: BASE_TIME.add(index, "minute").format("YYYY-MM-DD HH:mm:ss"),
     rowUpdateName: variant.rowUpdateName,
   };
 }
@@ -281,7 +281,7 @@ const DETAIL_STORE = new Map();
 MATERIAL_NODE_LIST.forEach((materialNode) => {
   ROW_VARIANTS.forEach((variant, variantIndex) => {
     const row = buildRow(materialNode, variant, ROW_STORE.length);
-    row.rowUpdateTime = BASE_TIME.add(ROW_STORE.length + variantIndex, "minute").format("YYYY-MM-DD HH:mm:ss");
+    row.rowUpdate = BASE_TIME.add(ROW_STORE.length + variantIndex, "minute").format("YYYY-MM-DD HH:mm:ss");
     ROW_STORE.push(row);
     DETAIL_STORE.set(String(row.id), buildDetailRows(row));
   });
@@ -382,7 +382,7 @@ function upsertRow(payload = {}) {
       existing?.comparisonLabCode ||
       "",
     remark: normalized.remark || existing?.remark || "",
-    rowUpdateTime: BASE_TIME.add(ROW_STORE.length + 1, "minute").format("YYYY-MM-DD HH:mm:ss"),
+    rowUpdate: BASE_TIME.add(ROW_STORE.length + 1, "minute").format("YYYY-MM-DD HH:mm:ss"),
     rowUpdateName: normalized.rowUpdateName || existing?.rowUpdateName || "系统",
   };
 
@@ -486,7 +486,7 @@ const mock = [
     },
   },
   {
-    url: "/mocks/web/tolerance/save",
+    url: "/mocks/web/tolerance/add",
     method: "post",
     response: ({ body }) => {
       const reqBody = parseRequestBody(body);
