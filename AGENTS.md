@@ -4,11 +4,13 @@
 
 ## 权威入口（约定）
 
-- **本仓库面向 Cursor Agent 的权威入口**：**`.cursor/`**
-  - 规则：**`.cursor/rules/*.mdc`**
-  - 技能：**`.cursor/skills/<skill-name>/SKILL.md`**
-  - 补充文档（计划、规格等）：**`.cursor/docs/`**
-- **`.codex/`**、**`.trae/`**：**不作为** Cursor 侧规则与技能的权威来源；可继续保留给其它工具或历史用途。**不要求**删除上述目录。新增或维护「给 Agent 用的规则 / 技能 / 项目约定说明」时，**优先落在 `.cursor/`**，避免多套全文长期分叉。
+> **AI 助手请优先读取：`.opencode/AGENTS.md`**
+
+- **本仓库面向 AI 编程助手的权威入口**：**`.opencode/`**
+  - 规则：**`.opencode/rules/*.mdc`**
+  - 技能：**`.opencode/skills/<skill-name>/SKILL.md`**
+  - 补充文档（计划、规格等）：**`.opencode/docs/`**
+- **`.cursor/`**、**`.codex/`**、**`.trae/`**：可继续保留给其它工具或历史用途。
 
 ---
 
@@ -16,7 +18,7 @@
 
 **Git 提交说明、变更日志（Change Log）格式、保存路径与示例等，本文不重复粘贴模板。** 完整约定见：
 
-- **`.cursor/rules/project-rules.mdc`**（含「代码修改变更日志规则」等章节）
+- **`.opencode/rules/project-rules.mdc`**（含「代码修改变更日志规则」等章节）
 
 ---
 
@@ -52,7 +54,7 @@
 2. 交互路径确认后，再按需做针对性检查。
 3. 最后用 **`pnpm run build`** 确认整体能编译通过。
 
-更细的分层验证、多窗口协作等约定见 **`.cursor/rules/project-rules.mdc`**。变更日志与提交要求见上文 **「提交与变更日志」** 小节。
+更细的分层验证、多窗口协作等约定见 **`.opencode/rules/project-rules.mdc`**。变更日志与提交要求见上文 **「提交与变更日志」** 小节。
 
 ---
 
@@ -106,20 +108,22 @@
 
 ---
 
-## 规则与技能（在 `.cursor/` 中查阅）
+## 规则与技能（在 `.opencode/` 中查阅）
 
 详细规则与流程**不要**在本文展开，请直接读：
 
 | 类型 | 路径 |
 |------|------|
-| 项目规则（变更日志格式、验证与协作等） | `.cursor/rules/project-rules.mdc` |
-| 技能索引与触发条件（Superpowers-ZH） | `.cursor/rules/superpowers-zh.mdc` |
-| 可加载的流程 / 领域技能 | `.cursor/skills/<skill-name>/SKILL.md` |
-| 计划类 Markdown | `.cursor/docs/plans/` |
-| 规格与 checklist | `.cursor/docs/specs/` |
-
-在 **Cursor** 中：按需用 Read 打开上述 `.mdc` / `SKILL.md`。具体加载方式见 `.cursor/skills/using-superpowers/SKILL.md` 中的「在 Cursor 中」说明。
+| 项目规则（变更日志格式、验证与协作等） | `.opencode/rules/project-rules.mdc` |
+| 技能索引与触发条件（Superpowers-ZH） | `.opencode/rules/superpowers-zh.mdc` |
+| 可加载的流程 / 领域技能 | `.opencode/skills/<skill-name>/SKILL.md` |
+| 计划类 Markdown | `.opencode/docs/plans/` |
+| 规格与 checklist | `.opencode/docs/specs/` |
 
 ---
 
-**文档维护**：若目录结构或脚本有重大变更，请同步更新本文件与 `.cursor/rules/` 中相关段落。
+**文档维护**：若目录结构或脚本有重大变更，请同步更新本文件与 `.opencode/rules/` 中相关段落。
+
+---
+
+**文档维护**：若目录结构或脚本有重大变更，请同步更新本文件与 `.opencode/rules/` 中相关段落。
