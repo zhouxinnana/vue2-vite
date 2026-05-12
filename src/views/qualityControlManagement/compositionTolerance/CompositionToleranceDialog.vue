@@ -446,7 +446,7 @@ export default {
       this.detailRows = [this.createDetailRow()];
     },
     resolveMaterialLabel(code) {
-      const matched = this.materialOptions.find((item) => String(item.value) === String(code));
+      const matched = this.dialogMaterialOptions.find((item) => String(item.value) === String(code));
       return matched ? matched.label : "";
     },
     normalizeDetailRow(row = {}, index = 0) {

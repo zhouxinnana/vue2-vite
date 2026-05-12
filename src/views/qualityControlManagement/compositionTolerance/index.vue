@@ -300,13 +300,6 @@ export default {
         }
       });
     },
-    resolveMaterialName(code) {
-      if (!code) return "";
-      const matched = this.materialOptions.find(
-        (item) => String(item.value) === String(code)
-      );
-      return matched ? matched.label : "";
-    },
     resolveComparisonMethodLabel(value) {
       const matched = (ComparisonMethodEnum.options || []).find(
         (item) => String(item.value) === String(value)
@@ -327,8 +320,7 @@ export default {
         await callWithErrorMsg(treeApi, (data) => {
           const treeData = Array.isArray(data) ? data : [];
           this.materialTreeData = createMaterialTreeData(treeData);
-          this.materialOptions = flattenMaterialTreeOptions(this.materialTreeData);
-          this.searchColumns = createQueryColumns(this.materialOptions);
+          this.searchColumns = createQueryColumns();
 
           this.$nextTick(() => {
             if (this.$refs.materialTree) {
@@ -346,9 +338,12 @@ export default {
         ? this.query.comparisonMethod.filter(Boolean).join(",")
         : this.query.comparisonMethod;
 
+      const code = this.currentMaterialCode === TREE_ROOT_CODE ? "" : this.currentMaterialCode;
+
       return {
         ...this.query,
         comparisonMethod,
+        code,
       };
     },
     clearDetailCache() {
@@ -380,26 +375,13 @@ export default {
       });
       this.$handleCurrentChange(1);
     },
-    handleQueryChange({ column, value }) {
-      if (column.fieldEnName !== "materialCode") {
-        return;
-      }
-
-      const nextCode = value || "";
-      this.query.materialName = this.resolveMaterialName(nextCode);
-      this.setTreeCurrentKey(nextCode || TREE_ROOT_CODE);
+    handleQueryChange() {
+      // materialCode 现在是普通输入框，不需要特殊处理
     },
     handleMaterialNodeClick(data) {
       const nextCode = data?.code || TREE_ROOT_CODE;
 
-      if (nextCode === TREE_ROOT_CODE) {
-        this.query.materialCode = "";
-        this.query.materialName = "";
-      } else {
-        this.query.materialCode = nextCode;
-        this.query.materialName = data?.name || "";
-      }
-
+      this.currentMaterialCode = nextCode;
       this.setTreeCurrentKey(nextCode);
       this.handleSearch();
     },
@@ -413,7 +395,6 @@ export default {
       this.maintenanceDialogMode = "add";
       this.maintenanceDialogRecord = {
         materialCode: prefillMaterialCode,
-        materialName: this.resolveMaterialName(prefillMaterialCode),
       };
       this.maintenanceDialogVisible = true;
     },
@@ -439,6 +420,7 @@ export default {
             }
             this.clearDetailCache();
             this.updateTable();
+            this.loadMaterialTree();
           }),
         {
           title: "删除确认",
@@ -451,6 +433,7 @@ export default {
     handleDialogSuccess() {
       this.clearDetailCache();
       this.updateTable();
+      this.loadMaterialTree();
     },
     handlePlaceholderAction(label) {
       this.$message.info(`${label}功能开发中`);

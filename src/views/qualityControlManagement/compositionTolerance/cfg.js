@@ -22,7 +22,6 @@ function createSelectAttrs(options = [], extraAttrs = {}) {
 
 export function createDefaultQuery() {
   return {
-    materialCode: "",
     materialName: "",
     comparisonMethod: [],
   };
@@ -42,18 +41,18 @@ export function createDefaultDialogForm() {
   };
 }
 
-export function createQueryColumns(materialOptions = []) {
+export function createQueryColumns() {
   return [
     {
-      fieldEnName: "materialCode",
+      fieldEnName: "materialName",
       fieldName: "物料名称",
       isHide: false,
       span: 8,
-      type: "select",
-      attrs: createSelectAttrs(materialOptions, {
-        filterable: true,
-        placeholder: "请选择物料名称",
-      }),
+      type: "input",
+      attrs: {
+        placeholder: "请输入物料名称",
+        clearable: true,
+      },
     },
     {
       fieldEnName: "comparisonMethod",

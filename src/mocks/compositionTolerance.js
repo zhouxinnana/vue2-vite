@@ -278,14 +278,13 @@ function buildRow(materialNode, variant, index) {
 const ROW_STORE = [];
 const DETAIL_STORE = new Map();
 
-MATERIAL_NODE_LIST.forEach((materialNode) => {
-  ROW_VARIANTS.forEach((variant, variantIndex) => {
-    const row = buildRow(materialNode, variant, ROW_STORE.length);
-    row.rowUpdate = BASE_TIME.add(ROW_STORE.length + variantIndex, "minute").format("YYYY-MM-DD HH:mm:ss");
-    ROW_STORE.push(row);
-    DETAIL_STORE.set(String(row.id), buildDetailRows(row));
-  });
-});
+// 只保留一条预置数据，便于测试新增功能
+const materialNode = MATERIAL_NODE_LIST[0];
+const variant = ROW_VARIANTS[0];
+const row = buildRow(materialNode, variant, ROW_STORE.length);
+row.rowUpdate = BASE_TIME.format("YYYY-MM-DD HH:mm:ss");
+ROW_STORE.push(row);
+DETAIL_STORE.set(String(row.id), buildDetailRows(row));
 
 let rowIdSeed = ROW_STORE.length + 1;
 
