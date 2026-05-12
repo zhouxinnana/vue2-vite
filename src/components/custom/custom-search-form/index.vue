@@ -100,7 +100,7 @@ export default {
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    align-self: center;
+    /* align-self: center; */
   }
 }
 

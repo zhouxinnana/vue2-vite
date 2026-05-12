@@ -28,13 +28,13 @@
         </div>
 
         <div class="right-content">
+
+          <customSearchForm v-model="query" :columns="searchColumns" @search="handleSearch" @reset="handleReset" />
           <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
             <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
               {{ item.label }}
             </el-radio>
           </el-radio-group>
-
-          <customSearchForm v-model="query" :columns="searchColumns" @search="handleSearch" @reset="handleReset" />
 
           <div class="tool-wrapp">
             <div class="table-header-button">
@@ -44,10 +44,6 @@
               <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReject">
                 批量不通过
               </el-button>
-            </div>
-
-            <div v-if="selectedRows.length" class="selected-summary">
-              已选 {{ selectedRows.length }} 条
             </div>
           </div>
 

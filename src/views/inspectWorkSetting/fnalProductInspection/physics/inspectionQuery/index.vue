@@ -41,13 +41,6 @@
           </ImcUnderlineTabs>
         </aside>
 
-        <section class="right-content">
-          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
-            <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
-              {{ item.label }}
-            </el-radio>
-          </el-radio-group>
-
           <customSearchForm
             v-model="query"
             class="search-form"
@@ -56,12 +49,12 @@
             @reset="handleReset"
           />
 
-          <div class="tool-wrapp">
-            <div class="table-header-button">
-              <span class="table-title">检验结果列表</span>
-            </div>
-            <div class="table-summary">共 {{ total }} 条</div>
-          </div>
+        <section class="right-content">
+          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
+            <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
+              {{ item.label }}
+            </el-radio>
+          </el-radio-group>
 
           <imc-table class="result-table" :data="tableData" border row-key="id" useIndex height="auto">
             <TableColumnItem
@@ -199,8 +192,7 @@ export default {
     },
     buildCountPayload() {
       return {
-        ...normalizeQueryPayload(this.query),
-        rollType: this.rollingType,
+        shiftType: this.query.shiftType || "",
       };
     },
     async updateTable({ refreshCount = true } = {}) {
@@ -421,11 +413,6 @@ export default {
   color: #1f2937;
 }
 
-.table-summary {
-  flex-shrink: 0;
-  color: #909399;
-  font-size: 13px;
-}
 
 .result-table {
   width: 100%;

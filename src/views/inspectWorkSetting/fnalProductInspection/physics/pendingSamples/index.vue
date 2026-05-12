@@ -26,11 +26,6 @@
         </ImcUnderlineTabs>
 
         <div class="right-content">
-          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
-            <el-radio v-for="item in sampleTabs" :key="item.value" :label="item.value">
-              {{ item.label }}
-            </el-radio>
-          </el-radio-group>
 
           <customSearchForm
             v-model="query"
@@ -38,6 +33,11 @@
             @search="handleSearch"
             @reset="handleReset"
           />
+          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
+            <el-radio v-for="item in sampleTabs" :key="item.value" :label="item.value">
+              {{ item.label }}
+            </el-radio>
+          </el-radio-group>
 
           <div class="tool-wrapp">
             <div class="table-header-button">

@@ -90,7 +90,6 @@
           </div>
 
           <section class="sub-inspection-work-section">
-            <div class="sub-inspection-work-section__title">子表明细</div>
 
             <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
               <SubInspectionWork :data="currentRow" />
@@ -633,13 +632,6 @@ export default {
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid #ebeef5;
-}
-
-.sub-inspection-work-section__title {
-  margin-bottom: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303133;
 }
 
 .sub-inspection-work-section__body {
