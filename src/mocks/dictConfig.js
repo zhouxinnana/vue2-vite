@@ -40,6 +40,18 @@ const DICT_SOURCE = {
     { value: "100000000000144304", label: "一钢光谱实验室" },
     { value: "100000000000144002", label: "二钢光谱实验室" },
   ],
+  STANDARD_VALUE_TYPE: [
+    { value: "0", label: "数值" },
+    { value: "1", label: "文本" },
+    { value: "2", label: "单选项" },
+    { value: "3", label: "多选项" },
+    { value: "4", label: "数值范围" },
+    { value: "5", label: "选项范围" },
+    { value: "6", label: "选项新增" },
+    { value: "7", label: "开关" },
+    { value: "8", label: "文本配置" },
+    { value: "9", label: "级联选择" },
+  ],
 };
 
 function toAllDictItem(dictionaryCode, list) {

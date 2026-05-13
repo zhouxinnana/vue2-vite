@@ -92,7 +92,7 @@
           <section class="sub-inspection-work-section">
 
             <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
-              <SubInspectionWork :data="currentRow" :inspect-type="inspectType" />
+              <SubInspectionWork ref="subInspectionWorkRef" :data="currentRow" :inspect-type="inspectType" :row-id="currentRow?.id" @file-change="handleFileChange" />
             </div>
 
             <div v-else class="sub-inspection-work-section__empty">
@@ -208,6 +208,7 @@ export default {
       currentSubInspectionRequestId: 0,
       currentProjectCountRequestId: 0,
       subInspectionCache: {},
+      fileIdsMap: {},
     };
   },
   computed: {
@@ -282,6 +283,19 @@ export default {
         ...this.subInspectionCache,
         [cacheKey]: this.normalizeSubInspectionList(list),
       };
+    },
+    handleFileChange({ rowId, type, fileIds }) {
+      if (!this.fileIdsMap[rowId]) {
+        this.fileIdsMap[rowId] = {
+          photoFileIds: [],
+          metallographicReportFileIds: [],
+        };
+      }
+      if (type === "photo") {
+        this.fileIdsMap[rowId].photoFileIds = fileIds;
+      } else if (type === "metallographic") {
+        this.fileIdsMap[rowId].metallographicReportFileIds = fileIds;
+      }
     },
     normalizeSubInspectionList(list = []) {
       return (Array.isArray(list) ? list : []).map((item) => ({ ...item }));
@@ -528,7 +542,10 @@ export default {
         equipmentName: row.equipmentName || "",
         testingMachineCode: row.testingMachineCode || "",
         resultList: this.buildResultList(subList),
-        fileIds: [],
+        fileIds: [
+          ...(this.fileIdsMap[row.id]?.photoFileIds || []),
+          ...(this.fileIdsMap[row.id]?.metallographicReportFileIds || []),
+        ],
       };
     },
     resolveSubmitSampleCode(row) {
@@ -579,7 +596,6 @@ export default {
               return this.buildSubmitRowPayload(row, subList);
             }),
           );
-
           await callWithErrorMsg(
             postPhysicsInspectionWorkSubmitApi,
             {

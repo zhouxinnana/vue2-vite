@@ -64,6 +64,199 @@ export const RETENTION_LOCATION_OPTIONS = [
   { label: "下层", value: "bottom" },
 ];
 
+export const PROJECT_CODE_OPTIONS = [
+  {
+    key: "IMPACT_SINGLE_PROJECT_CODE_1",
+    name: "冲击单项值1",
+    code: "C01-01",
+  },
+  {
+    key: "IMPACT_AVERAGE_PROJECT_CODE_1",
+    name: "冲击平均值1",
+    code: "C02-01",
+  },
+  {
+    key: "IMPACT_SINGLE_PROJECT_CODE_2",
+    name: "冲击单项值2",
+    code: "C04-01",
+  },
+  {
+    key: "IMPACT_AVERAGE_PROJECT_CODE_2",
+    name: "冲击平均值2",
+    code: "C05-01",
+  },
+  {
+    key: "IMPACT_SINGLE_PROJECT_CODE_3",
+    name: "冲击单项值3",
+    code: "C06-01",
+  },
+  {
+    key: "IMPACT_AVERAGE_PROJECT_CODE_3",
+    name: "冲击平均值3",
+    code: "C07-01",
+  },
+  {
+    key: "IMPACT_SINGLE_PROJECT_CODE_4",
+    name: "冲击单项值4",
+    code: "C08-01",
+  },
+  {
+    key: "IMPACT_AVERAGE_PROJECT_CODE_4",
+    name: "冲击平均值4",
+    code: "C09-01",
+  },
+  {
+    key: "IMPACT_SLOTTING_ANGLE_PROJECT_CODE",
+    name: "冲击开槽角度",
+    code: "fixedB01-01",
+  },
+  {
+    key: "LENGTH_GAUGE_PROJECT_CODE",
+    name: "引伸计标距",
+    code: "A03-02",
+  },
+  {
+    key: "TENSILE_STRENGTH_PROJECT_CODE",
+    name: "抗拉强度",
+    code: "A02-01",
+  },
+  {
+    key: "YIELD_POINT_TYPE_PROJECT_CODE",
+    name: "屈服点类型",
+    code: "A01-02",
+  },
+  {
+    key: "FIXED_GAUGE_LENGTH",
+    name: "固定标距",
+    code: "fixedA05-01",
+  },
+  {
+    key: "STRETCH_TEST_MACHINE_PROJECT_CODE",
+    name: "拉伸试验机",
+    code: "fixedA07-01",
+  },
+  {
+    key: "IMPACT_TEST_MACHINE_PROJECT_CODE",
+    name: "冲击试验机",
+    code: "fixedB02-01",
+  },
+  {
+    key: "IMPACT_LOWER_LIMIT_PROJECT_CODE",
+    name: "冲击下限值",
+    code: "C01-02",
+  },
+  {
+    key: "STRETCH_THICKNESS_AVG_ACTUAL_CODE",
+    name: "拉伸厚度实际平均值",
+    code: "fixedA01-01",
+  },
+  {
+    key: "STRETCH_WIDTH_AVG_ACTUAL_CODE",
+    name: "拉伸宽度实际平均值",
+    code: "fixedA02-01",
+  },
+  {
+    key: "STRETCH_THICKNESS_ACTUAL_ONE_CODE",
+    name: "拉伸厚度实际值1",
+    code: "fixedA12-01",
+  },
+  {
+    key: "STRETCH_THICKNESS_ACTUAL_TWO_CODE",
+    name: "拉伸厚度实际值2",
+    code: "fixedA12-02",
+  },
+  {
+    key: "STRETCH_THICKNESS_ACTUAL_THREE_CODE",
+    name: "拉伸厚度实际值3",
+    code: "fixedA12-03",
+  },
+  {
+    key: "STRETCH_WIDTH_ACTUAL_ONE_CODE",
+    name: "拉伸宽度实际值1",
+    code: "fixedA08-01",
+  },
+  {
+    key: "STRETCH_WIDTH_ACTUAL_TWO_CODE",
+    name: "拉伸宽度实际值2",
+    code: "fixedA08-02",
+  },
+  {
+    key: "STRETCH_WIDTH_ACTUAL_THREE_CODE",
+    name: "拉伸宽度实际值3",
+    code: "fixedA08-03",
+  },
+  {
+    key: "PERCENT_SIGN",
+    name: "百分号",
+    code: "%",
+  },
+  {
+    key: "HARDNESS_SINGLE_VALUE",
+    name: "硬度单项值",
+    code: "F01-02",
+  },
+  {
+    key: "HARDNESS_SINGLE_LOW_OPS",
+    name: "硬度单项下限",
+    code: "F01-03",
+  },
+  {
+    key: "HARDNESS_AVG_VALUE",
+    name: "硬度平均值",
+    code: "F02-01",
+  },
+  {
+    key: "HARDNESS_TEST_MACHINE_PROJECT_CODE",
+    name: "硬度试验机",
+    code: "fixedF01-01",
+  },
+  {
+    key: "DROP_SINGLE_VALUE",
+    name: "跌落单项值",
+    code: "O01-01",
+  },
+  {
+    key: "DROP_SINGLE_LOW_OPS",
+    name: "跌落单项下限",
+    code: "O01-02",
+  },
+  {
+    key: "DROP_AVG_VALUE",
+    name: "跌落平均值",
+    code: "O02-01",
+  },
+  {
+    key: "DROP_TEST_MACHINE_PROJECT_CODE",
+    name: "跌落试验机",
+    code: "fixedG01-01",
+  },
+  {
+    key: "STRETCH_R0_DEGREE",
+    name: "拉伸塑性应变比0°",
+    code: "A13-01",
+  },
+  {
+    key: "STRETCH_R45_DEGREE",
+    name: "拉伸塑性应变比45°",
+    code: "A13-02",
+  },
+  {
+    key: "STRETCH_R90_DEGREE",
+    name: "拉伸塑性应变比90°",
+    code: "A13-03",
+  },
+  {
+    key: "STRETCH_N0_DEGREE",
+    name: "拉伸硬化指数0°",
+    code: "A14-01",
+  },
+  {
+    key: "STRETCH_N45_DEGREE",
+    name: "拉伸硬化指数45°",
+    code: "A14-02",
+  },
+];
+
 export default {
   DEFAULT_ROLL_TYPE,
   DEFAULT_INSPECT_TYPE,

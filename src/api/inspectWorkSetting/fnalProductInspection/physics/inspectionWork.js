@@ -41,10 +41,24 @@ export function postPhysicsInspectionWorkRetentionSampleApi(data) {
   return http.post(resolveFinalProductInspectionPath("/web/finalProductInspection/physics/inspectionWorkRetention"), data);
 }
 
+/**
+ * 物理检验作业 - 文件上传
+ */
+export function uploadInspectionWorkFileApi(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return http.post(resolveFinalProductInspectionPath("/web/fileInfo/fileUpload"), formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+}
+
 export default {
   getPhysicsInspectionWorkListApi,
   updatePhysicsInspectionWorkPrintFlagApi,
   batchPhysicsInspectionWorkSubmitApi,
   batchPhysicsInspectionWorkReturnApi,
   postPhysicsInspectionWorkRetentionSampleApi,
+  uploadInspectionWorkFileApi,
 };

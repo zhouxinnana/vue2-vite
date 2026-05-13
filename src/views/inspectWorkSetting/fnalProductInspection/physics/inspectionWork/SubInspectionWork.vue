@@ -138,6 +138,7 @@
 
 <script>
 import { transformSubInspectionWorkRow } from "./SubInspectionWorkData";
+import { uploadInspectionWorkFileApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionWork";
 
 export default {
   name: "SubInspectionWork",
@@ -147,6 +148,10 @@ export default {
       default: () => ({}),
     },
     inspectType: {
+      type: [String, Number],
+      default: "",
+    },
+    rowId: {
       type: [String, Number],
       default: "",
     },
@@ -160,7 +165,9 @@ export default {
       emptyText: "暂无子表数据",
       placeholderText: "请输入",
       metallographicReportFileList: [],
+      metallographicReportFileIds: [],
       photoFileList: [],
+      photoFileIds: [],
       uploadForm: {},
     };
   },
@@ -200,16 +207,78 @@ export default {
       return "is-revision-row";
     },
     handleMetallographicReportChange(file, fileList) {
+      this.doUploadFile(file.raw, this.metallographicReportFileIds, (uploadedId, url) => {
+        file.__fileId = uploadedId;
+        const idx = fileList.findIndex((f) => f.uid === file.uid);
+        if (idx > -1) {
+          fileList[idx].url = url;
+        }
+        this.$emit("file-change", {
+          rowId: this.rowId,
+          type: "metallographic",
+          fileIds: [...this.metallographicReportFileIds],
+        });
+      });
       this.metallographicReportFileList = fileList;
     },
     handleMetallographicReportRemove(file, fileList) {
+      const fileId = file.__fileId || file.raw?.__fileId;
+      if (fileId !== null && fileId !== undefined) {
+        const idx = this.metallographicReportFileIds.indexOf(fileId);
+        if (idx > -1) {
+          this.metallographicReportFileIds.splice(idx, 1);
+        }
+      }
       this.metallographicReportFileList = fileList;
+      this.$emit("file-change", {
+        rowId: this.rowId,
+        type: "metallographic",
+        fileIds: [...this.metallographicReportFileIds],
+      });
     },
     handlePhotoChange(file, fileList) {
+      this.doUploadFile(file.raw, this.photoFileIds, (uploadedId, url) => {
+        file.__fileId = uploadedId;
+        const idx = fileList.findIndex((f) => f.uid === file.uid);
+        if (idx > -1) {
+          fileList[idx].url = url;
+        }
+        this.$emit("file-change", {
+          rowId: this.rowId,
+          type: "photo",
+          fileIds: [...this.photoFileIds],
+        });
+      });
       this.photoFileList = fileList;
     },
     handlePhotoRemove(file, fileList) {
+      const fileId = file.__fileId || file.raw?.__fileId;
+      if (fileId !== null && fileId !== undefined) {
+        const idx = this.photoFileIds.indexOf(fileId);
+        if (idx > -1) {
+          this.photoFileIds.splice(idx, 1);
+        }
+      }
       this.photoFileList = fileList;
+      this.$emit("file-change", {
+        rowId: this.rowId,
+        type: "photo",
+        fileIds: [...this.photoFileIds],
+      });
+    },
+    doUploadFile(fileRaw, fileIdsArray, onSuccess) {
+      uploadInspectionWorkFileApi(fileRaw)
+        .then((res) => {
+          if (res.data.data?.id) {
+            fileIdsArray.push(res.data.data.id);
+            if (onSuccess) {
+              onSuccess(res.data.data.id, res.data.data.url);
+            }
+          }
+        })
+        .catch((err) => {
+          console.error("文件上传失败", err);
+        });
     },
   },
 };

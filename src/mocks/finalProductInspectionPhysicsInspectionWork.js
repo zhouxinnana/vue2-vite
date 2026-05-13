@@ -318,6 +318,27 @@ const mock = [
       return createMockResponse(true, "success");
     },
   },
+  {
+    url: "/mocks/web/fileInfo/fileUpload",
+    method: "post",
+    response: ({ files }) => {
+      const file = files?.file;
+      const mockUrl = file ? URL.createObjectURL(file) : "";
+      const fileNameParts = (file?.name || "unknown").split(".");
+      const extension = fileNameParts.length > 1 ? fileNameParts.pop() : "";
+
+      return createMockResponse({
+        id: Date.now(),
+        bucket: "default",
+        objectName: `mock-file-${Date.now()}`,
+        originalName: file?.name || "unknown",
+        extension,
+        size: file?.size || 0,
+        path: "/upload/",
+        url: mockUrl,
+      });
+    },
+  },
 ];
 
 export default withMockDelay(mock);
