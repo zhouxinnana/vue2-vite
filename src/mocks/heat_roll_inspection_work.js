@@ -7,6 +7,37 @@ import {
 } from "../constants/inspectionWork.js";
 import { TestCategoryEnum } from "../constants/finalProductInspection";
 
+const SUB_PROJECT_OPTIONS = {
+  "1": [
+    { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度" },
+    { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度" },
+    { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值" },
+    { projectCode: "fixedA04-01", projectName: "断裂点力值", parentProjectName: "断裂点力值" },
+    { projectCode: "fixedA05-01", projectName: "标距", parentProjectName: "标距" },
+    { projectCode: "fixedA06-01", projectName: "断后标距", parentProjectName: "断后标距" },
+    { projectCode: "fixedA07-01", projectName: "试验机编号", parentProjectName: "试验机编号" },
+    { projectCode: "fixedA08-01", projectName: "宽度_值1", parentProjectName: "宽度" },
+    { projectCode: "fixedA08-02", projectName: "宽度_值2", parentProjectName: "宽度" },
+    { projectCode: "fixedA08-03", projectName: "宽度_值3", parentProjectName: "宽度" },
+    { projectCode: "fixedA08-04", projectName: "宽度_均值", parentProjectName: "宽度" },
+    { projectCode: "fixedA12-01", projectName: "厚度_值1", parentProjectName: "厚度" },
+    { projectCode: "fixedA12-02", projectName: "厚度_值2", parentProjectName: "厚度" },
+    { projectCode: "fixedA12-03", projectName: "厚度_值3", parentProjectName: "厚度" },
+    { projectCode: "fixedA12-04", projectName: "厚度_均值", parentProjectName: "厚度" },
+    { projectCode: "A01-02", projectName: "屈服点种类", parentProjectName: "屈服强度" },
+    { projectCode: "A01-01", projectName: "屈服强度", parentProjectName: "屈服强度" },
+    { projectCode: "A02-01", projectName: "抗拉强度", parentProjectName: "抗拉强度" },
+    { projectCode: "A03-02", projectName: "标距mm", parentProjectName: "断后伸长率" },
+    { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率" },
+  ],
+  "2": [
+    { projectCode: "B01-01", projectName: "", parentProjectName: "弯曲试验" },
+    { projectCode: "B01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验" },
+    { projectCode: "B01-03", projectName: "弯心直径", parentProjectName: "弯曲试验" },
+    { projectCode: "B01-04", projectName: "试样宽度", parentProjectName: "弯曲试验" },
+  ],
+};
+
 const PROJECT_LABEL_MAP = Object.fromEntries(
   EXPERIMENT_PROJECT_OPTIONS.map((item) => [String(item.value), item.label]),
 );
@@ -23,6 +54,7 @@ const MAIN_ROW_FIELDS = [
   "entrustedId",
   "entrustedCode",
   "makeupCode",
+  "makeupId",
   "entrustedType",
   "sampleFlag",
   "tagPrintFlag",
@@ -43,6 +75,10 @@ const MAIN_ROW_FIELDS = [
   "inspectionSubmitTime",
   "inspectionSubmitId",
   "inspectionSubmitName",
+  "firstCheckName",
+  "firstCheckTime",
+  "secondCheckName",
+  "secondCheckTime",
   "inspectSendId",
   "inspectSendName",
   "inspectReceiveNumber",
@@ -61,10 +97,16 @@ const MAIN_ROW_FIELDS = [
   "grade",
   "equipmentName",
   "testingMachineCode",
+  "makeupSampleNum",
+  "thick",
+  "productionLineName",
+  "sampleCode",
   "auditAccount",
   "auditName",
   "auditTime",
   "auditRejectReason",
+  "sampleIdList",
+  "subVOList",
 ];
 
 const SUB_ROW_FIELDS = [
@@ -126,30 +168,27 @@ function buildInspectionTime(index) {
   return formatDate(addMinutes(new Date("2026-05-01T08:00:00"), index * 17));
 }
 
-function buildSubList({ row, seq, projectIndex }) {
-  const suffixes = ["主项", "复核", "备注"];
-  const baseValue = Number((seq + projectIndex + 1.23).toFixed(2));
-
-  return suffixes.map((suffix, index) => {
-    const isRangeRow = index === 1;
+function buildSubList({ row, seq, projectIndex, experimentProject }) {
+  const projectList = SUB_PROJECT_OPTIONS[String(experimentProject)] || [];
+  return projectList.map((project, index) => {
     return {
       id: `${row.id}-${index + 1}`,
-      projectCode: `${row.experimentProject}-${String(index + 1).padStart(2, "0")}`,
+      projectCode: project.projectCode,
       sampleCode: row.makeupCode,
-      parentProjectName: row.experimentProjectName,
-      projectName: `${row.experimentProjectName}${suffix}`,
-      valueType: isRangeRow ? 4 : 1,
-      passOptions: isRangeRow ? "A,B" : "",
-      rangeType: isRangeRow ? 2 : 0,
-      lowOpsValue: isRangeRow ? Number((baseValue - 0.5).toFixed(2)) : null,
-      lowOpsType: isRangeRow ? 1 : null,
-      upOpsValue: isRangeRow ? Number((baseValue + 0.5).toFixed(2)) : null,
-      upOpsType: isRangeRow ? 1 : null,
-      valueNum: Number((baseValue + index * 0.11).toFixed(2)),
-      valueText: `${row.experimentProjectName}-${suffix}-${seq}`,
-      upOpsOptionKey: "",
-      lowOpsOptionKey: "",
-      giveResult: index === 0 ? 1 : 0,
+      parentProjectName: project.parentProjectName,
+      projectName: project.projectName,
+      valueType: 1,
+      passOptions: "",
+      rangeType: 0,
+      lowOpsValue: null,
+      lowOpsType: null,
+      upOpsValue: null,
+      upOpsType: null,
+      valueNum: null,
+      valueText: "",
+      upOpsOptionKey: null,
+      lowOpsOptionKey: null,
+      giveResult: 0,
     };
   });
 }
@@ -178,6 +217,7 @@ function buildInspectionWorkRow({
     entrustedId: `ENT-${codeSeed}`,
     entrustedCode,
     makeupCode,
+    makeupId: id,
     entrustedType: finalEntrustedType,
     sampleFlag: "0",
     tagPrintFlag: seq % 2 === 0 ? "1" : "0",
@@ -198,6 +238,10 @@ function buildInspectionWorkRow({
     inspectionSubmitTime: "",
     inspectionSubmitId: "",
     inspectionSubmitName: "",
+    firstCheckName: "",
+    firstCheckTime: "",
+    secondCheckName: "",
+    secondCheckTime: "",
     inspectSendId: "",
     inspectSendName: "",
     inspectReceiveNumber: 0,
@@ -216,14 +260,19 @@ function buildInspectionWorkRow({
     grade,
     equipmentName: `检验设备${project.value}-${seq}`,
     testingMachineCode: `TM-${project.value}-${seq}`,
+    makeupSampleNum: 0,
+    thick: 0,
+    productionLineName: `产线${project.value}`,
+    sampleCode: makeupCode,
     auditAccount: "",
     auditName: "",
     auditTime: "",
     auditRejectReason: "",
+    sampleIdList: [],
     rollType: String(rollType.value),
   };
 
-  row.subList = buildSubList({ row, seq, projectIndex });
+  row.subVOList = buildSubList({ row, seq, projectIndex, experimentProject: project.value });
   return row;
 }
 
@@ -589,6 +638,27 @@ const mock = [
       );
 
       return createMockResponse(row ? row.subList.map(cloneSubRow) : []);
+    },
+  },
+  {
+    url: "/mocks/web/fileInfo/fileUpload",
+    method: "post",
+    response: ({ files }) => {
+      const file = files?.file;
+      const mockUrl = file ? URL.createObjectURL(file) : "";
+      const fileNameParts = (file?.name || "unknown").split(".");
+      const extension = fileNameParts.length > 1 ? fileNameParts.pop() : "";
+
+      return createMockResponse({
+        id: Date.now(),
+        bucket: "default",
+        objectName: `mock-file-${Date.now()}`,
+        originalName: file?.name || "unknown",
+        extension,
+        size: file?.size || 0,
+        path: "/upload/",
+        url: mockUrl,
+      });
     },
   },
 ];

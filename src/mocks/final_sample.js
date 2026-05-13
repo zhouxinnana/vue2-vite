@@ -3,7 +3,7 @@
 /**
  * 成品检验制样相关 mock
  * 这里只保留制样、退回、完工、项目关联等接口。
- * 物理检验待接样已拆分到 finalProductInspectionPhysicsPendingSamples.js。
+ * 物理检验待接样已拆分到 physics_pending_samples.js。
  */
 const InspectionTypeEnum = {
   RAW_FUEL_AUXILIARY: "RAW_FUEL_AUXILIARY",

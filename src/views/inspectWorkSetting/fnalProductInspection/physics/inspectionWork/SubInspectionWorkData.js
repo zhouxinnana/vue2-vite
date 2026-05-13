@@ -11,17 +11,6 @@ const FLAT_GROUP_TITLES = new Set([
   "试验机编号",
 ]);
 
-// 子表左侧样品信息卡片。
-// 这里优先使用子表接口能明确拿到的字段，再结合父表信息补齐。
-const SAMPLE_INFO_FIELDS = [
-  { label: "试样编码", field: "sampleCode" },
-  { label: "试样方向", field: "sampleDirection" },
-  { label: "长度位置", field: "sampleLocationLength" },
-  { label: "宽度位置", field: "sampleLocationWidth" },
-  { label: "厚度位置", field: "sampleLocationThickness" },
-  { label: "试样温度", field: "sampleTemperature" },
-];
-
 // 子表默认展示三行。
 // 当前文档里明确能对应上的值主要是标准值、输出结果和范围信息，
 // 所以这里把它们组织成只读展示，不强行猜编辑行为。
@@ -65,8 +54,8 @@ const SAMPLE_CODE_ROW = {
 const SAMPLE_CODE_TEST_TYPES = new Set(["IMPACT", "DROP_WEIGHT"]);
 
 const TEST_TYPE_BY_EXPERIMENT_PROJECT = {
-  "3": "IMPACT",
-  "6": "DROP_WEIGHT",
+  3: "IMPACT",
+  6: "DROP_WEIGHT",
 };
 
 function safeArray(value) {
@@ -95,7 +84,12 @@ function uniqueBy(list, keyGetter) {
 }
 
 function buildProjectKey(project) {
-  return project.projectCode || project.id || project.projectId || project.projectName;
+  return (
+    project.projectCode ||
+    project.id ||
+    project.projectId ||
+    project.projectName
+  );
 }
 
 function buildProjectTitle(project) {
@@ -103,7 +97,12 @@ function buildProjectTitle(project) {
 }
 
 function buildGroupTitle(project) {
-  return toText(project.parentProjectName || project.projectName || project.projectCode || project.id);
+  return toText(
+    project.parentProjectName ||
+      project.projectName ||
+      project.projectCode ||
+      project.id,
+  );
 }
 
 function pickValue(source, keys, rowKey) {
@@ -185,14 +184,36 @@ function buildGroupColumns(dynamicColumns) {
 }
 
 function buildSampleInfoLines(row) {
-  return SAMPLE_INFO_FIELDS.map((item) => ({
-    label: item.label,
-    value: toText(row[item.field]),
-  }));
+  const sampleCode = toText(row.sampleCode);
+  const sampleDirection = toText(row.sampleDirection);
+  const sampleLocationLength = toText(row.sampleLocationLength);
+  const sampleLocationWidth = toText(row.sampleLocationWidth);
+  const sampleLocationThickness = toText(row.sampleLocationThickness);
+  const sampleTemperature = toText(row.sampleTemperature);
+
+  const combinedValue = [
+    { label: "试样编码", value: sampleCode},
+    { label: "试样方向", value: sampleDirection},
+    { label: "试样长度位置", value: sampleLocationLength},
+    { label: "试样宽度位置", value: sampleLocationWidth},
+    { label: "试样厚度位置", value: sampleLocationThickness},
+    { label: "试样温度", value: sampleTemperature},
+  ]
+  return [
+    {
+      label: "",
+      value: combinedValue,
+      _fullValue: combinedValue,
+    },
+  ];
 }
 
 function resolveTestType(row) {
-  return row.testType || TEST_TYPE_BY_EXPERIMENT_PROJECT[String(row.experimentProject)] || "";
+  return (
+    row.testType ||
+    TEST_TYPE_BY_EXPERIMENT_PROJECT[String(row.experimentProject)] ||
+    ""
+  );
 }
 
 function buildRowDefinitions(testType) {
@@ -204,7 +225,12 @@ function buildRowDefinitions(testType) {
 }
 
 function buildRows(row, dynamicColumns, rowDefinitions = ROW_DEFINITIONS) {
-  const projectMap = new Map(safeArray(row.subList).map((project) => [buildProjectKey(project), project]));
+  const projectMap = new Map(
+    safeArray(row.subVOList).map((project) => [
+      buildProjectKey(project),
+      project,
+    ]),
+  );
   const sampleInfoLines = buildSampleInfoLines(row);
 
   return rowDefinitions.map((definition) => {
@@ -217,7 +243,11 @@ function buildRows(row, dynamicColumns, rowDefinitions = ROW_DEFINITIONS) {
 
     dynamicColumns.forEach((column) => {
       const project = projectMap.get(column.field);
-      resultRow[column.field] = pickValue(project, definition.valueKeys, definition.rowKey);
+      resultRow[column.field] = pickValue(
+        project,
+        definition.valueKeys,
+        definition.rowKey,
+      );
     });
 
     return resultRow;
@@ -226,7 +256,7 @@ function buildRows(row, dynamicColumns, rowDefinitions = ROW_DEFINITIONS) {
 
 export function transformSubInspectionWorkRow(row) {
   const source = row || {};
-  const projects = uniqueBy(safeArray(source.subList), buildProjectKey);
+  const projects = uniqueBy(safeArray(source.subVOList), buildProjectKey);
   const dynamicColumns = projects.map(buildDynamicColumn);
   const { flatColumns, groupColumns } = buildGroupColumns(dynamicColumns);
   const testType = resolveTestType(source);
@@ -238,6 +268,11 @@ export function transformSubInspectionWorkRow(row) {
     dynamicColumns,
     flatColumns,
     groupColumns,
-    sampleTitle: toText(source.experimentProjectName || source.experimentType || source.experimentProject || source.testType),
+    sampleTitle: toText(
+      source.experimentProjectName ||
+        source.experimentType ||
+        source.experimentProject ||
+        source.testType,
+    ),
   };
 }

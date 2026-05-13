@@ -264,7 +264,7 @@ export default {
           normalizedRow.coilNo ||
           normalizedRow.id ||
           "",
-        subList: nextSubList,
+        subVOList: nextSubList,
       };
     },
     getSubInspectionCacheKey(row) {
@@ -390,26 +390,7 @@ export default {
       return this.refreshWorkData({ resetPage: true });
     },
     async fetchSubInspectionList(row) {
-      const makeupId = row?.id;
-      if (makeupId === undefined || makeupId === null || makeupId === "") {
-        return EMPTY_SUB_LIST;
-      }
-
-      let subList = EMPTY_SUB_LIST;
-      await callWithErrorMsg(
-        getPhysicsInspectionWorkSubListApi,
-        {
-          makeupId,
-          rollType: this.rollType,
-        },
-        (data) => {
-          const list = Array.isArray(data) ? data : Array.isArray(data?.records) ? data.records : [];
-          subList = this.normalizeSubInspectionList(list);
-          this.setCachedSubInspectionList(row, subList);
-        },
-      );
-
-      return subList;
+      return EMPTY_SUB_LIST;
     },
     async handleRowClick(row, column, event) {
       if (!row) return;
@@ -420,42 +401,11 @@ export default {
         return;
       }
 
-      const requestId = ++this.currentSubInspectionRequestId;
-      const cachedSubList = this.getCachedSubInspectionList(row);
-      if (cachedSubList !== null) {
-        this.currentRow = this.buildSubInspectionRow(row, cachedSubList);
-        this.subInspectionLoading = false;
-        return;
-      }
+      const subList = Array.isArray(row.subVOList) && row.subVOList.length
+        ? row.subVOList
+        : this.getCachedSubInspectionList(row) || EMPTY_SUB_LIST;
 
-      const makeupId = row?.id;
-      if (makeupId === undefined || makeupId === null || makeupId === "") {
-        return;
-      }
-
-      this.currentRow = this.buildSubInspectionRow(row, []);
-      this.subInspectionLoading = true;
-
-      try {
-        const subList = await this.fetchSubInspectionList(row);
-        if (requestId !== this.currentSubInspectionRequestId) {
-          return;
-        }
-
-        this.currentRow = this.buildSubInspectionRow(row, subList);
-      } catch (error) {
-        if (requestId === this.currentSubInspectionRequestId) {
-          console.error("[inspectionWork] subList request failed", {
-            makeupId,
-            rollType: this.rollType,
-            error,
-          });
-        }
-      } finally {
-        if (requestId === this.currentSubInspectionRequestId) {
-          this.subInspectionLoading = false;
-        }
-      }
+      this.currentRow = this.buildSubInspectionRow(row, subList);
     },
     handleEntrustedTypeChange() {
       return this.refreshWorkData({ resetPage: true, refreshCount: false });
@@ -551,7 +501,7 @@ export default {
     resolveSubmitSampleCode(row) {
       const cachedSubList = this.getCachedSubInspectionList(row);
       const resolvedSubList =
-        (Array.isArray(row.subList) && row.subList.length ? row.subList : null) ||
+        (Array.isArray(row.subVOList) && row.subVOList.length ? row.subVOList : null) ||
         (Array.isArray(cachedSubList) && cachedSubList.length ? cachedSubList : null);
 
       return (
@@ -564,8 +514,8 @@ export default {
       );
     },
     async resolveSubInspectionList(row) {
-      if (Array.isArray(row.subList) && row.subList.length) {
-        return this.normalizeSubInspectionList(row.subList);
+      if (Array.isArray(row.subVOList) && row.subVOList.length) {
+        return this.normalizeSubInspectionList(row.subVOList);
       }
 
       const cachedSubList = this.getCachedSubInspectionList(row);
@@ -573,7 +523,7 @@ export default {
         return this.normalizeSubInspectionList(cachedSubList);
       }
 
-      return this.fetchSubInspectionList(row);
+      return EMPTY_SUB_LIST;
     },
     async handleSubmit(rows, title) {
       if (!rows.length) {

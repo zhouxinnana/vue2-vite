@@ -88,6 +88,19 @@ export function getPhysicsInspectionWorkSubListApi(params = {}) {
   return http.post(buildHeatRollInspectionWorkPath(`/subList/${makeupId}/${rollType}`));
 }
 
+/**
+ * 检验作业 - 文件上传
+ */
+export function uploadInspectionWorkFileApi(file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  return http.post("/web/fileInfo/fileUpload", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+}
+
 export default {
   getPhysicsInspectionWorkPageListApi,
   getPhysicsInspectionWorkExperimentProjectCountApi,
@@ -95,4 +108,5 @@ export default {
   postPhysicsInspectionWorkBatchReturnApi,
   postPhysicsInspectionWorkSubmitApi,
   getPhysicsInspectionWorkSubListApi,
+  uploadInspectionWorkFileApi,
 };

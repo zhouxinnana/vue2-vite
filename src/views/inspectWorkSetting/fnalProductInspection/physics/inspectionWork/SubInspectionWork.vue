@@ -18,12 +18,25 @@
           align="center"
           header-align="center"
         >
-          <template #default="{ row, rowIndex }">
-            <div v-if="rowIndex === 0" class="sample-info-card">
-              <div class="sample-info-card__title">{{ sampleTitle }}</div>
-              <div v-for="item in row.sampleInfoLines" :key="item.label" class="sample-info-card__line">
-                <span class="sample-info-card__label">{{ item.label }}:</span>
-                <span class="sample-info-card__value">{{ item.value }}</span>
+          <template #default="{ row }">
+            <div class="sample-info-card">
+              <div
+                v-if="row.sampleInfoLines && row.sampleInfoLines.length"
+                class="sample-info-card"
+              >
+                <div class="sample-info-card__title">{{ sampleTitle }}</div>
+                <div
+                  v-for="item in row.sampleInfoLines"
+                  :key="item.label"
+                >
+                  <span v-if="item.label" class="sample-info-card__label"
+                    >{{ item.label }}:</span
+                  >
+                  <div v-for="e in item._fullValue" :key="e.label">
+                    <span>{{ e.label }}:</span>
+                    <span>{{ e.value }}</span>
+                  </div>
+                </div>
               </div>
             </div>
           </template>
@@ -38,7 +51,10 @@
           header-align="center"
         >
           <template #default="{ row }">
-            <span class="row-label" :class="row.rowKey === 'standard' ? 'row-label--standard' : ''">
+            <span
+              class="row-label"
+              :class="row.rowKey === 'standard' ? 'row-label--standard' : ''"
+            >
               {{ row.rowLabel }}
             </span>
           </template>
@@ -63,13 +79,20 @@
                   clearable
                 />
               </div>
-              <span v-else class="cell-text">{{ getCellValue(row, column) }}</span>
+              <span v-else class="cell-text">{{
+                getCellValue(row, column)
+              }}</span>
             </template>
           </vxe-table-column>
         </template>
 
         <template v-for="group in groupColumns">
-          <vxe-table-colgroup :key="group.title" :title="group.title" align="center" header-align="center">
+          <vxe-table-colgroup
+            :key="group.title"
+            :title="group.title"
+            align="center"
+            header-align="center"
+          >
             <template v-for="column in group.children">
               <vxe-table-column
                 :key="column.field"
@@ -89,7 +112,9 @@
                       clearable
                     />
                   </div>
-                  <span v-else class="cell-text">{{ getCellValue(row, column) }}</span>
+                  <span v-else class="cell-text">{{
+                    getCellValue(row, column)
+                  }}</span>
                 </template>
               </vxe-table-column>
             </template>
@@ -138,7 +163,7 @@
 
 <script>
 import { transformSubInspectionWorkRow } from "./SubInspectionWorkData";
-import { uploadInspectionWorkFileApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/inspectionWork";
+import { uploadInspectionWorkFileApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
 export default {
   name: "SubInspectionWork",
@@ -185,11 +210,14 @@ export default {
     },
   },
   methods: {
-    spanMethod({ rowIndex, columnIndex }) {
-      if (columnIndex !== 0) {
-        return [1, 1];
+    spanMethod({ rowIndex, columnIndex, row, column, $table }) {
+      if (columnIndex === 0) {
+        if (rowIndex === 0) {
+          return { rowspan: 4, colspan: 1 };
+        }
+        return { rowspan: 0, colspan: 0 };
       }
-      return rowIndex === 0 ? [this.tableData.length, 1] : [0, 0];
+      return { rowspan: 1, colspan: 1 };
     },
     isEditable(row, column) {
       if (!column || !column.editable) return false;
@@ -207,18 +235,22 @@ export default {
       return "is-revision-row";
     },
     handleMetallographicReportChange(file, fileList) {
-      this.doUploadFile(file.raw, this.metallographicReportFileIds, (uploadedId, url) => {
-        file.__fileId = uploadedId;
-        const idx = fileList.findIndex((f) => f.uid === file.uid);
-        if (idx > -1) {
-          fileList[idx].url = url;
-        }
-        this.$emit("file-change", {
-          rowId: this.rowId,
-          type: "metallographic",
-          fileIds: [...this.metallographicReportFileIds],
-        });
-      });
+      this.doUploadFile(
+        file.raw,
+        this.metallographicReportFileIds,
+        (uploadedId, url) => {
+          file.__fileId = uploadedId;
+          const idx = fileList.findIndex((f) => f.uid === file.uid);
+          if (idx > -1) {
+            fileList[idx].url = url;
+          }
+          this.$emit("file-change", {
+            rowId: this.rowId,
+            type: "metallographic",
+            fileIds: [...this.metallographicReportFileIds],
+          });
+        },
+      );
       this.metallographicReportFileList = fileList;
     },
     handleMetallographicReportRemove(file, fileList) {
@@ -339,6 +371,27 @@ export default {
 .sample-info-card__value {
   flex: 1;
   min-width: 0;
+}
+
+.sample-info-card__merged-text {
+  margin: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #606266;
+}
+
+.sample-info-card--merged {
+  display: block;
+  justify-content: flex-start;
+}
+
+.sample-info-card--merged .sample-info-card__merged-text {
+  display: block;
+  width: 100%;
 }
 
 .row-label {
