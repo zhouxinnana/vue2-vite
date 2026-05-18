@@ -9,32 +9,33 @@ import { TestCategoryEnum } from "../constants/finalProductInspection";
 
 const SUB_PROJECT_OPTIONS = {
   "1": [
-    { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度" },
-    { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度" },
-    { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值" },
-    { projectCode: "fixedA04-01", projectName: "断裂点力值", parentProjectName: "断裂点力值" },
-    { projectCode: "fixedA05-01", projectName: "标距", parentProjectName: "标距" },
-    { projectCode: "fixedA06-01", projectName: "断后标距", parentProjectName: "断后标距" },
-    { projectCode: "fixedA07-01", projectName: "试验机编号", parentProjectName: "试验机编号" },
-    { projectCode: "fixedA08-01", projectName: "宽度_值1", parentProjectName: "宽度" },
-    { projectCode: "fixedA08-02", projectName: "宽度_值2", parentProjectName: "宽度" },
-    { projectCode: "fixedA08-03", projectName: "宽度_值3", parentProjectName: "宽度" },
-    { projectCode: "fixedA08-04", projectName: "宽度_均值", parentProjectName: "宽度" },
-    { projectCode: "fixedA12-01", projectName: "厚度_值1", parentProjectName: "厚度" },
-    { projectCode: "fixedA12-02", projectName: "厚度_值2", parentProjectName: "厚度" },
-    { projectCode: "fixedA12-03", projectName: "厚度_值3", parentProjectName: "厚度" },
-    { projectCode: "fixedA12-04", projectName: "厚度_均值", parentProjectName: "厚度" },
-    { projectCode: "A01-02", projectName: "屈服点种类", parentProjectName: "屈服强度" },
-    { projectCode: "A01-01", projectName: "屈服强度", parentProjectName: "屈服强度" },
-    { projectCode: "A02-01", projectName: "抗拉强度", parentProjectName: "抗拉强度" },
-    { projectCode: "A03-02", projectName: "标距mm", parentProjectName: "断后伸长率" },
-    { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率" },
+    { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度", valueType: 0 },
+    { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度", valueType: 0 },
+    { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值", valueType: 0 },
+    { projectCode: "fixedA04-01", projectName: "断裂点力值", parentProjectName: "断裂点力值", valueType: 0 },
+    { projectCode: "fixedA05-01", projectName: "标距", parentProjectName: "标距", valueType: 0 },
+    { projectCode: "fixedA06-01", projectName: "断后标距", parentProjectName: "断后标距", valueType: 0 },
+    { projectCode: "fixedA07-01", projectName: "试验机编号", parentProjectName: "试验机编号", valueType: 1, defaultText: "SL30TX" },
+    { projectCode: "fixedA08-01", projectName: "宽度_值1", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA08-02", projectName: "宽度_值2", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA08-03", projectName: "宽度_值3", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA08-04", projectName: "宽度_均值", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA12-01", projectName: "厚度_值1", parentProjectName: "厚度", valueType: 0 },
+    { projectCode: "fixedA12-02", projectName: "厚度_值2", parentProjectName: "厚度", valueType: 0 },
+    { projectCode: "fixedA12-03", projectName: "厚度_值3", parentProjectName: "厚度", valueType: 0 },
+    { projectCode: "fixedA12-04", projectName: "厚度_均值", parentProjectName: "厚度", valueType: 0 },
+    { projectCode: "A01-02", projectName: "屈服点种类", parentProjectName: "屈服强度", valueType: 2, passOptions: JSON.stringify([{ name: "RP0.2", typeCode: "surrender_point_type", value: "1" }, { name: "Rt0.5", typeCode: "surrender_point_type", value: "2" }, { name: "ReH-上屈服", typeCode: "surrender_point_type", value: "3" }, { name: "ReL-下屈服", typeCode: "surrender_point_type", value: "4" }]) },
+    { projectCode: "A01-03", projectName: "屈服点种类(复验)", parentProjectName: "屈服强度", valueType: 3, passOptions: JSON.stringify([{ name: "RP0.2", typeCode: "surrender_point_type", value: "1" }, { name: "Rt0.5", typeCode: "surrender_point_type", value: "2" }, { name: "ReH-上屈服", typeCode: "surrender_point_type", value: "3" }, { name: "ReL-下屈服", typeCode: "surrender_point_type", value: "4" }]) },
+    { projectCode: "A01-01", projectName: "屈服强度", parentProjectName: "屈服强度", valueType: 4, rangeType: 2, lowOpsValue: 200, lowOpsType: 1, upOpsValue: 500, upOpsType: 1 },
+    { projectCode: "A02-01", projectName: "抗拉强度", parentProjectName: "抗拉强度", valueType: 4, rangeType: 2, lowOpsValue: 300, lowOpsType: 1, upOpsValue: 800, upOpsType: 1 },
+    { projectCode: "A03-02", projectName: "标距mm", parentProjectName: "断后伸长率", valueType: 0 },
+    { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率", valueType: 4, rangeType: 2, lowOpsValue: 20, lowOpsType: 1, upOpsValue: 50, upOpsType: 1 },
   ],
   "2": [
-    { projectCode: "B01-01", projectName: "", parentProjectName: "弯曲试验" },
-    { projectCode: "B01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验" },
-    { projectCode: "B01-03", projectName: "弯心直径", parentProjectName: "弯曲试验" },
-    { projectCode: "B01-04", projectName: "试样宽度", parentProjectName: "弯曲试验" },
+    { projectCode: "B01-01", projectName: "弯曲类型", parentProjectName: "弯曲试验", valueType: 3, passOptions: JSON.stringify([{ name: "三点弯曲", typeCode: "bending_type", value: "1" }, { name: "四点弯曲", typeCode: "bending_type", value: "2" }, { name: "侧弯", typeCode: "bending_type", value: "3" }, { name: "背弯", typeCode: "bending_type", value: "4" }]) },
+    { projectCode: "B01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验", valueType: 4, rangeType: 2, lowOpsValue: 180, lowOpsType: 1, upOpsValue: 180, upOpsType: 1 },
+    { projectCode: "B01-03", projectName: "弯心直径", parentProjectName: "弯曲试验", valueType: 1, defaultText: "2a" },
+    { projectCode: "B01-04", projectName: "试样宽度", parentProjectName: "弯曲试验", valueType: 0 },
   ],
 };
 
@@ -45,9 +46,9 @@ const PROJECT_LABEL_MAP = Object.fromEntries(
 const STEEL_GRADE_VALUES = ["Q235B", "Q355B", "SPHC", "DC01", "HC340LA", "HC420LA"];
 const TEST_CATEGORY_VALUES = (TestCategoryEnum.options || []).map((item) => item.value);
 
-const SAMPLE_STATUS_PENDING = SAMPLE_STATUS_OPTIONS[2]?.value || "SAMPLE_PREPARATION_IN_PROGRESS";
-const SAMPLE_STATUS_SUBMITTED = SAMPLE_STATUS_OPTIONS[3]?.value || "TESTING_COMPLETED";
-const SAMPLE_STATUS_RETURNED = SAMPLE_STATUS_OPTIONS[5]?.value || "DELEGATE_RETURNED";
+const SAMPLE_STATUS_PENDING = SAMPLE_STATUS_OPTIONS.options?.[2]?.value || "SAMPLE_PREPARATION_IN_PROGRESS";
+const SAMPLE_STATUS_SUBMITTED = SAMPLE_STATUS_OPTIONS.options?.[3]?.value || "TESTING_COMPLETED";
+const SAMPLE_STATUS_RETURNED = SAMPLE_STATUS_OPTIONS.options?.[5]?.value || "DELEGATE_RETURNED";
 
 const MAIN_ROW_FIELDS = [
   "id",
@@ -171,21 +172,34 @@ function buildInspectionTime(index) {
 function buildSubList({ row, seq, projectIndex, experimentProject }) {
   const projectList = SUB_PROJECT_OPTIONS[String(experimentProject)] || [];
   return projectList.map((project, index) => {
+    const valueType = project.valueType || 0;
+    let valueNum = null;
+    let valueText = null;
+    let passOptions = null;
+
+    if (valueType === 0) {
+      valueNum = Number((Math.random() * 50 + 10).toFixed(2));
+    } else if (valueType === 1) {
+      valueText = project.defaultText || "";
+    } else if (valueType === 2 || valueType === 3) {
+      passOptions = project.passOptions || null;
+    }
+
     return {
       id: `${row.id}-${index + 1}`,
       projectCode: project.projectCode,
       sampleCode: row.makeupCode,
       parentProjectName: project.parentProjectName,
       projectName: project.projectName,
-      valueType: 1,
-      passOptions: "",
-      rangeType: 0,
-      lowOpsValue: null,
-      lowOpsType: null,
-      upOpsValue: null,
-      upOpsType: null,
-      valueNum: null,
-      valueText: "",
+      valueType,
+      passOptions,
+      rangeType: project.rangeType || null,
+      lowOpsValue: project.lowOpsValue || null,
+      lowOpsType: project.lowOpsType || null,
+      upOpsValue: project.upOpsValue || null,
+      upOpsType: project.upOpsType || null,
+      valueNum,
+      valueText,
       upOpsOptionKey: null,
       lowOpsOptionKey: null,
       giveResult: 0,

@@ -57,7 +57,7 @@
               <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
                 批量提交
               </el-button>
-              <el-button type="primary" size="small" @click="handleOpenImportDialog">导入</el-button>
+              <el-button type="primary" size="small" @click="handleOpenImportDialog" disabled>导入</el-button>
             </div>
           </div>
 
@@ -92,7 +92,7 @@
           <section class="sub-inspection-work-section">
 
             <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
-              <SubInspectionWork ref="subInspectionWorkRef" :data="currentRow" :inspect-type="inspectType" :row-id="currentRow?.id" @file-change="handleFileChange" />
+              <SubInspectionWork ref="subInspectionWorkRef" :data="currentRow" :inspect-type="inspectType" :row-id="currentRow?.id" @file-change="handleFileChange" @data-change="handleDataChange" />
             </div>
 
             <div v-else class="sub-inspection-work-section__empty">
@@ -205,9 +205,6 @@ export default {
       printFormVisible: false,
       currentRow: null,
       subInspectionLoading: false,
-      currentSubInspectionRequestId: 0,
-      currentProjectCountRequestId: 0,
-      subInspectionCache: {},
       fileIdsMap: {},
     };
   },
@@ -215,14 +212,6 @@ export default {
     dict: () => dict,
   },
   methods: {
-    clearCurrentSubInspection() {
-      this.currentSubInspectionRequestId += 1;
-      this.currentRow = null;
-      this.subInspectionLoading = false;
-    },
-    clearSubInspectionCache() {
-      this.subInspectionCache = {};
-    },
     clearSelection() {
       this.selectionMap = {};
       this.curSelectionLen = 0;
@@ -267,23 +256,6 @@ export default {
         subVOList: nextSubList,
       };
     },
-    getSubInspectionCacheKey(row) {
-      return `${this.rollType}:${row?.id ?? ""}`;
-    },
-    getCachedSubInspectionList(row) {
-      const cacheKey = this.getSubInspectionCacheKey(row);
-      if (Object.prototype.hasOwnProperty.call(this.subInspectionCache, cacheKey)) {
-        return this.subInspectionCache[cacheKey] || EMPTY_SUB_LIST;
-      }
-      return null;
-    },
-    setCachedSubInspectionList(row, list) {
-      const cacheKey = this.getSubInspectionCacheKey(row);
-      this.subInspectionCache = {
-        ...this.subInspectionCache,
-        [cacheKey]: this.normalizeSubInspectionList(list),
-      };
-    },
     handleFileChange({ rowId, type, fileIds }) {
       if (!this.fileIdsMap[rowId]) {
         this.fileIdsMap[rowId] = {
@@ -297,6 +269,15 @@ export default {
         this.fileIdsMap[rowId].metallographicReportFileIds = fileIds;
       }
     },
+    handleDataChange({ rowId, projectCode, resultValue }) {
+      const currentSubList = this.currentRow?.subVOList;
+      if (currentSubList) {
+        const item = currentSubList.find(i => i.projectCode === projectCode);
+        if (item) {
+          item.resultValue = resultValue;
+        }
+      }
+    },
     normalizeSubInspectionList(list = []) {
       return (Array.isArray(list) ? list : []).map((item) => ({ ...item }));
     },
@@ -304,7 +285,6 @@ export default {
       return { ...row };
     },
     async loadExperimentProjectCount() {
-      const requestId = ++this.currentProjectCountRequestId;
       let projectTabs = [];
 
       await callWithErrorMsg(
@@ -318,10 +298,6 @@ export default {
         },
       );
 
-      if (requestId !== this.currentProjectCountRequestId) {
-        return [];
-      }
-
       this.experimentProjectTabs = projectTabs;
 
       if (!projectTabs.length) {
@@ -333,8 +309,6 @@ export default {
       return projectTabs;
     },
     getTableData() {
-      this.clearCurrentSubInspection();
-
       if (!this.selectedExperimentProject || !this.hasExperimentProjectTab(this.selectedExperimentProject)) {
         this.tableData = [];
         this.total = 0;
@@ -366,8 +340,8 @@ export default {
     },
     async refreshWorkData({ resetPage = false, refreshCount = true } = {}) {
       this.clearSelection();
-      this.clearCurrentSubInspection();
-      this.clearSubInspectionCache();
+      this.currentRow = null;
+      this.subInspectionLoading = false;
 
       if (resetPage) {
         this.pageNum = 1;
@@ -389,9 +363,6 @@ export default {
     handleRollTypeChange() {
       return this.refreshWorkData({ resetPage: true });
     },
-    async fetchSubInspectionList(row) {
-      return EMPTY_SUB_LIST;
-    },
     async handleRowClick(row, column, event) {
       if (!row) return;
       if (column?.type === "selection") return;
@@ -403,7 +374,7 @@ export default {
 
       const subList = Array.isArray(row.subVOList) && row.subVOList.length
         ? row.subVOList
-        : this.getCachedSubInspectionList(row) || EMPTY_SUB_LIST;
+        : EMPTY_SUB_LIST;
 
       this.currentRow = this.buildSubInspectionRow(row, subList);
     },
@@ -480,10 +451,9 @@ export default {
       return this.normalizeSubInspectionList(subList).map((item, index) => ({
         id: item.id || `sub-${index + 1}`,
         projectCode: item.projectCode || "",
-        checkedOptions: item.passOptions || item.lowOpsOptionKey || item.upOpsOptionKey || "",
-        originInspectionResult:
-          this.normalizeSubmitValue(item.valueText) || this.normalizeSubmitValue(item.valueNum),
-        modifyInspectionResult: this.normalizeSubmitValue(item.giveResult),
+        originInspectionResult: item.resultValue || "",
+        modifyInspectionResult: "",
+        qualified: "",
       }));
     },
     buildSubmitRowPayload(row, subList = []) {
@@ -499,13 +469,16 @@ export default {
       };
     },
     resolveSubmitSampleCode(row) {
-      const cachedSubList = this.getCachedSubInspectionList(row);
-      const resolvedSubList =
-        (Array.isArray(row.subVOList) && row.subVOList.length ? row.subVOList : null) ||
-        (Array.isArray(cachedSubList) && cachedSubList.length ? cachedSubList : null);
+      if (this.currentRow && this.currentRow.id === row.id) {
+        const subList = this.currentRow.subVOList;
+        if (Array.isArray(subList) && subList.length) {
+          return subList[0]?.sampleCode || "";
+        }
+      }
 
+      const subList = Array.isArray(row.subVOList) && row.subVOList.length ? row.subVOList : null;
       return (
-        resolvedSubList?.[0]?.sampleCode ||
+        subList?.[0]?.sampleCode ||
         row.makeupCode ||
         row.entrustedCode ||
         row.coilNo ||
@@ -514,13 +487,12 @@ export default {
       );
     },
     async resolveSubInspectionList(row) {
-      if (Array.isArray(row.subVOList) && row.subVOList.length) {
-        return this.normalizeSubInspectionList(row.subVOList);
+      if (this.currentRow && this.currentRow.id === row.id && Array.isArray(this.currentRow.subVOList)) {
+        return this.normalizeSubInspectionList(this.currentRow.subVOList);
       }
 
-      const cachedSubList = this.getCachedSubInspectionList(row);
-      if (cachedSubList !== null) {
-        return this.normalizeSubInspectionList(cachedSubList);
+      if (Array.isArray(row.subVOList) && row.subVOList.length) {
+        return this.normalizeSubInspectionList(row.subVOList);
       }
 
       return EMPTY_SUB_LIST;
@@ -546,7 +518,8 @@ export default {
               return this.buildSubmitRowPayload(row, subList);
             }),
           );
-          await callWithErrorMsg(
+          
+          return callWithErrorMsg(
             postPhysicsInspectionWorkSubmitApi,
             {
               rollType: this.rollType,

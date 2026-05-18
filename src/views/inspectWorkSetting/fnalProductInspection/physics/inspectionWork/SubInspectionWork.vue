@@ -5,7 +5,6 @@
         border
         resizable
         keep-source
-        show-overflow
         :data="tableData"
         :span-method="spanMethod"
         :row-class-name="rowClassName"
@@ -71,12 +70,54 @@
             header-align="center"
           >
             <template #default="{ row }">
-              <div v-if="isEditable(row, column)" class="cell-editor">
+              <span v-if="row.rowKey === 'standard'" class="cell-text">
+                {{ getStandardDisplayValue(row, column) }}
+              </span>
+              <div v-else-if="isEditable(row, column)" class="cell-editor">
+                <el-input-number
+                  v-if="isNumberInput(column)"
+                  :value="row[column.field]"
+                  :controls="false"
+                  class="cell-editor__control"
+                  placeholder="请输入"
+                  @input="handleCellInput(row, column, $event)"
+                />
+                <el-select
+                  v-else-if="getValueType(column) === 2"
+                  :value="row[column.field]"
+                  class="cell-editor__control"
+                  placeholder="请选择"
+                  @input="handleCellInput(row, column, $event)"
+                >
+                  <el-option
+                    v-for="option in getPassOptions(column)"
+                    :key="option.value"
+                    :label="option.name"
+                    :value="option.value"
+                  />
+                </el-select>
+                <el-select
+                  v-else-if="getValueType(column) === 3"
+                  :value="row[column.field]"
+                  class="cell-editor__control"
+                  multiple
+                  placeholder="请选择"
+                  @input="handleCellInput(row, column, $event)"
+                >
+                  <el-option
+                    v-for="option in getPassOptions(column)"
+                    :key="option.value"
+                    :label="option.name"
+                    :value="option.value"
+                  />
+                </el-select>
                 <el-input
-                  v-model="row[column.field]"
+                  v-else
+                  :value="row[column.field]"
                   class="cell-editor__control"
                   :placeholder="placeholderText"
                   clearable
+                  @input="handleCellInput(row, column, $event)"
                 />
               </div>
               <span v-else class="cell-text">{{
@@ -104,14 +145,56 @@
                 header-align="center"
               >
                 <template #default="{ row }">
-                  <div v-if="isEditable(row, column)" class="cell-editor">
-                    <el-input
-                      v-model="row[column.field]"
-                      class="cell-editor__control"
-                      :placeholder="placeholderText"
-                      clearable
-                    />
-                  </div>
+                  <span v-if="row.rowKey === 'standard'" class="cell-text">
+                    {{ getStandardDisplayValue(row, column) }}
+                  </span>
+                   <div v-else-if="isEditable(row, column)" class="cell-editor">
+                    <el-input-number
+                       v-if="isNumberInput(column)"
+                       :value="row[column.field]"
+                       :controls="false"
+                       class="cell-editor__control"
+                       placeholder="请输入"
+                       @input="handleCellInput(row, column, $event)"
+                     />
+                     <el-select
+                       v-else-if="getValueType(column) === 2"
+                       :value="row[column.field]"
+                       class="cell-editor__control"
+                       placeholder="请选择"
+                       @input="handleCellInput(row, column, $event)"
+                     >
+                       <el-option
+                         v-for="option in getPassOptions(column)"
+                         :key="option.value"
+                         :label="option.name"
+                         :value="option.value"
+                       />
+                     </el-select>
+                     <el-select
+                       v-else-if="getValueType(column) === 3"
+                       :value="row[column.field]"
+                       class="cell-editor__control"
+                       multiple
+                       placeholder="请选择"
+                       @input="handleCellInput(row, column, $event)"
+                     >
+                       <el-option
+                         v-for="option in getPassOptions(column)"
+                         :key="option.value"
+                         :label="option.name"
+                         :value="option.value"
+                       />
+                     </el-select>
+                     <el-input
+                       v-else
+                       :value="row[column.field]"
+                       class="cell-editor__control"
+                       :placeholder="placeholderText"
+                       clearable
+                       @input="handleCellInput(row, column, $event)"
+                     />
+                   </div>
                   <span v-else class="cell-text">{{
                     getCellValue(row, column)
                   }}</span>
@@ -194,6 +277,11 @@ export default {
       photoFileList: [],
       photoFileIds: [],
       uploadForm: {},
+      rangeTypeMap: {
+        0: '<',
+        1: '≤',
+        2: '='
+      }
     };
   },
   watch: {
@@ -210,8 +298,16 @@ export default {
     },
   },
   methods: {
-    spanMethod({ rowIndex, columnIndex, row, column, $table }) {
-      if (columnIndex === 0) {
+    handleCellInput(row, column, value) {
+      row[column.field] = value;
+      this.$emit('data-change', {
+        rowId: this.rowId,
+        projectCode: column.field,
+        resultValue: value,
+      });
+    },
+    spanMethod({ rowIndex, row, column }) {
+      if (column.field === 'sampleInfo') {
         if (rowIndex === 0) {
           return { rowspan: 4, colspan: 1 };
         }
@@ -227,6 +323,48 @@ export default {
     getCellValue(row, column) {
       const value = row[column.field];
       return value === null || value === undefined ? "" : String(value);
+    },
+    getColumnSource(column) {
+      return column.source || {};
+    },
+    getValueType(column) {
+      const source = this.getColumnSource(column);
+      return source.valueType || 0;
+    },
+    getPassOptions(column) {
+      const source = this.getColumnSource(column);
+      const passOptions = source.passOptions;
+      if (!passOptions) return [];
+      try {
+        return JSON.parse(passOptions);
+      } catch {
+        return [];
+      }
+    },
+    isNumberInput(column) {
+      const valueType = this.getValueType(column);
+      return valueType === 0 || valueType === 4;
+    },
+    formatStandardRange(column) {
+      const source = this.getColumnSource(column);
+      const lowOpsType = this.rangeTypeMap[source.lowOpsType] || '<';
+      const upOpsType = this.rangeTypeMap[source.upOpsType] || '<';
+      return `${source.lowOpsValue}${lowOpsType}xx${upOpsType}${source.upOpsValue}`;
+    },
+    getStandardDisplayValue(row, column) {
+      const source = this.getColumnSource(column);
+      const valueType = source.valueType || 0;
+
+      if (valueType === 4) {
+        return this.formatStandardRange(column);
+      }
+
+      if (valueType === 2 || valueType === 3) {
+        return source.valueText || '';
+      }
+
+      const value = row[column.field];
+      return value === null || value === undefined ? '' : String(value);
     },
     rowClassName({ row }) {
       if (row.rowKey === "sampleCode") return "is-sample-code-row";
@@ -435,21 +573,21 @@ export default {
   width: 100%;
 }
 
-:deep(.vxe-body--row.is-standard-row .vxe-cell) {
-  background: #f5f7fa;
-}
+// :deep(.vxe-body--row.is-standard-row .vxe-cell) {
+//   background: #f5f7fa;
+// }
 
-:deep(.vxe-body--row.is-sample-code-row .vxe-cell) {
-  background: #f5f7fa;
-}
+// :deep(.vxe-body--row.is-sample-code-row .vxe-cell) {
+//   background: #f5f7fa;
+// }
 
-:deep(.vxe-body--row.is-result-row .vxe-cell) {
-  background: #fff;
-}
+// :deep(.vxe-body--row.is-result-row .vxe-cell) {
+//   background: #fff;
+// }
 
-:deep(.vxe-body--row.is-revision-row .vxe-cell) {
-  background: #fafafa;
-}
+// :deep(.vxe-body--row.is-revision-row .vxe-cell) {
+//   background: #fafafa;
+// }
 
 :deep(.vxe-body--row .vxe-cell) {
   padding-top: 0;

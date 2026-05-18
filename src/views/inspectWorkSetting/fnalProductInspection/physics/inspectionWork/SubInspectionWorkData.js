@@ -18,26 +18,20 @@ const ROW_DEFINITIONS = [
   {
     rowKey: "standard",
     rowLabel: "成品标准",
-    valueKeys: ["valueNum", "valueText", "passOptions"],
+    valueKeys: ["valueNum", "valueText"],
     editable: false,
   },
   {
     rowKey: "result",
     rowLabel: "试验结果",
-    valueKeys: ["giveResult", "valueText", "valueNum"],
+    valueKeys: ["resultValue"],
     editable: false,
   },
   {
     rowKey: "revision",
     rowLabel: "修约结果",
     valueKeys: [
-      "rangeType",
-      "lowOpsValue",
-      "lowOpsType",
-      "upOpsValue",
-      "upOpsType",
-      "lowOpsOptionKey",
-      "upOpsOptionKey",
+     
     ],
     editable: false,
   },
@@ -243,11 +237,29 @@ function buildRows(row, dynamicColumns, rowDefinitions = ROW_DEFINITIONS) {
 
     dynamicColumns.forEach((column) => {
       const project = projectMap.get(column.field);
-      resultRow[column.field] = pickValue(
-        project,
-        definition.valueKeys,
-        definition.rowKey,
-      );
+
+      if (definition.rowKey === "result") {
+        const source = column.source || {};
+        let initialValue;
+
+        if (source.resultValue !== undefined) {
+          initialValue = source.resultValue;
+        } else if (source.valueText !== null && source.valueText !== undefined) {
+          initialValue = String(source.valueText);
+        } else if (source.valueNum !== null && source.valueNum !== undefined) {
+          initialValue = String(source.valueNum);
+        } else {
+          initialValue = "";
+        }
+
+        resultRow[column.field] = initialValue;
+      } else {
+        resultRow[column.field] = pickValue(
+          project,
+          definition.valueKeys,
+          definition.rowKey,
+        );
+      }
     });
 
     return resultRow;

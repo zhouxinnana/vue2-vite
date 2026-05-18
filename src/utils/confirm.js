@@ -21,17 +21,18 @@ export function confirm(message = "确认删除？", submit = () => {}, options 
     beforeClose: async (action, instance, done) => {
       if (action === 'confirm') {
         if (isLoading) return;
-        
+
         isLoading = true;
         instance.confirmButtonLoading = true;
         instance.confirmButtonText = '加载中...';
-        
+
         try {
           await submit();
           done();
         } catch (error) {
           console.error("操作失败:", error);
           Message.error(error.message || "操作失败");
+        } finally {
           isLoading = false;
           instance.confirmButtonLoading = false;
           instance.confirmButtonText = '确定';

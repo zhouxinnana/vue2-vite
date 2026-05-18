@@ -1,6 +1,7 @@
 import Vue from "vue";
 import VueRouter from "vue-router";
 import inspectWorkSettingRoutes from "./inspectWorkSetting";
+import inspectionResultTrackingRoutes from "./inspectionResultTracking";
 import qualityControlManagementRoutes from "./qualityControlManagement";
 import baseLabManagementRoutes from "./baseLabManagement";
 import systemManagementRoutes from "./systemManagement";
@@ -181,6 +182,7 @@ const appRoutes = [
     children: [
       ...demoPageRoutes,
       ...inspectWorkSettingRoutes,
+      ...inspectionResultTrackingRoutes,
       ...qualityControlManagementRoutes,
       ...baseLabManagementRoutes,
       ...systemManagementRoutes,
@@ -195,6 +197,12 @@ const routes = [
     "检验作业管理",
     inspectWorkSettingRoutes,
     "inspectWorkSetting/"
+  ),
+  createMenuGroup(
+    "/inspectionResultTracking",
+    "检验结果跟踪",
+    inspectionResultTrackingRoutes,
+    "inspectionResultTracking/"
   ),
   createMenuGroup(
     "/qualityControlManagement",
