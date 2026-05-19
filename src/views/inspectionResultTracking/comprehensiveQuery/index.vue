@@ -1,6 +1,7 @@
 <template>
-  <imc-main-container class="comprehensive-query-page">
-    <div class="page-layout">
+  <div class="comprehensive-query-page">
+    <imc-main-container v-if="pageMode === 'list'">
+      <div class="page-layout">
       <aside class="material-panel" v-loading="treeLoading">
         <div class="panel-title">物料清单</div>
 
@@ -33,7 +34,7 @@
         </div>
       </aside>
 
-      <section class="main-panel">
+        <section class="main-panel">
         <customSearchForm
           v-model="query"
           class="query-form"
@@ -77,32 +78,13 @@
           :current-row-key="currentRowId"
           @row-click="handleRowClick"
         >
-          <el-table-column
-            v-for="column in mainTableColumns"
+          <TableColumnItem
+            v-for="column in displayColumns"
             :key="column.fieldEnName"
-            :prop="column.fieldEnName"
-            :label="column.fieldName"
-            :width="column.width"
-            :min-width="column.minWidth"
-            :align="column.align || 'center'"
-            :fixed="column.fixed"
-            show-overflow-tooltip
-          >
-            <template slot-scope="{ row }">
-              <template v-if="column.fieldEnName === 'inspectResult'">
-                <span :class="getResultClass(row.inspectResult)">
-                  {{ getResultLabel(row.inspectResult) }}
-                </span>
-              </template>
-              <template v-else-if="column.fieldEnName === 'recheckFlag'">
-                {{ row.recheckFlag === 'YES' ? '是' : '否' }}
-              </template>
-              <template v-else>
-                {{ row[column.fieldEnName] || '-' }}
-              </template>
-            </template>
-          </el-table-column>
-
+            :column="column"
+            :get-result-label="getResultLabel"
+            :get-entrust-type-label="getEntrustTypeLabel"
+          />
           <el-table-column label="操作" width="100" align="center" fixed="right">
             <template slot-scope="{ row }">
               <el-button type="text" size="small" @click.stop="handleViewDetail(row)">
@@ -115,27 +97,36 @@
         <div class="pagination-row">
           <imc-pagination :page-sizes="[10, 15, 20, 50, 100]" />
         </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </imc-main-container>
 
-    <ResultDetailDialog
-      :visible.sync="detailDialogVisible"
-      :title="detailDialogTitle"
-      :row="detailDialogRecord"
+    <RawMaterialTemporaryEntrustDetail
+      v-else-if="isTemporaryDetail"
+      :row="detailPageRow"
+      @back="handleDetailBack"
     />
-  </imc-main-container>
+    <RawMaterialRegularEntrustDetail
+      v-else
+      :row="detailPageRow"
+      @back="handleDetailBack"
+    />
+  </div>
 </template>
 
 <script>
 import { BasePager } from "@/mixins";
 import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
-import ResultDetailDialog from "./ResultDetailDialog.vue";
+import TableColumnItem from "./TableColumnItem.vue";
+import RawMaterialRegularEntrustDetail from "./RawMaterialRegularEntrustDetail.vue";
+import RawMaterialTemporaryEntrustDetail from "./RawMaterialTemporaryEntrustDetail.vue";
 import {
   TREE_ROOT_CODE,
   TREE_ROOT_LABEL,
   MaterialTypeEnum,
   InspectResultEnum,
+  EntrustTypeEnum,
   MATERIAL_TREE_SEED,
 } from "@/constants/comprehensiveQuery";
 import {
@@ -148,17 +139,18 @@ import {
   treeApi,
 } from "@/api/inspectionResultTracking/comprehensiveQuery";
 
-function normalizeMaterialTreeNodes(nodes = []) {
+function normalizeMaterialTreeNodes(nodes = [], parentCode = null) {
   if (!Array.isArray(nodes) || !nodes.length) {
     return [];
   }
   return nodes.filter(Boolean).map((node) => {
-    const children = normalizeMaterialTreeNodes(node.children || []);
+    const children = normalizeMaterialTreeNodes(node.children || [], node.code);
     const name = node.name || node.label || "";
     return {
       ...node,
       name,
       label: name,
+      parentId: node.parentId ?? parentCode,
       children,
     };
   });
@@ -180,11 +172,29 @@ function createMaterialTreeData(nodes = []) {
   return [createMaterialTreeRoot(normalizeMaterialTreeNodes(nodes))];
 }
 
+function cloneRow(row) {
+  return row ? JSON.parse(JSON.stringify(row)) : null;
+}
+
+function isRegularEntrustType(value) {
+  const normalized = String(value ?? "").trim().toUpperCase();
+  if (!normalized) return true;
+  return ["常规委托", "常规", "REGULAR", "NORMAL", "COMMON", "0"].includes(normalized);
+}
+
+function isTemporaryEntrustType(value) {
+  const normalized = String(value ?? "").trim().toUpperCase();
+  if (!normalized) return false;
+  return ["临时委托", "临时", "TEMPORARY", "TEMP", "T"].includes(normalized);
+}
+
 export default {
   name: "ComprehensiveQuery",
   components: {
     customSearchForm,
-    ResultDetailDialog,
+    TableColumnItem,
+    RawMaterialRegularEntrustDetail,
+    RawMaterialTemporaryEntrustDetail,
   },
   mixins: [BasePager],
   data() {
@@ -201,9 +211,8 @@ export default {
       treeLoading: false,
       currentMaterialCode: TREE_ROOT_CODE,
       currentMaterialType: MaterialTypeEnum.RAW_MATERIAL,
-      detailDialogVisible: false,
-      detailDialogTitle: "检验结果详情",
-      detailDialogRecord: null,
+      pageMode: "list",
+      detailPageRow: null,
     };
   },
   watch: {
@@ -213,6 +222,14 @@ export default {
           this.$refs.materialTree.filter(value);
         }
       });
+    },
+  },
+  computed: {
+    displayColumns() {
+      return this.mainTableColumns.filter((col) => col.fieldEnName !== "action");
+    },
+    isTemporaryDetail() {
+      return isTemporaryEntrustType(this.detailPageRow && this.detailPageRow.entrustType);
     },
   },
   mounted() {
@@ -253,11 +270,13 @@ export default {
     buildListPayload() {
       const inspectDateStart = this.query.inspectDate?.[0] || "";
       const inspectDateEnd = this.query.inspectDate?.[1] || "";
+      const isRootNode = this.currentMaterialCode === TREE_ROOT_CODE;
+      const isTypeNode = this.currentMaterialCode === this.currentMaterialType;
 
       return {
         ...this.query,
-        materialType: this.currentMaterialType,
-        materialCode: this.currentMaterialCode === TREE_ROOT_CODE ? "" : this.currentMaterialCode,
+        materialType: isRootNode ? "" : this.currentMaterialType,
+        materialCode: isRootNode || isTypeNode ? "" : this.currentMaterialCode,
         inspectDateStart,
         inspectDateEnd,
         inspectDate: undefined,
@@ -284,6 +303,7 @@ export default {
       this.currentMaterialType = nextType;
       this.setTreeCurrentKey(nextCode);
 
+      this.query = createDefaultQuery();
       this.searchColumns = getSearchColumnsByType(nextType);
       this.mainTableColumns = getTableColumnsByType(nextType);
 
@@ -292,25 +312,30 @@ export default {
     resolveMaterialType(data) {
       if (!data) return MaterialTypeEnum.RAW_MATERIAL;
 
-      if (data.code === MaterialTypeEnum.RAW_MATERIAL ||
-          data.code === MaterialTypeEnum.MIDDLE_PRODUCT ||
-          data.code === MaterialTypeEnum.BY_PRODUCT ||
-          data.code === MaterialTypeEnum.AUXILIARY_MATERIAL) {
-        return data.code;
-      }
-
-      const parentCode = data.parentId;
-      if (parentCode === MaterialTypeEnum.RAW_MATERIAL) return MaterialTypeEnum.RAW_MATERIAL;
-      if (parentCode === MaterialTypeEnum.MIDDLE_PRODUCT) return MaterialTypeEnum.MIDDLE_PRODUCT;
-      if (parentCode === MaterialTypeEnum.BY_PRODUCT) return MaterialTypeEnum.BY_PRODUCT;
-      if (parentCode === MaterialTypeEnum.AUXILIARY_MATERIAL) return MaterialTypeEnum.AUXILIARY_MATERIAL;
+      const typeValues = (MaterialTypeEnum.options || []).map((item) => item.value);
+      if (typeValues.includes(data.code)) return data.code;
+      if (typeValues.includes(data.parentId)) return data.parentId;
 
       return MaterialTypeEnum.RAW_MATERIAL;
     },
     handleRowClick(row) {},
     handleViewDetail(row) {
-      this.detailDialogRecord = row;
-      this.detailDialogVisible = true;
+      if (this.currentMaterialType !== MaterialTypeEnum.RAW_MATERIAL) {
+        this.$message.info("当前分类详情功能暂未实现");
+        return;
+      }
+
+      if (!isRegularEntrustType(row?.entrustType) && !isTemporaryEntrustType(row?.entrustType)) {
+        this.$message.info("当前仅支持常规委托和临时委托详情");
+        return;
+      }
+
+      this.detailPageRow = cloneRow(row);
+      this.pageMode = "detail";
+    },
+    handleDetailBack() {
+      this.pageMode = "list";
+      this.detailPageRow = null;
     },
     handleExport() {
       this.$message.info("导出功能开发中");
@@ -331,6 +356,12 @@ export default {
         PENDING: "result-pending",
       };
       return classMap[value] || "";
+    },
+    getEntrustTypeLabel(value) {
+      const option = (EntrustTypeEnum.options || []).find(
+        (item) => String(item.value) === String(value)
+      );
+      return option ? option.label : value || "-";
     },
     async getTableData() {
       const pagerQuery = makePagerQuery(this, this.buildListPayload());

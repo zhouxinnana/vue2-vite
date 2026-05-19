@@ -6,11 +6,19 @@ export const MaterialTypeEnum = {
   MIDDLE_PRODUCT: "MIDDLE_PRODUCT",
   BY_PRODUCT: "BY_PRODUCT",
   AUXILIARY_MATERIAL: "AUXILIARY_MATERIAL",
+  SPARE_PARTS: "SPARE_PARTS",
+  IRON_SAMPLE: "IRON_SAMPLE",
+  STEEL_SAMPLE: "STEEL_SAMPLE",
+  STEEL_MATERIAL: "STEEL_MATERIAL",
   options: [
     { label: "大宗原料", value: "RAW_MATERIAL" },
     { label: "中间产品", value: "MIDDLE_PRODUCT" },
     { label: "副产品", value: "BY_PRODUCT" },
     { label: "辅材耐材", value: "AUXILIARY_MATERIAL" },
+    { label: "备品备件", value: "SPARE_PARTS" },
+    { label: "铁样", value: "IRON_SAMPLE" },
+    { label: "钢样", value: "STEEL_SAMPLE" },
+    { label: "钢材", value: "STEEL_MATERIAL" },
   ],
 };
 
@@ -131,6 +139,30 @@ export const MATERIAL_TREE_SEED = [
         children: [],
       },
     ],
+  },
+  {
+    code: MaterialTypeEnum.SPARE_PARTS,
+    name: "备品备件",
+    label: "备品备件",
+    children: [],
+  },
+  {
+    code: MaterialTypeEnum.IRON_SAMPLE,
+    name: "铁样",
+    label: "铁样",
+    children: [],
+  },
+  {
+    code: MaterialTypeEnum.STEEL_SAMPLE,
+    name: "钢样",
+    label: "钢样",
+    children: [],
+  },
+  {
+    code: MaterialTypeEnum.STEEL_MATERIAL,
+    name: "钢材",
+    label: "钢材",
+    children: [],
   },
 ];
 

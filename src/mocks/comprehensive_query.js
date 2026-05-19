@@ -3,6 +3,7 @@ import { withMockDelay } from "./delay";
 import {
   MaterialTypeEnum,
   InspectResultEnum,
+  EntrustTypeEnum,
   MATERIAL_TREE_SEED,
   cloneMaterialTree,
 } from "../constants/comprehensiveQuery.js";
@@ -20,6 +21,9 @@ const MATERIAL_OPTIONS = [
   { label: "除尘灰", value: "BY_DUST" },
   { label: "耐火材料", value: "AUX_REFRACTORY" },
   { label: "铁合金", value: "AUX_FERRALLOY" },
+  { label: "铁样", value: "SPARE_IRON_SAMPLE" },
+  { label: "钢样", value: "SPARE_STEEL_SAMPLE" },
+  { label: "钢材", value: "SPARE_STEEL_MATERIAL" },
 ];
 
 const MATERIAL_OWNER_OPTIONS = [
@@ -34,6 +38,24 @@ const PRODUCTION_LINE_OPTIONS = [
   { label: "2号线", value: "LINE_2" },
   { label: "3号线", value: "LINE_3" },
   { label: "4号线", value: "LINE_4" },
+];
+
+const FURNACE_LINE_OPTIONS = [
+  { label: "1号炉", value: "F1" },
+  { label: "2号炉", value: "F2" },
+  { label: "3号炉", value: "F3" },
+];
+
+const STEEL_GRADE_OPTIONS = [
+  { label: "Q235B", value: "Q235B" },
+  { label: "Q355B", value: "Q355B" },
+  { label: "HRB400", value: "HRB400" },
+];
+
+const SAMPLE_MATERIAL_OPTIONS = [
+  { label: "铁样", value: "铁样" },
+  { label: "钢样", value: "钢样" },
+  { label: "钢材", value: "钢材" },
 ];
 
 const COMPONENT_ITEMS = [
@@ -96,6 +118,84 @@ function buildComponentValues() {
   return result;
 }
 
+function getOptionLabel(options, value) {
+  const option = options.find((item) => item.value === value);
+  return option ? option.label : value;
+}
+
+function buildSparePartBase(materialCode, materialName, index) {
+  const id = index + 1;
+  return {
+    id: String(id),
+    entrustCode: `WT-2026-${String(id).padStart(4, "0")}`,
+    batchNo: `PC-2026-${String(id).padStart(4, "0")}`,
+    entrustType: randomElement(EntrustTypeEnum.options).value,
+    materialCode,
+    materialName,
+    inspectResult: randomElement(InspectResultEnum.options).value,
+    inspectTeam: randomElement(INSPECT_TEAMS).value,
+    inspector: randomElement(INSPECTORS),
+    inspectTime: BASE_TIME.add(index, "hour").format("YYYY-MM-DD HH:mm:ss"),
+    remark: index % 3 === 0 ? `备注信息${index}` : "",
+    materialType: MaterialTypeEnum.SPARE_PARTS,
+  };
+}
+
+function buildIronSampleRow(index) {
+  return {
+    ...buildSparePartBase("", "铁样", index),
+    materialType: MaterialTypeEnum.IRON_SAMPLE,
+    heatNumber: `T${randomInt(1000, 9999)}`,
+    tankNo: `G${randomInt(1, 12)}`,
+    sampleCode: `TY-${String(index + 1).padStart(4, "0")}`,
+    furnaceLine: randomElement(FURNACE_LINE_OPTIONS).value,
+    tapOrder: randomElement(["一出铁", "二出铁", "三出铁"]),
+    sampleType: randomElement(["例行", "抽查", "委托"]),
+    component_1: `${randomInt(80, 99)}.${randomInt(0, 9)}%`,
+    component_2: `${randomInt(1, 9)}.${randomInt(0, 9)}%`,
+  };
+}
+
+function buildSteelSampleRow(index) {
+  return {
+    ...buildSparePartBase("", "钢样", index),
+    materialType: MaterialTypeEnum.STEEL_SAMPLE,
+    heatNumber: `L${randomInt(1000, 9999)}`,
+    billetNo: `GP-${randomInt(10000, 99999)}`,
+    furnaceLine: randomElement(FURNACE_LINE_OPTIONS).value,
+    subProcess: randomElement(["转炉", "精炼", "连铸"]),
+    sampleCode: `GY-${String(index + 1).padStart(4, "0")}`,
+    productionLine: randomElement(PRODUCTION_LINE_OPTIONS).value,
+    sampleType: randomElement(["例行", "抽查", "委托"]),
+    castingNo: `J${randomInt(100, 999)}`,
+    steelGrade: randomElement(STEEL_GRADE_OPTIONS).value,
+    versionNo: `V${randomInt(1, 3)}.0`,
+    component_1: `${(Math.random() * 2).toFixed(2)}%`,
+    component_2: `${(Math.random() * 1).toFixed(2)}%`,
+  };
+}
+
+function buildSteelMaterialRow(index) {
+  return {
+    ...buildSparePartBase("", "钢材", index),
+    materialType: MaterialTypeEnum.STEEL_MATERIAL,
+    batchNo: `GC-PC-${String(index + 1).padStart(4, "0")}`,
+    steelCoilNo: `GX-${randomInt(10000, 99999)}`,
+    productModel: randomElement(["热轧卷", "冷轧卷", "中厚板"]),
+    productionLine: randomElement(PRODUCTION_LINE_OPTIONS).value,
+    entrustQuantity: `${randomInt(1, 20)}件`,
+    thickness: `${randomInt(2, 20)}mm`,
+    samplePreparationCode: `ZY-${String(index + 1).padStart(4, "0")}`,
+    sampleType: randomElement(["拉伸", "弯曲", "冲击"]),
+    tensile: `${randomInt(350, 650)}MPa`,
+    yieldPointType: randomElement(["上屈服", "下屈服"]),
+    yieldStrength: `${randomInt(230, 420)}MPa`,
+    elongationAfterBreak: `${randomInt(18, 35)}%`,
+    gaugeLength: `${randomInt(50, 100)}mm`,
+    steelGrade: randomElement(STEEL_GRADE_OPTIONS).value,
+  };
+}
+
 function buildRow(materialType, index) {
   const id = index + 1;
   const base = {
@@ -132,22 +232,355 @@ function buildRow(materialType, index) {
   };
 }
 
+function buildSparePartRow(index) {
+  const id = index + 1;
+  return {
+    id: String(id),
+    entrustCode: `WT-2026-${String(id).padStart(4, "0")}`,
+    batchNo: `PC-2026-${String(id).padStart(4, "0")}`,
+    entrustType: randomElement(EntrustTypeEnum.options).value,
+    materialCode: "",
+    materialName: "备品备件",
+    inspectResult: randomElement(InspectResultEnum.options).value,
+    inspectTeam: randomElement(INSPECT_TEAMS).value,
+    inspector: randomElement(INSPECTORS),
+    inspectTime: BASE_TIME.add(index, "hour").format("YYYY-MM-DD HH:mm:ss"),
+    remark: index % 3 === 0 ? `备注信息${index}` : "",
+    materialType: MaterialTypeEnum.SPARE_PARTS,
+    heatNumber: `H${randomInt(1000, 9999)}`,
+    furnaceLine: `F${randomInt(1, 3)}`,
+    subProcess: randomElement(["预处理", "主工序", "后处理"]),
+    productionLine: randomElement(PRODUCTION_LINE_OPTIONS).value,
+    sampleType: randomElement(["例行", "抽查", "委托"]),
+  };
+}
+
+const RAW_MATERIAL_REGULAR_ROW = {
+  id: "raw-regular-001",
+  entrustCode: "WT-RAW-REG-001",
+  batchNo: "WHL1I1E123D00173Y01",
+  entrustType: "常规委托",
+  materialType: MaterialTypeEnum.RAW_MATERIAL,
+  materialCode: "XXXXXXXX",
+  materialName: "大宗物料",
+  materialOwner: "PURCHASE",
+  entrustSource: "进厂/自产/上仓",
+  entrustQuantity: "3",
+  samplingPoint: "",
+  sampleName: "大宗原料常规委托样品",
+  inspectResult: "QUALIFIED",
+  inspectTeam: "TEAM_A",
+  inspector: "张三",
+  recheckFlag: "YES",
+  reportTime: "2026-05-06 10:30:00",
+  inspectTime: "2026-05-06 10:30:00",
+  remark: "大宗原料常规委托详情测试数据",
+  component_C: "1.00%",
+  component_SI: "2.00%",
+  component_MN: "0.50%",
+  component_P: "0.02%",
+  component_S: "0.01%",
+};
+
+const RAW_MATERIAL_TEMPORARY_ROW = {
+  id: "raw-temp-001",
+  entrustCode: "WHL1I1E123D00173Y01",
+  batchNo: "WHL1I1E123D00173Y02",
+  entrustType: "临时委托",
+  materialType: MaterialTypeEnum.RAW_MATERIAL,
+  materialCode: "XXXXXXXX",
+  materialName: "大宗物料",
+  materialOwner: "PURCHASE",
+  entrustSource: "进厂/自产/上仓",
+  entrustQuantity: "5",
+  samplingPoint: "",
+  sampleName: "大宗原料临时委托样品",
+  inspectResult: "QUALIFIED",
+  inspectTeam: "TEAM_B",
+  inspector: "李四",
+  recheckFlag: "NO",
+  reportTime: "2026-05-06 14:00:00",
+  inspectTime: "2026-05-06 14:00:00",
+  remark: "大宗原料临时委托详情测试数据",
+  component_C: "0.80%",
+  component_SI: "1.50%",
+  component_MN: "0.40%",
+  component_P: "0.01%",
+  component_S: "0.008%",
+};
+
+const RAW_MATERIAL_TEMPORARY_DETAIL = {
+  baseInfo: {
+    entrustCode: "WHL1I1E123D00173Y01",
+    batchNo: "WHL1I1E123D00173Y02",
+    materialCode: "XXXXXXXX",
+    materialName: "大宗物料",
+    entrustSource: "进厂/自产/上仓",
+    entrustQuantity: "5",
+    samplingPoint: "",
+    reportTime: "2026-05-06 14:00:00",
+  },
+  entrustDetail: {
+    fixedColumns: [
+      { prop: "entrustCode", label: "委托编码" },
+      { prop: "entrustUnit", label: "委托单位" },
+      { prop: "entruster", label: "委托人" },
+      { prop: "entrustType", label: "委托类型" },
+      { prop: "sampleCode", label: "样品编码" },
+      { prop: "judgeResult", label: "判定结果" },
+    ],
+    groups: [
+      {
+        label: "成分",
+        children: [
+          { prop: "itemB", label: "检验项目B" },
+          { prop: "itemD", label: "检验项目D" },
+          { prop: "itemE", label: "检验项目E" },
+        ],
+      },
+      {
+        label: "水分",
+        children: [
+          { prop: "itemF", label: "检验项目F" },
+          { prop: "itemG", label: "检验项目G" },
+        ],
+      },
+    ],
+    tailColumns: [
+      { prop: "issueTime", label: "委托下发时间" },
+    ],
+    rows: [
+      {
+        entrustCode: "123644",
+        entrustUnit: "",
+        entruster: "",
+        entrustType: "临时样",
+        sampleCode: "CY01230430001、xxx",
+        judgeResult: "合格",
+        itemB: "1",
+        itemD: "2",
+        itemE: "3",
+        itemF: "2.5",
+        itemG: "3",
+        issueTime: "",
+      },
+    ],
+  },
+  sampleDetail: {
+    columns: [
+      { prop: "rowLabel", label: "检验项目" },
+      { prop: "granularity", label: "粒度0-25mm" },
+      { prop: "item2", label: "检验项目2" },
+      { prop: "item3", label: "检验项目3" },
+      { prop: "item4", label: "检验项目4" },
+      { prop: "item5", label: "检验项目5" },
+      { prop: "item6", label: "检验项目6" },
+      { prop: "item7", label: "检验项目7" },
+      { prop: "inspector", label: "检验人" },
+      { prop: "inspectTeam", label: "检验班组" },
+      { prop: "inspectTime", label: "检验时间" },
+    ],
+    rows: [
+      {
+        rowLabel: "单位",
+        granularity: "",
+        item2: "",
+        item3: "",
+        item4: "",
+        item5: "",
+        item6: "",
+        item7: "",
+        inspector: "",
+        inspectTeam: "",
+        inspectTime: "",
+      },
+      {
+        rowLabel: "原始数据",
+        granularity: "",
+        item2: "",
+        item3: "",
+        item4: "",
+        item5: "",
+        item6: "",
+        item7: "",
+        inspector: "",
+        inspectTeam: "",
+        inspectTime: "",
+      },
+    ],
+  },
+};
+
+const RAW_MATERIAL_REGULAR_DETAIL = {
+  baseInfo: {
+    batchNo: "WHL1I1E123D00173Y01",
+    materialCode: "XXXXXXXX",
+    materialName: "大宗物料",
+    entrustSource: "进厂/自产/上仓",
+    entrustQuantity: "3",
+    samplingPoint: "",
+    reportTime: "2026-05-06 10:30:00",
+  },
+  reportDetail: {
+    fixedColumns: [
+      { prop: "batchNo", label: "批次号" },
+      { prop: "reportEntrustType", label: "报出委托类型" },
+      { prop: "judgeResult", label: "判定结果" },
+    ],
+    groups: [
+      {
+        label: "成分",
+        children: [
+          { prop: "itemB", label: "检验项目B" },
+          { prop: "itemD", label: "检验项目D" },
+          { prop: "itemE", label: "检验项目E" },
+        ],
+      },
+      {
+        label: "粒级",
+        children: [
+          { prop: "itemF", label: "检验项目F" },
+          { prop: "itemG", label: "检验项目G" },
+        ],
+      },
+    ],
+    rows: [
+      { batchNo: "123644", reportEntrustType: "正样，再复样", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+      { batchNo: "123644", reportEntrustType: "复检样", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+    ],
+    standardRow: { batchNo: "123644", reportEntrustType: "", judgeResult: "", itemB: "1<=x<=3", itemD: "1<=x<=3", itemE: "1<=x<=3", itemF: "1<=x<=3", itemG: "1<=x<=3" },
+  },
+  entrustDetail: {
+    fixedColumns: [
+      { prop: "entrustCode", label: "委托编码" },
+      { prop: "entrustType", label: "委托类型" },
+      { prop: "sampleCode", label: "样品编码" },
+      { prop: "judgeResult", label: "判定结果" },
+    ],
+    groups: [
+      {
+        label: "检验项目",
+        children: [
+          { prop: "itemB", label: "检验项目B" },
+          { prop: "itemD", label: "检验项目D" },
+          { prop: "itemE", label: "检验项目E" },
+          { prop: "itemF", label: "检验项目F" },
+          { prop: "itemG", label: "检验项目G" },
+        ],
+      },
+    ],
+    rows: [
+      { entrustCode: "CY01230430001", entrustType: "正样", sampleCode: "CY01230430001", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+      { entrustCode: "CY01230430002", entrustType: "复检样", sampleCode: "CY01230430002", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+      { entrustCode: "CY01230430003", entrustType: "再复样", sampleCode: "CY01230430003", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+    ],
+    standardRow: { entrustCode: "", entrustType: "", sampleCode: "", judgeResult: "", itemB: "1<=x<=3", itemD: "1<=x<=3", itemE: "1<=x<=3", itemF: "1<=x<=3", itemG: "1<=x<=3" },
+  },
+  compareDetail: {
+    fixedColumns: [
+      { prop: "entrustCode", label: "委托编码" },
+      { prop: "sampleType", label: "小样类型" },
+      { prop: "sampleCode", label: "样品编码" },
+      { prop: "judgeResult", label: "判定结果" },
+    ],
+    groups: [
+      {
+        label: "检验项目",
+        children: [
+          { prop: "itemB", label: "检验项目B" },
+          { prop: "itemD", label: "检验项目D" },
+          { prop: "itemE", label: "检验项目E" },
+          { prop: "itemF", label: "检验项目F" },
+          { prop: "itemG", label: "检验项目G" },
+        ],
+      },
+    ],
+    rows: [
+      { entrustCode: "CY01230430001", sampleType: "正样", sampleCode: "CY01230430001", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+      { entrustCode: "CY01230430002", sampleType: "复检样", sampleCode: "CY01230430002", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+      { entrustCode: "CY01230430003", sampleType: "再复样", sampleCode: "CY01230430003", judgeResult: "合格", itemB: "1", itemD: "2", itemE: "3", itemF: "2.5", itemG: "3" },
+    ],
+    deviationRow: { entrustCode: "", sampleType: "偏差值", sampleCode: "", judgeResult: "", itemB: "0", itemD: "0", itemE: "0", itemF: "0.1", itemG: "0" },
+  },
+  sampleDetail: {
+    columns: [
+      { prop: "rowLabel", label: "检验项目" },
+      { prop: "granularity", label: "粒度0-25mm" },
+      { prop: "item2", label: "检验项目2" },
+      { prop: "item3", label: "检验项目3" },
+      { prop: "item4", label: "检验项目4" },
+      { prop: "item5", label: "检验项目5" },
+      { prop: "item6", label: "检验项目6" },
+      { prop: "item7", label: "检验项目7" },
+      { prop: "inspector", label: "检验人" },
+      { prop: "inspectTeam", label: "检验班组" },
+      { prop: "inspectTime", label: "检验时间" },
+    ],
+    rows: [
+      { rowLabel: "单位", granularity: "%", item2: "%", item3: "%", item4: "%", item5: "%", item6: "%", item7: "%", inspector: "-", inspectTeam: "-", inspectTime: "-" },
+      { rowLabel: "原始数据", granularity: "0.5", item2: "0.8", item3: "1.2", item4: "0.3", item5: "0.1", item6: "0.05", item7: "0.02", inspector: "张三", inspectTeam: "甲班", inspectTime: "2026-05-06 10:30" },
+      { rowLabel: "一次复检原始数据", granularity: "0.5", item2: "0.8", item3: "1.2", item4: "0.3", item5: "0.1", item6: "0.05", item7: "0.02", inspector: "李四", inspectTeam: "甲班", inspectTime: "2026-05-06 11:00" },
+      { rowLabel: "二次复检原始数据", granularity: "0.5", item2: "0.8", item3: "1.2", item4: "0.3", item5: "0.1", item6: "0.05", item7: "0.02", inspector: "王五", inspectTeam: "乙班", inspectTime: "2026-05-06 11:30" },
+      { rowLabel: "审核通过数据", granularity: "0.5", item2: "0.8", item3: "1.2", item4: "0.3", item5: "0.1", item6: "0.05", item7: "0.02", inspector: "赵六", inspectTeam: "丙班", inspectTime: "2026-05-06 12:00" },
+    ],
+  },
+};
+
 const ROW_STORE = [];
-for (let i = 0; i < 50; i++) {
+ROW_STORE.push({ ...RAW_MATERIAL_REGULAR_ROW });
+ROW_STORE.push({ ...RAW_MATERIAL_TEMPORARY_ROW });
+
+for (let i = 1; i < 50; i++) {
   const materialType = randomElement([
     MaterialTypeEnum.RAW_MATERIAL,
     MaterialTypeEnum.MIDDLE_PRODUCT,
     MaterialTypeEnum.BY_PRODUCT,
     MaterialTypeEnum.AUXILIARY_MATERIAL,
+    MaterialTypeEnum.SPARE_PARTS,
+    MaterialTypeEnum.IRON_SAMPLE,
+    MaterialTypeEnum.STEEL_SAMPLE,
+    MaterialTypeEnum.STEEL_MATERIAL,
   ]);
-  const row = buildRow(materialType, i);
+  let row;
+  if (materialType === MaterialTypeEnum.SPARE_PARTS) {
+    row = buildSparePartRow(i);
+  } else if (materialType === MaterialTypeEnum.IRON_SAMPLE) {
+    row = buildIronSampleRow(i);
+  } else if (materialType === MaterialTypeEnum.STEEL_SAMPLE) {
+    row = buildSteelSampleRow(i);
+  } else if (materialType === MaterialTypeEnum.STEEL_MATERIAL) {
+    row = buildSteelMaterialRow(i);
+  } else {
+    row = buildRow(materialType, i);
+  }
   const componentValues = buildComponentValues();
   ROW_STORE.push({ ...row, ...componentValues });
+}
+
+for (let i = 50; i < 65; i++) {
+  const spareRows = [
+    buildIronSampleRow(i),
+    buildSteelSampleRow(i),
+    buildSteelMaterialRow(i),
+  ];
+  spareRows.forEach((row) => {
+    ROW_STORE.push({ ...row, ...buildComponentValues() });
+  });
 }
 
 function includesText(value, keyword) {
   if (!keyword) return true;
   return String(value ?? "").includes(String(keyword));
+}
+
+function matchesSelected(value, selected) {
+  if (!Array.isArray(selected) || !selected.length) return true;
+  return selected.includes(value);
+}
+
+function matchesMaterialName(row, materialName) {
+  if (!materialName) return true;
+  return includesText(row.materialName, materialName);
 }
 
 function paginateRows(list, current = 1, size = 15) {
@@ -162,11 +595,20 @@ function filterRows(payload = {}) {
     if (payload.materialType && row.materialType !== payload.materialType) return false;
     if (!includesText(row.entrustCode, payload.entrustCode)) return false;
     if (!includesText(row.batchNo, payload.batchNo)) return false;
-    if (!includesText(row.materialName, payload.materialName)) return false;
+    if (!matchesMaterialName(row, payload.materialName)) return false;
     if (payload.materialOwner && row.materialOwner !== payload.materialOwner) return false;
     if (payload.inspectResult && row.inspectResult !== payload.inspectResult) return false;
     if (!includesText(row.sampleName, payload.sampleName)) return false;
     if (!includesText(row.heatNumber, payload.heatNumber)) return false;
+    if (!includesText(row.tankNo, payload.tankNo)) return false;
+    if (!includesText(row.sampleCode, payload.sampleCode)) return false;
+    if (!includesText(row.billetNo, payload.billetNo)) return false;
+    if (!includesText(row.castingNo, payload.castingNo)) return false;
+    if (!includesText(row.steelCoilNo, payload.steelCoilNo)) return false;
+    if (!includesText(row.samplePreparationCode, payload.samplePreparationCode)) return false;
+    if (!matchesSelected(row.furnaceLine, payload.furnaceLine)) return false;
+    if (!matchesSelected(row.steelGrade, payload.steelGrade)) return false;
+    if (!matchesSelected(row.entrustType, payload.entrustType)) return false;
     if (payload.productionLine && row.productionLine !== payload.productionLine) return false;
     if (payload.inspectDateStart) {
       const rowDate = dayjs(row.inspectTime).format("YYYY-MM-DD");
@@ -232,6 +674,12 @@ const mock = [
       const row = ROW_STORE.find((r) => String(r.id) === String(id));
       if (!row) {
         return createMockResponse(null, "记录不存在");
+      }
+      if (row.materialType === MaterialTypeEnum.RAW_MATERIAL && row.entrustType === "常规委托") {
+        return createMockResponse(RAW_MATERIAL_REGULAR_DETAIL);
+      }
+      if (row.materialType === MaterialTypeEnum.RAW_MATERIAL && row.entrustType === "临时委托") {
+        return createMockResponse(RAW_MATERIAL_TEMPORARY_DETAIL);
       }
       const componentList = COMPONENT_ITEMS.map((item) => ({
         itemName: item.name,
