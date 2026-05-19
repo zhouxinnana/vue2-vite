@@ -40,11 +40,29 @@
             </div>
           </template>
         </vxe-table-column>
+        
+        <vxe-table-column
+          field="fixedA07-01"
+          title="试验机编号"
+          width="150"
+          fixed="left"
+          align="center"
+          header-align="center"
+        >
+          <template #default="{ row }">
+            <el-input
+              :value="machineCodeValue"
+              placeholder="请输入"
+              clearable
+              @input="handleMachineCodeInput"
+            />
+          </template>
+        </vxe-table-column>
 
         <vxe-table-column
           field="rowLabel"
           title=""
-          width="120"
+          width="150"
           fixed="left"
           align="center"
           header-align="center"
@@ -58,6 +76,7 @@
             </span>
           </template>
         </vxe-table-column>
+
 
         <template v-for="column in flatColumns">
           <vxe-table-column
@@ -74,8 +93,22 @@
                 {{ getStandardDisplayValue(row, column) }}
               </span>
               <div v-else-if="isEditable(row, column)" class="cell-editor">
+                <el-select
+                  v-if="isPassFailResult(row)"
+                  :value="row[column.field]"
+                  class="cell-editor__control"
+                  placeholder="请选择"
+                  @input="handleCellInput(row, column, $event)"
+                >
+                  <el-option
+                    v-for="option in passFailOptions"
+                    :key="option.value"
+                    :label="option.label"
+                    :value="option.value"
+                  />
+                </el-select>
                 <el-input-number
-                  v-if="isNumberInput(column)"
+                  v-else-if="isNumberInput(column)"
                   :value="row[column.field]"
                   :controls="false"
                   class="cell-editor__control"
@@ -148,9 +181,23 @@
                   <span v-if="row.rowKey === 'standard'" class="cell-text">
                     {{ getStandardDisplayValue(row, column) }}
                   </span>
-                   <div v-else-if="isEditable(row, column)" class="cell-editor">
-                    <el-input-number
-                       v-if="isNumberInput(column)"
+<div v-else-if="isEditable(row, column)" class="cell-editor">
+                     <el-select
+                       v-if="isPassFailResult(row)"
+                       :value="row[column.field]"
+                       class="cell-editor__control"
+                       placeholder="请选择"
+                       @input="handleCellInput(row, column, $event)"
+                     >
+                       <el-option
+                         v-for="option in passFailOptions"
+                         :key="option.value"
+                         :label="option.label"
+                         :value="option.value"
+                       />
+                     </el-select>
+                     <el-input-number
+                       v-else-if="isNumberInput(column)"
                        :value="row[column.field]"
                        :controls="false"
                        class="cell-editor__control"
@@ -245,7 +292,7 @@
 </template>
 
 <script>
-import { transformSubInspectionWorkRow } from "./SubInspectionWorkData";
+import { transformSubInspectionWorkRow, buildInitialResultValues } from "./SubInspectionWorkData";
 import { uploadInspectionWorkFileApi } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
 export default {
@@ -281,8 +328,19 @@ export default {
         0: '<',
         1: '≤',
         2: '='
-      }
+      },
+      passFailOptions: [
+        { label: "合格", value: "1" },
+        { label: "不合格", value: "0" },
+      ],
+      isBendTest: false,
     };
+  },
+  computed: {
+    machineCodeValue() {
+      const resultRow = this.tableData.find((item) => item.rowKey === "result");
+      return resultRow?.["fixedA07-01"] ?? "";
+    },
   },
   watch: {
     data: {
@@ -294,6 +352,12 @@ export default {
         this.flatColumns = transformed.flatColumns;
         this.groupColumns = transformed.groupColumns;
         this.sampleTitle = transformed.sampleTitle;
+        this.isBendTest = transformed.isBendTest || false;
+
+        const initValues = buildInitialResultValues(value);
+        if (Object.keys(initValues).length > 0) {
+          this.$emit('init-data', { rowId: this.rowId, values: initValues });
+        }
       },
     },
   },
@@ -306,10 +370,28 @@ export default {
         resultValue: value,
       });
     },
+    handleMachineCodeInput(value) {
+      const resultRow = this.tableData.find((item) => item.rowKey === "result");
+      if (resultRow) {
+        resultRow["fixedA07-01"] = value;
+      }
+
+      this.$emit("data-change", {
+        rowId: this.rowId,
+        projectCode: "fixedA07-01",
+        resultValue: value,
+      });
+    },
     spanMethod({ rowIndex, row, column }) {
       if (column.field === 'sampleInfo') {
         if (rowIndex === 0) {
           return { rowspan: 4, colspan: 1 };
+        }
+        return { rowspan: 0, colspan: 0 };
+      }
+      if (column.field === "fixedA07-01") {
+        if (rowIndex === 0) {
+          return { rowspan: this.tableData.length, colspan: 1 };
         }
         return { rowspan: 0, colspan: 0 };
       }
@@ -318,7 +400,11 @@ export default {
     isEditable(row, column) {
       if (!column || !column.editable) return false;
       if (column.isCalculated) return false;
+      if (this.isPassFailResult(row)) return true;
       return row.rowKey === "result";
+    },
+    isPassFailResult(row) {
+      return row.rowKey === "result" && row.isPassFail === true;
     },
     getCellValue(row, column) {
       const value = row[column.field];

@@ -1,6 +1,6 @@
 export const formData = [
   {
-    fieldEnName: "entrustCode",
+    fieldEnName: "entrustedCode",
     fieldName: "委托编码",
     isHide: false,
     type: "input",
@@ -47,7 +47,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "entrustCode",
+    fieldEnName: "entrustedCode",
     fieldName: "委托编码",
     columnWidth: 150,
     align: "center",
@@ -79,7 +79,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "productionLine",
+    fieldEnName: "productionLineName",
     fieldName: "产线",
     columnWidth: 120,
     align: "center",
@@ -87,7 +87,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "thickness",
+    fieldEnName: "thick",
     fieldName: "厚度mm",
     columnWidth: 100,
     align: "center",
@@ -95,7 +95,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "testCode",
+    fieldEnName: "sampleCode",
     fieldName: "试验编码",
     columnWidth: 150,
     align: "center",
@@ -111,7 +111,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "retentionFlag",
+    fieldEnName: "inspectionSubmitTime",
     fieldName: "检验完成时间",
     columnWidth: 120,
     align: "center",
@@ -119,15 +119,7 @@ export const TableColumn = [
     isHide: false,
   },
   {
-    fieldEnName: "testStatus",
-    fieldName: "审核类型",
-    columnWidth: 170,
-    align: "center",
-    showOverflowTooltip: true,
-    isHide: false,
-  },
-  {
-    fieldEnName: "testResult",
+    fieldEnName: "makeupSubmitName",
     fieldName: "检验人",
     columnWidth: 180,
     align: "center",

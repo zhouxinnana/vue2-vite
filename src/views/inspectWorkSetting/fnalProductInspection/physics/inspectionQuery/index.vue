@@ -1,91 +1,92 @@
 <template>
   <div class="inspection-query-page">
-    <imc-main-container>
-      <ImcUnderlineTabs
-        v-model="rollingType"
-        :options="rollingTabs"
-        direction="horizontal"
-        size="default"
-        class="rolling-filter"
-        @change="handleRollingTypeChange"
-      />
+    <div v-if="pageMode === 'list'" class="inspection-query-page__list">
+      <imc-main-container>
+        <ImcUnderlineTabs
+          v-model="rollingType"
+          :options="rollingTabs"
+          direction="horizontal"
+          size="default"
+          class="rolling-filter"
+          @change="handleRollingTypeChange"
+        />
 
-      <div class="query-layout">
-        <aside class="left-panel">
-          <el-button-group class="shift-filter" aria-label="班别切换">
-            <el-button
-              v-for="item in shiftTabs"
-              :key="item.value"
-              size="small"
-              class="shift-button"
-              :style="{ width: '60px' }"
-              :type="query.shiftType === item.value ? 'primary' : 'default'"
-              @click="handleShiftTypeChange(item.value)"
+        <div class="query-layout">
+          <aside class="left-panel">
+            <el-button-group class="shift-filter" aria-label="班别切换">
+              <el-button
+                v-for="item in shiftTabs"
+                :key="item.value"
+                size="small"
+                class="shift-button"
+                :style="{ width: '60px' }"
+                :type="query.shiftType === item.value ? 'primary' : 'default'"
+                @click="handleShiftTypeChange(item.value)"
+              >
+                {{ item.label }}
+              </el-button>
+            </el-button-group>
+
+            <ImcUnderlineTabs
+              v-model="experimentProject"
+              class="left-tabs"
+              :options="experimentProjectTabs"
+              direction="vertical"
+              indicator-position="left"
+              size="default"
+              @change="handleProjectChange"
             >
-              {{ item.label }}
-            </el-button>
-          </el-button-group>
+              <template #suffix="{ item }">
+                <span class="project-count">({{ item.count || 0 }})</span>
+              </template>
+            </ImcUnderlineTabs>
+          </aside>
 
-          <ImcUnderlineTabs
-            v-model="experimentProject"
-            class="left-tabs"
-            :options="experimentProjectTabs"
-            direction="vertical"
-            indicator-position="left"
-            size="default"
-            @change="handleProjectChange"
-          >
-            <template #suffix="{ item }">
-              <span class="project-count">({{ item.count || 0 }})</span>
-            </template>
-          </ImcUnderlineTabs>
-        </aside>
-
-        <section class="right-content">
-          <customSearchForm
-            v-model="query"
-            class="search-form"
-            :columns="queryColumns"
-            @search="handleSearch"
-            @reset="handleReset"
-          />
-
-          <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
-            <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
-              {{ item.label }}
-            </el-radio>
-          </el-radio-group>
-
-          <imc-table class="result-table" :data="tableData" border row-key="id" useIndex height="auto">
-            <TableColumnItem
-              v-for="item in resultTableColumns"
-              :key="item.fieldEnName"
-              :column="item"
-              :dict="dict"
+          <section class="right-content">
+            <customSearchForm
+              v-model="query"
+              class="search-form"
+              :columns="queryColumns"
+              @search="handleSearch"
+              @reset="handleReset"
             />
 
-            <el-table-column label="操作" width="110" align="center" fixed="right">
-              <template #default="{ row }">
-                <el-button type="text" size="small" @click.stop="handleViewDetail(row)">
-                  查看详情
-                </el-button>
-              </template>
-            </el-table-column>
-          </imc-table>
+            <el-radio-group v-model="entrustedType" class="sample-type" @change="handleEntrustedTypeChange">
+              <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
+                {{ item.label }}
+              </el-radio>
+            </el-radio-group>
 
-          <div class="pagination-wrapper">
-            <imc-pagination :page-sizes="[15, 20, 50, 100]" />
-          </div>
-        </section>
-      </div>
-    </imc-main-container>
+            <imc-table class="result-table" :data="tableData" border row-key="id" useIndex height="auto">
+              <TableColumnItem
+                v-for="item in resultTableColumns"
+                :key="item.fieldEnName"
+                :column="item"
+                :dict="dict"
+              />
 
-    <ResultDetailDialog
-      :visible.sync="detailVisible"
-      :title="detailTitle"
-      :row="detailRow"
+              <el-table-column label="操作" width="110" align="center" fixed="right">
+                <template #default="{ row }">
+                  <el-button type="text" size="small" @click.stop="handleViewDetail(row)">
+                    查看详情
+                  </el-button>
+                </template>
+              </el-table-column>
+            </imc-table>
+
+            <div class="pagination-wrapper">
+              <imc-pagination :page-sizes="[15, 20, 50, 100]" />
+            </div>
+          </section>
+        </div>
+      </imc-main-container>
+    </div>
+
+    <QueryDetailPage
+      v-else
+      :row="detailPageRow"
       :roll-type="rollingType"
-      @closed="handleDetailClosed"
+      @back="handleDetailBack"
     />
   </div>
 </template>
@@ -97,7 +98,7 @@ import { dict } from "@/utils/constants";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import TableColumnItem from "./TableColumnItem.vue";
-import ResultDetailDialog from "./ResultDetailDialog.vue";
+import QueryDetailPage from "./QueryDetailPage.vue";
 import {
   createDefaultQuery,
   inspectionTypeTabs,
@@ -157,7 +158,7 @@ export default {
     customSearchForm,
     ImcUnderlineTabs,
     TableColumnItem,
-    ResultDetailDialog,
+    QueryDetailPage,
   },
   data() {
     return {
@@ -171,9 +172,8 @@ export default {
       rollingType: RollingTypeEnum.HOT_ROLLING,
       entrustedType: InspectionTypeEnum.RAW_FUEL_AUXILIARY,
       experimentProject: "",
-      detailVisible: false,
-      detailTitle: "结果详情",
-      detailRow: null,
+      detailPageRow: null,
+      pageMode: "list",
       tableRequestToken: 0,
       skipActivatedRefresh: true,
     };
@@ -296,15 +296,12 @@ export default {
       this.refreshContext({ refreshCount: false });
     },
     handleViewDetail(row) {
-      const rowCopy = cloneRow(row);
-      this.detailRow = rowCopy;
-      this.detailTitle = rowCopy?.experimentProjectName
-        ? `结果详情 - ${rowCopy.experimentProjectName}`
-        : "结果详情";
-      this.detailVisible = true;
+      this.detailPageRow = cloneRow(row);
+      this.pageMode = "detail";
     },
-    handleDetailClosed() {
-      this.detailRow = null;
+    handleDetailBack() {
+      this.pageMode = "list";
+      this.detailPageRow = null;
     },
   },
   mounted() {

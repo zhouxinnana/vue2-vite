@@ -81,14 +81,6 @@ export function postPhysicsInspectionWorkSubmitApi(params = {}) {
 }
 
 /**
- * 检验作业 - 子表查询
- */
-export function getPhysicsInspectionWorkSubListApi(params = {}) {
-  const { makeupId, rollType } = params;
-  return http.post(buildHeatRollInspectionWorkPath(`/subList/${makeupId}/${rollType}`));
-}
-
-/**
  * 检验作业 - 文件上传
  */
 export function uploadInspectionWorkFileApi(file) {
@@ -107,6 +99,5 @@ export default {
   postPhysicsInspectionWorkRetentionSampleApi,
   postPhysicsInspectionWorkBatchReturnApi,
   postPhysicsInspectionWorkSubmitApi,
-  getPhysicsInspectionWorkSubListApi,
   uploadInspectionWorkFileApi,
 };

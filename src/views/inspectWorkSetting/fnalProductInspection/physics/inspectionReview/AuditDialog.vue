@@ -1,6 +1,6 @@
 <template>
   <imc-dialog width="620px" :title="title" :visible.sync="dialogVisible">
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="130px" size="small">
+    <el-form ref="form" :model="form" :rules="rules" label-width="130px" size="small">
       <el-form-item label="审核结果" prop="auditResult">
         <el-select v-model="form.auditResult" placeholder="请选择" style="width: 100%">
           <el-option :label="auditApprove" value="approve" />
@@ -96,9 +96,9 @@ export default {
     confirmText() {
       const count = this.data.length;
       if (this.form.auditResult === "reject") {
-        return `确认已选中的${count}条数据是否批量审核不通过？`;
+        return `确认已选择的 ${count} 条数据是否批量审核不通过`;
       }
-      return `确认已选中的${count}条数据是否批量审核通过？`;
+      return `确认已选择的 ${count} 条数据是否批量审核通过`;
     },
   },
   methods: {
@@ -108,11 +108,11 @@ export default {
         auditRejectReason: "",
       };
       this.$nextTick(() => {
-        this.$refs.formRef?.resetFields();
+        this.$refs.form?.resetFields();
       });
     },
     async doSave() {
-      await this.$refs.formRef.validate();
+      await this.$refs.form.validate();
 
       const idList = this.data.map((item) => item.id);
 
@@ -150,9 +150,6 @@ export default {
 <style scoped lang="scss">
 .confirm-warning {
   padding: 12px;
-  /* background-color: #fef0f0;
-  border: 1px solid #fde2e2;
-  border-radius: 4px; */
   color: #f56c6c;
   font-size: 14px;
   line-height: 1.5;

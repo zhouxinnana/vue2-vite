@@ -1,6 +1,7 @@
 <template>
   <div ref="parentBoxRef" class="inspection-review-page">
-    <imc-main-container>
+    <div v-if="pageMode === 'list'" class="inspection-review-page__list">
+      <imc-main-container>
       <ImcUnderlineTabs
         v-model="rollingType"
         :options="rollingTabs"
@@ -67,16 +68,25 @@
           <div class="pagination-wrapper">
             <imc-pagination :page-sizes="[15, 20, 50, 100]" />
           </div>
-        </div>
+      </div>
       </div>
     </imc-main-container>
 
-    <AuditDialog
-      :visible.sync="auditVisible"
-      :title="auditTitle"
-      :data="selectedRows"
+      <AuditDialog
+        :visible.sync="auditVisible"
+        :title="auditTitle"
+        :data="selectedRows"
+        :roll-type="rollingType"
+        @success="handleAuditSuccess"
+      />
+    </div>
+
+    <SingleReviewPage
+      v-else
+      :row="singleReviewRow"
       :roll-type="rollingType"
-      @success="handleAuditSuccess"
+      @back="handleSingleReviewBack"
+      @success="handleSingleReviewSuccess"
     />
   </div>
 </template>
@@ -88,6 +98,7 @@ import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import ImcUnderlineTabs from "@/components/imc/UnderlineTabs.vue";
 import TableColumnItem from "./TableColumnItem.vue";
 import AuditDialog from "./AuditDialog.vue";
+import SingleReviewPage from "./SingleReviewPage.vue";
 import { dict } from "@/utils/constants";
 import { InspectionTypeEnum, RollingTypeEnum } from "@/constants/finalProductInspection";
 import { formData as reviewFormData, TableColumn as reviewTableColumn } from "./data";
@@ -136,6 +147,10 @@ function normalizeRow(row) {
 
 function normalizeRows(rows) {
   return Array.isArray(rows) ? rows.map((row) => normalizeRow(row)) : [];
+}
+
+function cloneRow(row) {
+  return row ? JSON.parse(JSON.stringify(row)) : null;
 }
 
 function normalizeProjectTabs(rows) {
@@ -196,6 +211,7 @@ export default {
     ImcUnderlineTabs,
     TableColumnItem,
     AuditDialog,
+    SingleReviewPage,
   },
   data() {
     return {
@@ -210,6 +226,8 @@ export default {
       currentProject: "",
       auditVisible: false,
       auditTitle: reviewMessage.auditTitle,
+      pageMode: "list",
+      singleReviewRow: null,
       tableRequestToken: 0,
     };
   },
@@ -323,8 +341,22 @@ export default {
       this.pageNum = 1;
       this.refreshTable({ refreshCount: false });
     },
-    handleSingleReview() {
-      this.$message.info(reviewMessage.singleReviewTip);
+    handleSingleReviewBack() {
+      this.pageMode = "list";
+      this.singleReviewRow = null;
+      this.$nextTick(() => {
+        if (this.useSelection) {
+          this.$syncSelection();
+        }
+      });
+    },
+    handleSingleReviewSuccess() {
+      this.pageMode = "list";
+      this.singleReviewRow = null;
+      this.$nextTick(() => {
+        this.resetSelection([]);
+        this.refreshTable({ refreshCount: false });
+      });
     },
     handleBatchReview() {
       if (!this.selectedRows.length) {
@@ -341,12 +373,22 @@ export default {
     handleAuditClose() {
       this.auditVisible = false;
     },
+    handleSingleReview(row) {
+      this.resetSelection([]);
+      this.auditVisible = false;
+      this.singleReviewRow = cloneRow(row);
+      this.pageMode = "single";
+    },
   },
   mounted() {
-    this.refreshTable();
+    if (this.pageMode === "list") {
+      this.refreshTable();
+    }
   },
   activated() {
-    this.refreshTable();
+    if (this.pageMode === "list") {
+      this.refreshTable();
+    }
   },
 };
 </script>

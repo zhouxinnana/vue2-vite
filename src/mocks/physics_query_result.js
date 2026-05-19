@@ -53,6 +53,37 @@ const SAMPLE_THICKNESSES = [
 ];
 const NOTCH_TYPES = [NotchTypeEnum.V_TYPE, NotchTypeEnum.U_TYPE, NotchTypeEnum.NONE];
 
+const INSPECTOR_OPTIONS = ["张三", "李四", "王五", "赵六"];
+
+const SUB_PROJECT_OPTIONS = {
+  "1": [
+    { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度", valueType: 0 },
+    { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度", valueType: 0 },
+    { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值", valueType: 0 },
+    { projectCode: "fixedA04-01", projectName: "断裂点力值", parentProjectName: "断裂点力值", valueType: 0 },
+    { projectCode: "fixedA05-01", projectName: "标距", parentProjectName: "标距", valueType: 0 },
+    { projectCode: "fixedA06-01", projectName: "断后标距", parentProjectName: "断后标距", valueType: 0 },
+    { projectCode: "fixedA07-01", projectName: "试验机编号", parentProjectName: "试验机编号", valueType: 1, defaultText: "SL30TX" },
+    { projectCode: "fixedA08-01", projectName: "宽度_值1", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA08-02", projectName: "宽度_值2", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA08-03", projectName: "宽度_值3", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "fixedA08-04", projectName: "宽度_均值", parentProjectName: "宽度", valueType: 0 },
+    { projectCode: "A01-01", projectName: "屈服强度", parentProjectName: "屈服强度", valueType: 4, rangeType: 2, lowOpsValue: 200, lowOpsType: 1, upOpsValue: 500, upOpsType: 1 },
+    { projectCode: "A02-01", projectName: "抗拉强度", parentProjectName: "抗拉强度", valueType: 4, rangeType: 2, lowOpsValue: 300, lowOpsType: 1, upOpsValue: 800, upOpsType: 1 },
+    { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率", valueType: 4, rangeType: 2, lowOpsValue: 20, lowOpsType: 1, upOpsValue: 50, upOpsType: 1 },
+  ],
+  "2": [
+    { projectCode: "fixedB01-01", projectName: "弯曲类型", parentProjectName: "弯曲试验", valueType: 2, passOptions: JSON.stringify([{ name: "三点弯曲", typeCode: "bending_type", value: "1" }, { name: "四点弯曲", typeCode: "bending_type", value: "2" }, { name: "侧弯", typeCode: "bending_type", value: "3" }, { name: "背弯", typeCode: "bending_type", value: "4" }]) },
+    { projectCode: "fixedB01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验", valueType: 4, rangeType: 2, lowOpsValue: 180, lowOpsType: 1, upOpsValue: 180, upOpsType: 1 },
+    { projectCode: "fixedB01-03", projectName: "弯心直径", parentProjectName: "弯曲试验", valueType: 1, defaultText: "2a" },
+    { projectCode: "fixedB01-04", projectName: "试样宽度", parentProjectName: "弯曲试验", valueType: 0 },
+  ],
+  "3": [
+    { projectCode: "fixedC01-01", projectName: "冲击吸收能量", parentProjectName: "冲击试验", valueType: 4, rangeType: 2, lowOpsValue: 47, lowOpsType: 1, upOpsValue: 1000, upOpsType: 1 },
+    { projectCode: "fixedC01-02", projectName: "冲击温度", parentProjectName: "冲击试验", valueType: 0 },
+  ],
+};
+
 function createMockResponse(data = {}, message = "success") {
   return {
     code: "200",
@@ -108,52 +139,79 @@ function makeDateTime(offsetDays, hour, minute, second = 0) {
   return BASE_TIME.add(offsetDays, "day").hour(hour).minute(minute).second(second).format("YYYY-MM-DD HH:mm:ss");
 }
 
-function buildProjectList(row, projectMeta, rowIndex) {
-  const subNames = ["主项", "复核", "备注"];
-  return subNames.map((suffix, index) => {
-    const qualified = (rowIndex + index) % 2 === 0 ? DetermineResultEnum.QUALIFIED : DetermineResultEnum.UNQUALIFIED;
-    const originInspectionResult = qualified === DetermineResultEnum.QUALIFIED ? "原始合格" : "原始不合格";
-    const modifyInspectionResult = qualified === DetermineResultEnum.QUALIFIED ? "最终合格" : "最终不合格";
-    return {
-      id: Number(`${row.id}${index + 1}`),
-      entrustId: row.entrustId,
-      sampleId: row.id,
-      resultId: Number(`${row.id}${index + 3}`),
-      standardId: `${projectMeta.value}-STD-${index + 1}`,
-      projectId: `${projectMeta.value}-P-${index + 1}`,
-      projectCode: `${projectMeta.value}-${String(index + 1).padStart(2, "0")}`,
-      parentProjectName: projectMeta.label,
-      projectName: `${projectMeta.label}${suffix}`,
-      roundDigits: 2,
-      roundRule: 1,
-      valueType: 1,
-      passOptions: "",
-      checkedOptions: "",
-      rangeType: 0,
-      lowOpValue: 0,
-      lowOpType: 1,
-      upOpValue: 100,
-      upOpType: 1,
-      qualified,
-      valueNum: Number((rowIndex + index + 1.23).toFixed(2)),
-      valueText: `${projectMeta.label}-${suffix}-${index + 1}`,
-      upOpOptionKey: "",
-      lowOpOptionKey: "",
-      giveResult: 1,
-      originInspectionResult,
-      modifyInspectionResult,
-      inspectionTime: makeDateTime(rowIndex, 10 + index, (rowIndex * 7 + index * 13) % 60),
-      inspectionId: `inspector-${row.id}-${index + 1}`,
-      inspectionName: `检验员${(rowIndex + index) % 4 + 1}`,
-      modifyRule: "四舍五入",
-      orderNum: index + 1,
-      projectFlag: index === 0 ? 2 : index === 1 ? 3 : 1,
-      projectLTPFlag: rowIndex + index + 1,
-      makeupId: row.makeupId,
-      makeupCode: row.makeupCode,
-      remark: index === 2 ? "辅助说明" : "",
-    };
-  });
+function makeDate(day, hour = 8, minute = 0) {
+  return `2026-05-${String(day).padStart(2, "0")} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}:00`;
+}
+
+function buildProjectListItem(experimentProject, recordId, index, itemIndex) {
+  const projectOptions = SUB_PROJECT_OPTIONS[String(experimentProject)] || [];
+  const projectIndex = (index + itemIndex) % projectOptions.length;
+  const project = projectOptions[projectIndex];
+  if (!project) return null;
+
+  const valueType = project.valueType || 0;
+  let valueNum = null;
+  let valueText = null;
+  let passOptions = null;
+
+  if (valueType === 0) {
+    valueNum = Number((Math.random() * 50 + 10).toFixed(2));
+  } else if (valueType === 1) {
+    valueText = project.defaultText || "";
+  } else if (valueType === 2 || valueType === 3) {
+    passOptions = project.passOptions || null;
+  }
+
+  return {
+    id: recordId * 100 + itemIndex + 1,
+    entrustedId: recordId,
+    sampleId: recordId,
+    resultId: recordId,
+    standardId: `STD-${experimentProject}-${itemIndex}`,
+    projectId: `PROJ-${experimentProject}-${itemIndex}`,
+    projectCode: project.projectCode,
+    parentProjectName: project.parentProjectName,
+    projectName: project.projectName,
+    roundDigits: 2,
+    roundRule: 1,
+    valueType,
+    passOptions,
+    checkedOptions: "",
+    rangeType: project.rangeType || null,
+    lowOpsValue: project.lowOpsValue || null,
+    lowOpsType: project.lowOpsType || null,
+    upOpsValue: project.upOpsValue || null,
+    upOpsType: project.upOpsType || null,
+    qualified: index % 2,
+    valueNum,
+    valueText,
+    upOpsOptionKey: "",
+    lowOpsOptionKey: "",
+    giveResult: 1,
+    originInspectionResult: valueNum ? String(valueNum.toFixed(2)) : valueText,
+    modifyInspectionResult: valueNum ? String((valueNum * (0.95 + Math.random() * 0.1)).toFixed(2)) : valueText,
+    inspectionTime: makeDate(18, 10, 30),
+    inspectionId: `USER-${recordId}`,
+    inspectionName: INSPECTOR_OPTIONS[index % INSPECTOR_OPTIONS.length],
+    modifyRule: "",
+    orderNum: itemIndex + 1,
+    projectFlag: 2,
+    projectldFlag: 0,
+    makeupId: recordId,
+    makeupCode: `MK2026${String(recordId).padStart(4, "0")}`,
+    remark: "",
+  };
+}
+
+function buildProjectList(experimentProject, recordId, index) {
+  const result = [];
+  for (let i = 0; i < 3; i++) {
+    const projectItem = buildProjectListItem(experimentProject, recordId, index, i);
+    if (projectItem) {
+      result.push(projectItem);
+    }
+  }
+  return result;
 }
 
 function buildHistoryList(row) {
@@ -295,7 +353,7 @@ function buildRow(projectMeta, rollType, inspectType, variant, rowIndex) {
     seedIndex: rowIndex,
   };
 
-  row.projectList = buildProjectList(row, projectMeta, rowIndex);
+  row.projectList = buildProjectList(projectMeta.value, row.id, rowIndex);
   row.historyList = buildHistoryList(row);
   row.fileList = buildAttachments(row);
   return row;

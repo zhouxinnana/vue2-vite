@@ -55,10 +55,13 @@ export default {
       if (this.hasChildren) return undefined;
       return (row) => {
         const value = row ? row[this.column.fieldEnName] : "";
-        if (this.column.options) {
-          return this.dict.getLabel(this.column.options, value);
+        if (value === undefined || value === null || value === "") {
+          return "";
         }
-        return value ?? "";
+        if (this.column.options) {
+          return this.dict.getLabel(this.column.options, String(value));
+        }
+        return value;
       };
     },
   },

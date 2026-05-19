@@ -92,7 +92,7 @@
           <section class="sub-inspection-work-section">
 
             <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
-              <SubInspectionWork ref="subInspectionWorkRef" :data="currentRow" :inspect-type="inspectType" :row-id="currentRow?.id" @file-change="handleFileChange" @data-change="handleDataChange" />
+              <SubInspectionWork ref="subInspectionWorkRef" :data="currentRow" :inspect-type="inspectType" :row-id="currentRow?.id" @file-change="handleFileChange" @data-change="handleDataChange" @init-data="handleInitData" />
             </div>
 
             <div v-else class="sub-inspection-work-section__empty">
@@ -155,10 +155,10 @@ import RetentionDialog from "./RetentionDialog.vue";
 import SubInspectionWork from "./SubInspectionWork.vue";
 import ImportDialog from "./ImportDialog.vue";
 import PrintDialog from "@/components/print/PrintDialog.vue";
+import { buildInitialResultValues } from "./SubInspectionWorkData";
 import {
   getPhysicsInspectionWorkExperimentProjectCountApi,
   getPhysicsInspectionWorkPageListApi,
-  getPhysicsInspectionWorkSubListApi,
   postPhysicsInspectionWorkSubmitApi,
 } from "@/api/inspectWorkSetting/fnalProductInspection/physics/heatRollInspectionWork";
 
@@ -206,6 +206,7 @@ export default {
       currentRow: null,
       subInspectionLoading: false,
       fileIdsMap: {},
+      subInspectionDraftMap: {},
     };
   },
   computed: {
@@ -270,13 +271,59 @@ export default {
       }
     },
     handleDataChange({ rowId, projectCode, resultValue }) {
-      const currentSubList = this.currentRow?.subVOList;
-      if (currentSubList) {
-        const item = currentSubList.find(i => i.projectCode === projectCode);
-        if (item) {
-          item.resultValue = resultValue;
-        }
-      }
+      if (!this.currentRow || this.getRowKey(this.currentRow.id) !== this.getRowKey(rowId)) return;
+      const currentSubList = this.currentRow.subVOList;
+      if (!currentSubList) return;
+      const nextSubList = currentSubList.map((item) =>
+        item.projectCode === projectCode
+          ? { ...item, resultValue }
+          : item
+      );
+      this.currentRow.subVOList = nextSubList;
+      this.setSubInspectionDraft(rowId, nextSubList);
+    },
+    handleInitData({ rowId, values }) {
+      if (!this.currentRow || this.getRowKey(this.currentRow.id) !== this.getRowKey(rowId)) return;
+
+      const existingDraft = this.getSubInspectionDraft(rowId);
+      if (existingDraft && existingDraft.length) return;
+
+      const currentSubList = this.currentRow.subVOList;
+      if (!currentSubList) return;
+
+      const nextSubList = this.applyResultValuesToSubList(currentSubList, values);
+      this.currentRow.subVOList = nextSubList;
+      this.setSubInspectionDraft(rowId, nextSubList);
+    },
+    applyResultValuesToSubList(subList = [], values = {}) {
+      return this.normalizeSubInspectionList(subList).map((item) => ({
+        ...item,
+        resultValue:
+          values[item.projectCode] !== undefined
+            ? values[item.projectCode]
+            : item.resultValue,
+      }));
+    },
+    getRowKey(rowId) {
+      return String(rowId ?? "");
+    },
+    buildInitializedSubList(row) {
+      const baseSubList = Array.isArray(row.subVOList) ? row.subVOList : EMPTY_SUB_LIST;
+      const values = buildInitialResultValues({
+        ...row,
+        subVOList: baseSubList,
+      });
+      return this.applyResultValuesToSubList(baseSubList, values);
+    },
+    setSubInspectionDraft(rowId, subList = []) {
+      const key = this.getRowKey(rowId);
+      if (!key) return;
+      this.$set(this.subInspectionDraftMap, key, this.normalizeSubInspectionList(subList));
+    },
+    getSubInspectionDraft(rowId) {
+      const key = this.getRowKey(rowId);
+      const draft = this.subInspectionDraftMap[key];
+      return Array.isArray(draft) ? this.normalizeSubInspectionList(draft) : null;
     },
     normalizeSubInspectionList(list = []) {
       return (Array.isArray(list) ? list : []).map((item) => ({ ...item }));
@@ -342,6 +389,7 @@ export default {
       this.clearSelection();
       this.currentRow = null;
       this.subInspectionLoading = false;
+      this.subInspectionDraftMap = {};
 
       if (resetPage) {
         this.pageNum = 1;
@@ -372,11 +420,14 @@ export default {
         return;
       }
 
-      const subList = Array.isArray(row.subVOList) && row.subVOList.length
-        ? row.subVOList
-        : EMPTY_SUB_LIST;
+      const draftSubList = this.getSubInspectionDraft(row.id);
+      const subList = draftSubList || this.buildInitializedSubList(row);
 
       this.currentRow = this.buildSubInspectionRow(row, subList);
+
+      if (!draftSubList) {
+        this.setSubInspectionDraft(row.id, this.currentRow.subVOList);
+      }
     },
     handleEntrustedTypeChange() {
       return this.refreshWorkData({ resetPage: true, refreshCount: false });
@@ -451,10 +502,16 @@ export default {
       return this.normalizeSubInspectionList(subList).map((item, index) => ({
         id: item.id || `sub-${index + 1}`,
         projectCode: item.projectCode || "",
-        originInspectionResult: item.resultValue || "",
+        originInspectionResult: this.sanitizeResultValue(item.resultValue),
         modifyInspectionResult: "",
         qualified: "",
       }));
+    },
+    sanitizeResultValue(value) {
+      if (value === undefined || value === null || String(value).toLowerCase() === "undefined") {
+        return "";
+      }
+      return String(value);
     },
     buildSubmitRowPayload(row, subList = []) {
       return {
@@ -487,12 +544,23 @@ export default {
       );
     },
     async resolveSubInspectionList(row) {
-      if (this.currentRow && this.currentRow.id === row.id && Array.isArray(this.currentRow.subVOList)) {
+      const draftSubList = this.getSubInspectionDraft(row.id);
+      if (draftSubList && draftSubList.length) {
+        return draftSubList;
+      }
+
+      if (
+        this.currentRow &&
+        this.getRowKey(this.currentRow.id) === this.getRowKey(row.id) &&
+        Array.isArray(this.currentRow.subVOList)
+      ) {
         return this.normalizeSubInspectionList(this.currentRow.subVOList);
       }
 
       if (Array.isArray(row.subVOList) && row.subVOList.length) {
-        return this.normalizeSubInspectionList(row.subVOList);
+        const initializedSubList = this.buildInitializedSubList(row);
+        this.setSubInspectionDraft(row.id, initializedSubList);
+        return initializedSubList;
       }
 
       return EMPTY_SUB_LIST;
@@ -518,7 +586,19 @@ export default {
               return this.buildSubmitRowPayload(row, subList);
             }),
           );
-          
+          console.log("🚀 ~ submitRows:", submitRows)
+
+          const hasEmptyResult = submitRows.some((row) =>
+            row.resultList.some((item) => {
+              const v = item.originInspectionResult;
+              return v === "" || v === null || v === undefined || String(v).toLowerCase() === "undefined";
+            }),
+          );
+          if (hasEmptyResult) {
+            this.$message.warning("请填写试验结果后再提交");
+            return;
+          }
+
           return callWithErrorMsg(
             postPhysicsInspectionWorkSubmitApi,
             {
