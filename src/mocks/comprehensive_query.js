@@ -4,9 +4,235 @@ import {
   MaterialTypeEnum,
   InspectResultEnum,
   EntrustTypeEnum,
-  MATERIAL_TREE_SEED,
-  cloneMaterialTree,
+  EntrustSourceEnum,
+  SmallSampleTypeEnum,
 } from "../constants/comprehensiveQuery.js";
+
+const INSPECTION_RESULT_TREE_DATA = [
+  {
+    id: null,
+    code: "BULK_MATERIAL",
+    name: "大宗原料",
+    parentId: null,
+    childrenList: [
+      {
+        id: "2390849190981917696",
+        code: "DZ",
+        name: "大宗物料",
+        parentId: "0",
+        childrenList: [
+          {
+            id: "2390849191342627843",
+            code: "DZ01",
+            name: "原料",
+            parentId: "2390849190981917696",
+            childrenList: [
+              {
+                id: "2390862331233006592",
+                code: "DZ01001",
+                name: "粉矿",
+                parentId: "2390849191342627843",
+                childrenList: [
+                  {
+                    id: "2390863559778229248",
+                    code: "DZ01001001",
+                    name: "国外粗粉",
+                    parentId: "2390862331233006592",
+                    childrenList: [
+                      {
+                        id: "2391374388239889408",
+                        code: "1062623",
+                        name: "PB粉",
+                        parentId: "2390863559778229248",
+                        childrenList: [],
+                      },
+                      {
+                        id: "2391374388239916032",
+                        code: "1062622",
+                        name: "麦克粉",
+                        parentId: "2390863559778229248",
+                        childrenList: [],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: null,
+    code: "INTERMEDIATE_PRODUCT",
+    name: "中间产品",
+    parentId: null,
+    childrenList: [
+      {
+        id: "2390849190981917696",
+        code: "DZ",
+        name: "大宗物料",
+        parentId: "0",
+        childrenList: [
+          {
+            id: "2390849191342627843",
+            code: "DZ01",
+            name: "原料",
+            parentId: "2390849190981917696",
+            childrenList: [
+              {
+                id: "2390862331233006592",
+                code: "DZ01001",
+                name: "粉矿",
+                parentId: "2390849191342627843",
+                childrenList: [
+                  {
+                    id: "2390863559778202624",
+                    code: "DZ01001002",
+                    name: "国外精粉",
+                    parentId: "2390862331233006592",
+                    childrenList: [
+                      {
+                        id: "2391374388239889420",
+                        code: "1062647",
+                        name: "镍矿",
+                        parentId: "2390863559778202624",
+                        childrenList: [],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: null,
+    code: "BY_PRODUCT",
+    name: "副产品",
+    parentId: null,
+    childrenList: null,
+  },
+  {
+    id: null,
+    code: "SPARE_PART",
+    name: "备品备件",
+    parentId: null,
+    childrenList: [
+      {
+        id: "2390849190981917696",
+        code: "DZ",
+        name: "大宗物料",
+        parentId: "0",
+        childrenList: [
+          {
+            id: "2390849191342627843",
+            code: "DZ01",
+            name: "原料",
+            parentId: "2390849190981917696",
+            childrenList: [
+              {
+                id: "2390862331233006592",
+                code: "DZ01001",
+                name: "粉矿",
+                parentId: "2390849191342627843",
+                childrenList: [
+                  {
+                    id: "2390863559778202624",
+                    code: "DZ01001002",
+                    name: "国外精粉",
+                    parentId: "2390862331233006592",
+                    childrenList: [
+                      {
+                        id: "2391374388239889420",
+                        code: "1062647",
+                        name: "镍矿",
+                        parentId: "2390863559778202624",
+                        childrenList: [],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: null,
+    code: "AUXILIARY_REFRACTORY",
+    name: "辅料耐材",
+    parentId: null,
+    childrenList: [
+      {
+        id: "2390849190981917696",
+        code: "DZ",
+        name: "大宗物料",
+        parentId: "0",
+        childrenList: [
+          {
+            id: "2390849191342627843",
+            code: "DZ01",
+            name: "原料",
+            parentId: "2390849190981917696",
+            childrenList: [
+              {
+                id: "2390862331233006592",
+                code: "DZ01001",
+                name: "粉矿",
+                parentId: "2390849191342627843",
+                childrenList: [
+                  {
+                    id: "2390863559778202624",
+                    code: "DZ01001002",
+                    name: "国外精粉",
+                    parentId: "2390862331233006592",
+                    childrenList: [
+                      {
+                        id: "2391374388239889420",
+                        code: "1062647",
+                        name: "镍矿",
+                        parentId: "2390863559778202624",
+                        childrenList: [],
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: null,
+    code: "IRON",
+    name: "铁样",
+    parentId: null,
+    childrenList: null,
+  },
+  {
+    id: null,
+    code: "STEEL",
+    name: "钢样",
+    parentId: null,
+    childrenList: null,
+  },
+  {
+    id: null,
+    code: "7",
+    name: "钢材",
+    parentId: null,
+    childrenList: null,
+  },
+];
 
 const BASE_TIME = dayjs("2026-05-06T08:00:00");
 
@@ -58,6 +284,30 @@ const SAMPLE_MATERIAL_OPTIONS = [
   { label: "钢材", value: "钢材" },
 ];
 
+const RAW_MATERIAL_PROJECT_STANDARDS = {
+  C: {
+    unit: "%",
+    purchaseStandardMin: 0.1,
+    purchaseStandardMinSymbol: 0,
+    purchaseStandardMax: 0.9,
+    purchaseStandardMaxSymbol: 1,
+  },
+  SI: {
+    unit: "%",
+    purchaseStandardMin: 0.5,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 1.5,
+    purchaseStandardMaxSymbol: 1,
+  },
+  MN: {
+    unit: "%",
+    purchaseStandardMin: 0.2,
+    purchaseStandardMinSymbol: 0,
+    purchaseStandardMax: 0.8,
+    purchaseStandardMaxSymbol: 0,
+  },
+};
+
 const COMPONENT_ITEMS = [
   { code: "C", name: "碳含量" },
   { code: "SI", name: "硅含量" },
@@ -108,6 +358,15 @@ function randomElement(arr) {
 
 function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function createRawMaterialProject(code, name, inspectionResult) {
+  return {
+    inspectionProjectCode: code,
+    inspectionProjectName: name,
+    inspectionResult,
+    ...(RAW_MATERIAL_PROJECT_STANDARDS[code] || {}),
+  };
 }
 
 function buildComponentValues() {
@@ -202,10 +461,10 @@ function buildRow(materialType, index) {
     id: String(id),
     entrustCode: `WT-2026-${String(id).padStart(4, "0")}`,
     batchNo: `PC-2026-${String(id).padStart(4, "0")}`,
-    entrustType: randomElement(["内部委托", "外部委托"]),
+    entrustType: randomElement(EntrustTypeEnum.options).value,
     materialOwner: randomElement(MATERIAL_OWNER_OPTIONS).value,
     materialName: randomElement(MATERIAL_OPTIONS).label,
-    entrustSource: randomElement(["来料检验", "过程检验", "出厂检验"]),
+    entrustSource: randomElement(EntrustSourceEnum.options).value,
     inspectResult: randomElement(InspectResultEnum.options).value,
     inspectTeam: randomElement(INSPECT_TEAMS).value,
     inspector: randomElement(INSPECTORS),
@@ -257,56 +516,77 @@ function buildSparePartRow(index) {
 
 const RAW_MATERIAL_REGULAR_ROW = {
   id: "raw-regular-001",
-  entrustCode: "WT-RAW-REG-001",
+  entrustmentCode: "WT-RAW-REG-001",
   batchNo: "WHL1I1E123D00173Y01",
-  entrustType: "常规委托",
+  entrustmentType: EntrustTypeEnum.ROUTINE,
   materialType: MaterialTypeEnum.RAW_MATERIAL,
-  materialCode: "XXXXXXXX",
-  materialName: "大宗物料",
+  materialCode: "1062623",
+  materialName: "PB粉",
   materialOwner: "PURCHASE",
-  entrustSource: "进厂/自产/上仓",
-  entrustQuantity: "3",
-  samplingPoint: "",
-  sampleName: "大宗原料常规委托样品",
-  inspectResult: "QUALIFIED",
-  inspectTeam: "TEAM_A",
-  inspector: "张三",
-  recheckFlag: "YES",
-  reportTime: "2026-05-06 10:30:00",
-  inspectTime: "2026-05-06 10:30:00",
+  entrustSource: EntrustSourceEnum.INCOMING,
+  inspectionMaterialCode: "XXXXXXXX",
+  inspectionMaterialName: "质检物料名称",
+  sampleNames: "样品A、样品B",
+  judgementResult: "1",
+  inspectionGroup: "TEAM_A",
+  inspectorAccount: "zhangsan",
+  inspectorName: "张三",
+  reInspectionFlag: "1",
+  inspectionTime: "2026-05-06 10:30:00",
   remark: "大宗原料常规委托详情测试数据",
-  component_C: "1.00%",
-  component_SI: "2.00%",
-  component_MN: "0.50%",
-  component_P: "0.02%",
-  component_S: "0.01%",
+  sampleVOList: [
+    {
+      smallSampleCode: "XDH123644001",
+      smallSampleName: "样品A",
+      projectVOList: [
+        createRawMaterialProject("C", "碳含量", "1.00%"),
+        createRawMaterialProject("SI", "硅含量", "2.00%"),
+        createRawMaterialProject("MN", "锰含量", "0.50%"),
+      ],
+    },
+    {
+      smallSampleCode: "XDH123644002",
+      smallSampleName: "样品B",
+      projectVOList: [
+        createRawMaterialProject("C", "碳含量", "0.95%"),
+        createRawMaterialProject("SI", "硅含量", "1.90%"),
+        createRawMaterialProject("MN", "锰含量", "0.48%"),
+      ],
+    },
+  ],
 };
 
 const RAW_MATERIAL_TEMPORARY_ROW = {
   id: "raw-temp-001",
-  entrustCode: "WHL1I1E123D00173Y01",
+  entrustmentCode: "WHL1I1E123D00173Y01",
   batchNo: "WHL1I1E123D00173Y02",
-  entrustType: "临时委托",
+  entrustmentType: EntrustTypeEnum.TEMPORARY,
   materialType: MaterialTypeEnum.RAW_MATERIAL,
-  materialCode: "XXXXXXXX",
-  materialName: "大宗物料",
+  materialCode: "1062622",
+  materialName: "麦克粉",
   materialOwner: "PURCHASE",
-  entrustSource: "进厂/自产/上仓",
-  entrustQuantity: "5",
-  samplingPoint: "",
-  sampleName: "大宗原料临时委托样品",
-  inspectResult: "QUALIFIED",
-  inspectTeam: "TEAM_B",
-  inspector: "李四",
-  recheckFlag: "NO",
-  reportTime: "2026-05-06 14:00:00",
-  inspectTime: "2026-05-06 14:00:00",
+  entrustSource: EntrustSourceEnum.WAREHOUSED,
+  inspectionMaterialCode: "XXXXXXXX",
+  inspectionMaterialName: "质检物料名称",
+  sampleNames: "样品C",
+  judgementResult: "1",
+  inspectionGroup: "TEAM_B",
+  inspectorAccount: "lisi",
+  inspectorName: "李四",
+  reInspectionFlag: "0",
+  inspectionTime: "2026-05-06 14:00:00",
   remark: "大宗原料临时委托详情测试数据",
-  component_C: "0.80%",
-  component_SI: "1.50%",
-  component_MN: "0.40%",
-  component_P: "0.01%",
-  component_S: "0.008%",
+  sampleVOList: [
+    {
+      smallSampleCode: "XDH123645001",
+      smallSampleName: "样品C",
+      projectVOList: [
+        createRawMaterialProject("C", "碳含量", "0.80%"),
+        createRawMaterialProject("SI", "硅含量", "1.50%"),
+        createRawMaterialProject("MN", "锰含量", "0.40%"),
+      ],
+    },
+  ],
 };
 
 const RAW_MATERIAL_TEMPORARY_DETAIL = {
@@ -590,26 +870,114 @@ function paginateRows(list, current = 1, size = 15) {
   return list.slice(start, start + pageSize);
 }
 
+function buildBulkDetailFromRow(row = {}) {
+  const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
+  const firstSampleProjects = sampleVOList[0]?.projectVOList || [];
+  const smallSampleCodes = sampleVOList.map((sample) => sample.smallSampleCode).filter(Boolean).join("、");
+  const inspectionTime = row.inspectionTime || row.inspectTime || "";
+  const inspectorName = row.inspectorName || row.inspector || "";
+  const inspectionGroup = row.inspectionGroup || row.inspectTeam || "";
+  const judgementResult = row.judgementResult || row.inspectResult || "";
+  const entrustmentCode = row.entrustmentCode || row.entrustCode || "";
+  const entrustmentType = row.entrustmentType || row.entrustType || "";
+  const isTemporary = String(entrustmentType) === String(EntrustTypeEnum.TEMPORARY);
+  const sampleTypes = isTemporary
+    ? [SmallSampleTypeEnum.TEMPORARY_SAMPLE]
+    : [
+        SmallSampleTypeEnum.PRIMARY_SAMPLE,
+        SmallSampleTypeEnum.DUPLICATE_SAMPLE,
+        SmallSampleTypeEnum.RE_SAMPLE,
+      ];
+
+  return {
+    batchNo: row.batchNo,
+    entrustSource: row.entrustSource,
+    materialCode: row.materialCode,
+    materialName: row.materialName,
+    samplingPosition: row.samplingPosition || "",
+    entrustCount: row.entrustQuantity || "",
+    reportTime: inspectionTime,
+    reportInfo: {
+      id: row.id,
+      batchNo: row.batchNo,
+      entrustmentCode,
+      entrustmentOrg: row.materialOwner,
+      entrustmentPerson: inspectorName,
+      sampleType: entrustmentType,
+      smallSampleCodes,
+      rowCreate: inspectionTime,
+      judgementResult,
+      sampleVOList,
+    },
+    sampleResultList: sampleVOList.map((sample) => ({
+      id: sample.id || sample.smallSampleCode,
+      smallSampleCode: sample.smallSampleCode,
+      smallSampleName: sample.smallSampleName,
+      judgementResult,
+      projectVOList: sample.projectVOList || [],
+    })),
+    entrustVOList: sampleTypes.map((sampleType, index) => ({
+        id: `${row.id}-entrust-${index}`,
+        batchNo: row.batchNo,
+        entrustmentCode,
+        entrustmentOrg: row.materialOwner,
+        entrustmentPerson: inspectorName,
+        sampleType,
+        smallSampleCodes,
+        rowCreate: inspectionTime,
+        judgementResult,
+        sampleVOList,
+      })),
+    sampleRecordVOMap: {
+      [entrustmentCode]: [0, 1, 2, 3].map((inspectionResultVersion) => ({
+        inspectionTime,
+        inspectorName,
+        inspectionGroup,
+        inspectionResultVersion,
+        projectVOList: firstSampleProjects,
+      })),
+    },
+  };
+}
+
 function filterRows(payload = {}) {
   return ROW_STORE.filter((row) => {
     if (payload.materialType && row.materialType !== payload.materialType) return false;
+
     if (!includesText(row.entrustCode, payload.entrustCode)) return false;
+    if (!includesText(row.entrustmentCode, payload.entrustmentCode)) return false;
     if (!includesText(row.batchNo, payload.batchNo)) return false;
     if (!matchesMaterialName(row, payload.materialName)) return false;
     if (payload.materialOwner && row.materialOwner !== payload.materialOwner) return false;
+
+    if (payload.judgementResult && row.judgementResult !== payload.judgementResult) return false;
     if (payload.inspectResult && row.inspectResult !== payload.inspectResult) return false;
+
     if (!includesText(row.sampleName, payload.sampleName)) return false;
+    if (!includesText(row.sampleNames, payload.sampleNames)) return false;
     if (!includesText(row.heatNumber, payload.heatNumber)) return false;
+    if (!includesText(row.heatNumber, payload.heatTapNo)) return false;
     if (!includesText(row.tankNo, payload.tankNo)) return false;
+    if (!includesText(row.tankNo, payload.pourNo)) return false;
     if (!includesText(row.sampleCode, payload.sampleCode)) return false;
     if (!includesText(row.billetNo, payload.billetNo)) return false;
     if (!includesText(row.castingNo, payload.castingNo)) return false;
     if (!includesText(row.steelCoilNo, payload.steelCoilNo)) return false;
     if (!includesText(row.samplePreparationCode, payload.samplePreparationCode)) return false;
     if (!matchesSelected(row.furnaceLine, payload.furnaceLine)) return false;
+    if (!includesText(row.furnaceLine, payload.lineCode)) return false;
     if (!matchesSelected(row.steelGrade, payload.steelGrade)) return false;
     if (!matchesSelected(row.entrustType, payload.entrustType)) return false;
     if (payload.productionLine && row.productionLine !== payload.productionLine) return false;
+
+    if (payload.inspectionTimeStart) {
+      const rowDate = dayjs(row.inspectionTime || row.inspectTime).format("YYYY-MM-DD");
+      if (rowDate < payload.inspectionTimeStart) return false;
+    }
+    if (payload.inspectionTimeEnd) {
+      const rowDate = dayjs(row.inspectionTime || row.inspectTime).format("YYYY-MM-DD");
+      if (rowDate > payload.inspectionTimeEnd) return false;
+    }
     if (payload.inspectDateStart) {
       const rowDate = dayjs(row.inspectTime).format("YYYY-MM-DD");
       if (rowDate < payload.inspectDateStart) return false;
@@ -624,9 +992,60 @@ function filterRows(payload = {}) {
 
 const mock = [
   {
+    url: "/mocks/web/inspectionResult/tree",
+    method: "get",
+    response: () => createMockResponse(cloneJson(INSPECTION_RESULT_TREE_DATA)),
+  },
+  {
+    url: "/mocks/web/inspectionResult/bulk/pageList",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const current = Number(reqBody.current || 1);
+      const size = Number(reqBody.size || 15);
+      const payload = reqBody.payload || {};
+      const filtered = filterRows(payload).filter(
+        (row) => row.materialType === MaterialTypeEnum.RAW_MATERIAL
+      );
+      return createMockResponse({
+        list: paginateRows(filtered, current, size),
+        count: filtered.length,
+      });
+    },
+  },
+  {
+    url: "/mocks/web/inspectionResult/intermediate/pageList",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const current = Number(reqBody.current || 1);
+      const size = Number(reqBody.size || 15);
+      const payload = reqBody.payload || {};
+      const filtered = filterRows(payload).filter(
+        (row) => row.materialType === MaterialTypeEnum.MIDDLE_PRODUCT
+      );
+      return createMockResponse({
+        list: paginateRows(filtered, current, size),
+        count: filtered.length,
+      });
+    },
+  },
+  {
+    url: "/mocks/web/inspectionResult/bulk/detail",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const row = ROW_STORE.find((item) => String(item.id) === String(reqBody.id));
+      if (!row) {
+        return createMockResponse(null, "记录不存在");
+      }
+      return createMockResponse(buildBulkDetailFromRow(row));
+    },
+  },
+  {
     url: "/mocks/web/inspectionResult/comprehensiveQuery/tree",
     method: "get",
-    response: () => createMockResponse(cloneMaterialTree(MATERIAL_TREE_SEED)),
+    response: () => createMockResponse(cloneJson(INSPECTION_RESULT_TREE_DATA)),
   },
   {
     url: "/mocks/web/inspectionResult/comprehensiveQuery/materialOptions",

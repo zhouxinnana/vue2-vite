@@ -41,10 +41,8 @@
 | 命令 | 说明 |
 |------|------|
 | `pnpm run dev` | 启动 Vite 开发服务（默认端口 **5174**，见 `vite.config.js`） |
-| `pnpm run build` | 生产构建 |
 | `pnpm run buildmax` | 提高 Node 内存上限后的构建（大项目可用） |
 | `pnpm run preview` | 预览构建产物（默认端口 **4173**） |
-| `pnpm run lint` | ESLint，带 `--fix` |
 
 ---
 

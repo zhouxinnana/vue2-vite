@@ -34,11 +34,15 @@ export const InspectResultEnum = {
 };
 
 export const EntrustTypeEnum = {
-  INTERNAL: "INTERNAL",
-  EXTERNAL: "EXTERNAL",
+  ROUTINE: "0",
+  RANDOM: "1",
+  SURFACE: "2",
+  TEMPORARY: "3",
   options: [
-    { label: "内部委托", value: "INTERNAL" },
-    { label: "外部委托", value: "EXTERNAL" },
+    { label: "常规委托", value: "0" },
+    { label: "抽检委托", value: "1" },
+    { label: "面子委托", value: "2" },
+    { label: "临时委托", value: "3" },
   ],
 };
 
@@ -48,6 +52,36 @@ export const RecheckFlagEnum = {
   options: [
     { label: "是", value: "YES" },
     { label: "否", value: "NO" },
+  ],
+};
+
+export const EntrustSourceEnum = {
+  INCOMING: "0",
+  WAREHOUSED: "1",
+  SELF_PRODUCED: "2",
+  IN_PROCESS: "3",
+  options: [
+    { label: "进厂", value: "0" },
+    { label: "上仓", value: "1" },
+    { label: "自产", value: "2" },
+    { label: "过程送检", value: "3" },
+  ],
+};
+
+export const SmallSampleTypeEnum = {
+  PRIMARY_SAMPLE: "0",
+  RANDOM_SAMPLE: "1",
+  DUPLICATE_SAMPLE: "2",
+  RE_SAMPLE: "3",
+  SURFACE_SAMPLE: "4",
+  TEMPORARY_SAMPLE: "5",
+  options: [
+    { label: "正样", value: "0" },
+    { label: "抽样", value: "1" },
+    { label: "复样", value: "2" },
+    { label: "再复样", value: "3" },
+    { label: "面子样", value: "4" },
+    { label: "临时样", value: "5" },
   ],
 };
 
@@ -204,6 +238,8 @@ export default {
   InspectResultEnum,
   EntrustTypeEnum,
   RecheckFlagEnum,
+  EntrustSourceEnum,
+  SmallSampleTypeEnum,
   MATERIAL_TREE_SEED,
   flattenMaterialTreeOptions,
   cloneMaterialTree,

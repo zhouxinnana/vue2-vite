@@ -76,6 +76,14 @@ const demoPageRoutes = [
     },
   },
   {
+    path: "demo/table-export",
+    name: "TableExportDemo",
+    component: () => import("../views/pages/TableExportDemo.vue"),
+    meta: {
+      title: "表格导出测试",
+    },
+  },
+  {
     path: "demo/dict-demo",
     name: "DictDemo",
     component: () => import("../views/pages/DictDemo.vue"),

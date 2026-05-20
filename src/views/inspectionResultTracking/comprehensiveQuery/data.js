@@ -91,7 +91,8 @@ export function createRawMaterialQueryColumns() {
     createSelectColumn("materialOwner", "物料所属", [], { filterable: false }),
     createInspectResultColumn(),
     createInspectDateColumn(),
-    createInputColumn("batchNo", "批次号/委托编码"),
+    createInputColumn("batchNo", "批次号"),
+    createInputColumn("entrustmentCode", "委托编码"),
     createInputColumn("sampleName", "样品名称"),
   ];
 }
@@ -153,6 +154,7 @@ export function createSteelMaterialQueryColumns() {
 export function createDefaultQuery() {
   return {
     entrustCode: "",
+    entrustmentCode: "",
     batchNo: "",
     materialName: "",
     materialOwner: "",
@@ -175,21 +177,18 @@ export function createDefaultQuery() {
 
 export function createRawMaterialTableColumns() {
   return [
-    { fieldEnName: "entrustCode", fieldName: "委托编码", width: 150 },
+    { fieldEnName: "entrustmentCode", fieldName: "委托编码", width: 150 },
     { fieldEnName: "batchNo", fieldName: "批次号", width: 120 },
-    { fieldEnName: "entrustType", fieldName: "委托类型", width: 100 },
+    { fieldEnName: "entrustmentType", fieldName: "委托类型", width: 100 },
     { fieldEnName: "materialOwner", fieldName: "物料所属", width: 120 },
     { fieldEnName: "materialName", fieldName: "物料名称", width: 150 },
     { fieldEnName: "entrustSource", fieldName: "委托来源", width: 120 },
-    createGroupColumn("成分", [
-      createLeafColumn("component_C", "碳含量", 100),
-      createLeafColumn("component_SI", "硅含量", 100),
-    ]),
-    { fieldEnName: "inspectResult", fieldName: "检验结果", width: 100 },
-    { fieldEnName: "inspectTeam", fieldName: "检验班组", width: 100 },
-    { fieldEnName: "inspector", fieldName: "检验人", width: 100 },
-    { fieldEnName: "recheckFlag", fieldName: "是否发起复检", width: 120 },
-    { fieldEnName: "inspectTime", fieldName: "检验时间", width: 160 },
+    { fieldEnName: "sampleNames", fieldName: "样品名称", width: 150 },
+    { fieldEnName: "judgementResult", fieldName: "检验结果", width: 100 },
+    { fieldEnName: "inspectionGroup", fieldName: "检验班组", width: 100 },
+    { fieldEnName: "inspectorName", fieldName: "检验人", width: 100 },
+    { fieldEnName: "reInspectionFlag", fieldName: "是否发起复检", width: 120 },
+    { fieldEnName: "inspectionTime", fieldName: "检验时间", width: 160 },
     { fieldEnName: "remark", fieldName: "备注", minWidth: 150 },
     { fieldEnName: "action", fieldName: "操作", width: 100, fixed: "right" },
   ];

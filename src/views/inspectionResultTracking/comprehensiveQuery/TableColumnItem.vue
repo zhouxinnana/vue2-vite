@@ -1,10 +1,26 @@
 <template>
   <el-table-column
-    v-if="!column.isHide"
+    v-if="!column.isHide && column.fieldEnName === 'action'"
     :label="column.fieldName"
     :prop="leafProp"
-    :width="column.width"
-    :min-width="column.minWidth"
+    :width="columnWidth"
+    :min-width="columnMinWidth"
+    :align="column.align || 'center'"
+    :fixed="column.fixed"
+  >
+    <template slot-scope="{ row }">
+      <el-button type="text" size="small" @click.stop="$emit('view-detail', row)">
+        详情
+      </el-button>
+    </template>
+  </el-table-column>
+
+  <el-table-column
+    v-else-if="!column.isHide"
+    :label="column.fieldName"
+    :prop="leafProp"
+    :width="columnWidth"
+    :min-width="columnMinWidth"
     :align="column.align || 'center'"
     :fixed="column.fixed"
     :show-overflow-tooltip="leafOverflowTooltip"
@@ -17,6 +33,8 @@
         :column="child"
         :get-result-label="getResultLabel"
         :get-entrust-type-label="getEntrustTypeLabel"
+        :get-entrust-source-label="getEntrustSourceLabel"
+        @view-detail="$emit('view-detail', $event)"
       />
     </template>
   </el-table-column>
@@ -38,6 +56,10 @@ export default {
       type: Function,
       required: true,
     },
+    getEntrustSourceLabel: {
+      type: Function,
+      required: true,
+    },
   },
   computed: {
     hasChildren() {
@@ -49,6 +71,14 @@ export default {
     leafOverflowTooltip() {
       return !this.hasChildren;
     },
+    columnWidth() {
+      if (this.column.fixed) return this.column.width;
+      if (this.column.isDynamicProject) return this.column.width;
+      return undefined;
+    },
+    columnMinWidth() {
+      return this.column.minWidth || this.column.width || 100;
+    },
   },
   methods: {
     leafFormatter(row) {
@@ -57,14 +87,23 @@ export default {
       const field = this.column.fieldEnName;
       const value = row?.[field];
 
+      if (field === "judgementResult") {
+        return this.getResultLabel(value);
+      }
       if (field === "inspectResult") {
         return this.getResultLabel(value);
+      }
+      if (field === "reInspectionFlag") {
+        return value === "1" ? "是" : "否";
       }
       if (field === "recheckFlag") {
         return value === "YES" ? "是" : "否";
       }
-      if (field === "entrustType") {
+      if (field === "entrustmentType" || field === "entrustType") {
         return this.getEntrustTypeLabel(value);
+      }
+      if (field === "entrustSource") {
+        return this.getEntrustSourceLabel(value);
       }
 
       return value ?? "-";

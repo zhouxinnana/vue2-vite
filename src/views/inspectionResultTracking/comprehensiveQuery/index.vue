@@ -17,14 +17,14 @@
           <el-tree
             ref="materialTree"
             class="material-tree"
-            node-key="code"
+            node-key="treeNodeKey"
             highlight-current
             :data="materialTreeData"
             :props="treeProps"
             :default-expand-all="true"
             :expand-on-click-node="false"
             :filter-node-method="filterMaterialNode"
-            :current-node-key="currentMaterialCode"
+            :current-node-key="currentTreeNodeKey"
             @node-click="handleMaterialNodeClick"
           >
             <span slot-scope="{ data }" class="tree-node">
@@ -68,6 +68,7 @@
         </div>
 
         <imc-table
+          :key="tableKey"
           class="main-table"
           :data="tableData"
           row-key="id"
@@ -79,19 +80,14 @@
           @row-click="handleRowClick"
         >
           <TableColumnItem
-            v-for="column in displayColumns"
+            v-for="column in mainTableColumns"
             :key="column.fieldEnName"
             :column="column"
             :get-result-label="getResultLabel"
             :get-entrust-type-label="getEntrustTypeLabel"
+            :get-entrust-source-label="getEntrustSourceLabel"
+            @view-detail="handleViewDetail"
           />
-          <el-table-column label="操作" width="100" align="center" fixed="right">
-            <template slot-scope="{ row }">
-              <el-button type="text" size="small" @click.stop="handleViewDetail(row)">
-                详情
-              </el-button>
-            </template>
-          </el-table-column>
         </imc-table>
 
         <div class="pagination-row">
@@ -101,12 +97,7 @@
       </div>
     </imc-main-container>
 
-    <RawMaterialTemporaryEntrustDetail
-      v-else-if="isTemporaryDetail"
-      :row="detailPageRow"
-      @back="handleDetailBack"
-    />
-    <RawMaterialRegularEntrustDetail
+    <RawMaterialEntrustDetail
       v-else
       :row="detailPageRow"
       @back="handleDetailBack"
@@ -119,15 +110,12 @@ import { BasePager } from "@/mixins";
 import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import TableColumnItem from "./TableColumnItem.vue";
-import RawMaterialRegularEntrustDetail from "./RawMaterialRegularEntrustDetail.vue";
-import RawMaterialTemporaryEntrustDetail from "./RawMaterialTemporaryEntrustDetail.vue";
+import RawMaterialEntrustDetail from "./RawMaterialEntrustDetail.vue";
 import {
-  TREE_ROOT_CODE,
-  TREE_ROOT_LABEL,
   MaterialTypeEnum,
   InspectResultEnum,
   EntrustTypeEnum,
-  MATERIAL_TREE_SEED,
+  EntrustSourceEnum,
 } from "@/constants/comprehensiveQuery";
 import {
   createDefaultQuery,
@@ -135,41 +123,81 @@ import {
   getTableColumnsByType,
 } from "./data.js";
 import {
-  listApi,
+  bulkPageListApi,
+  intermediatePageListApi,
   treeApi,
 } from "@/api/inspectionResultTracking/comprehensiveQuery";
+import { getInspectResultLabel } from "./resultLabel";
 
-function normalizeMaterialTreeNodes(nodes = [], parentCode = null) {
+const MATERIAL_TYPE_CODE_MAP = {
+  BULK_MATERIAL: MaterialTypeEnum.RAW_MATERIAL,
+  INTERMEDIATE_PRODUCT: MaterialTypeEnum.MIDDLE_PRODUCT,
+  BY_PRODUCT: MaterialTypeEnum.BY_PRODUCT,
+  SPARE_PART: MaterialTypeEnum.SPARE_PARTS,
+  AUXILIARY_REFRACTORY: MaterialTypeEnum.AUXILIARY_MATERIAL,
+  IRON: MaterialTypeEnum.IRON_SAMPLE,
+  STEEL: MaterialTypeEnum.STEEL_SAMPLE,
+  "7": MaterialTypeEnum.STEEL_MATERIAL,
+};
+
+function getMaterialTypeByCode(code) {
+  return MATERIAL_TYPE_CODE_MAP[code] || MaterialTypeEnum.RAW_MATERIAL;
+}
+
+function normalizeMaterialTreeNodes(nodes = [], context = {}) {
+  const {
+    parentTreeNodeKey = "",
+    materialType = "",
+    materialTypeCode = "",
+    level = 0,
+  } = context;
+
   if (!Array.isArray(nodes) || !nodes.length) {
     return [];
   }
-  return nodes.filter(Boolean).map((node) => {
-    const children = normalizeMaterialTreeNodes(node.children || [], node.code);
+
+  return nodes.filter(Boolean).map((node, index) => {
+    const rawKey = String(node.code || node.id || index);
+    const treeNodeKey = parentTreeNodeKey
+      ? `${parentTreeNodeKey}/${rawKey}`
+      : rawKey;
+
+    const isMaterialTypeNode = level === 0;
+    const nextMaterialTypeCode = isMaterialTypeNode
+      ? node.code
+      : materialTypeCode;
+    const nextMaterialType = isMaterialTypeNode
+      ? getMaterialTypeByCode(node.code)
+      : materialType;
+
+    const rawChildren = Array.isArray(node.childrenList) ? node.childrenList : [];
+    const isLeafNode = rawChildren.length === 0;
+
+    const childrenList = normalizeMaterialTreeNodes(rawChildren, {
+      parentTreeNodeKey: treeNodeKey,
+      materialType: nextMaterialType,
+      materialTypeCode: nextMaterialTypeCode,
+      level: level + 1,
+    });
+
     const name = node.name || node.label || "";
+
     return {
       ...node,
       name,
       label: name,
-      parentId: node.parentId ?? parentCode,
-      children,
+      treeNodeKey,
+      materialType: nextMaterialType,
+      materialTypeCode: nextMaterialTypeCode,
+      isMaterialTypeNode,
+      isLeafNode,
+      childrenList,
     };
   });
 }
 
-function createMaterialTreeRoot(children = []) {
-  return {
-    id: TREE_ROOT_CODE,
-    code: TREE_ROOT_CODE,
-    name: TREE_ROOT_LABEL,
-    label: TREE_ROOT_LABEL,
-    level: -1,
-    parentId: null,
-    children,
-  };
-}
-
 function createMaterialTreeData(nodes = []) {
-  return [createMaterialTreeRoot(normalizeMaterialTreeNodes(nodes))];
+  return normalizeMaterialTreeNodes(nodes);
 }
 
 function cloneRow(row) {
@@ -178,14 +206,14 @@ function cloneRow(row) {
 
 function isRegularEntrustType(value) {
   const normalized = String(value ?? "").trim().toUpperCase();
-  if (!normalized) return true;
+  if (!normalized) return false;
   return ["常规委托", "常规", "REGULAR", "NORMAL", "COMMON", "0"].includes(normalized);
 }
 
 function isTemporaryEntrustType(value) {
   const normalized = String(value ?? "").trim().toUpperCase();
   if (!normalized) return false;
-  return ["临时委托", "临时", "TEMPORARY", "TEMP", "T"].includes(normalized);
+  return ["临时委托", "临时", "TEMPORARY", "TEMP", "T", "3"].includes(normalized);
 }
 
 export default {
@@ -193,8 +221,7 @@ export default {
   components: {
     customSearchForm,
     TableColumnItem,
-    RawMaterialRegularEntrustDetail,
-    RawMaterialTemporaryEntrustDetail,
+    RawMaterialEntrustDetail,
   },
   mixins: [BasePager],
   data() {
@@ -202,15 +229,21 @@ export default {
       query: createDefaultQuery(),
       searchColumns: getSearchColumnsByType(MaterialTypeEnum.RAW_MATERIAL),
       mainTableColumns: getTableColumnsByType(MaterialTypeEnum.RAW_MATERIAL),
-      materialTreeData: createMaterialTreeData(MATERIAL_TREE_SEED),
+      materialTreeData: [],
       treeProps: {
-        children: "children",
+        children: "childrenList",
         label: "name",
       },
       treeKeyword: "",
       treeLoading: false,
-      currentMaterialCode: TREE_ROOT_CODE,
+      currentTreeNodeKey: "",
+      currentMaterialCode: "",
       currentMaterialType: MaterialTypeEnum.RAW_MATERIAL,
+      currentMaterialTypeCode: "",
+      currentIsMaterialTypeNode: false,
+      currentIsLeafMaterialNode: false,
+      currentMaterialName: "",
+      tableKey: 0,
       pageMode: "list",
       detailPageRow: null,
     };
@@ -224,27 +257,15 @@ export default {
       });
     },
   },
-  computed: {
-    displayColumns() {
-      return this.mainTableColumns.filter((col) => col.fieldEnName !== "action");
-    },
-    isTemporaryDetail() {
-      return isTemporaryEntrustType(this.detailPageRow && this.detailPageRow.entrustType);
-    },
-  },
   mounted() {
     this.loadMaterialTree();
-    this.handleSearch();
-    this.$nextTick(() => {
-      this.setTreeCurrentKey(this.currentMaterialCode);
-    });
   },
   methods: {
-    setTreeCurrentKey(code = TREE_ROOT_CODE) {
-      this.currentMaterialCode = code || TREE_ROOT_CODE;
+    setTreeCurrentKey(key = "") {
+      this.currentTreeNodeKey = key || "";
       this.$nextTick(() => {
         if (this.$refs.materialTree) {
-          this.$refs.materialTree.setCurrentKey(this.currentMaterialCode);
+          this.$refs.materialTree.setCurrentKey(this.currentTreeNodeKey || null);
         }
       });
     },
@@ -262,23 +283,52 @@ export default {
         await callWithErrorMsg(treeApi, undefined, (data) => {
           const treeData = Array.isArray(data) ? data : [];
           this.materialTreeData = createMaterialTreeData(treeData);
+          this.selectFirstMaterialNode();
         });
       } finally {
         this.treeLoading = false;
       }
     },
+    buildInspectionResultQueryPayload() {
+      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
+      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
+      const treeMaterialName =
+        !this.currentIsMaterialTypeNode &&
+        this.currentIsLeafMaterialNode &&
+        this.currentMaterialName
+          ? this.currentMaterialName
+          : "";
+
+      return {
+        materialName: treeMaterialName || this.query.materialName,
+        materialOwner: this.query.materialOwner,
+        judgementResult: this.query.inspectResult,
+        inspectionTimeStart,
+        inspectionTimeEnd,
+        batchNo: this.query.batchNo,
+        entrustmentCode: this.query.entrustmentCode || this.query.entrustCode,
+        sampleName: this.query.sampleName,
+        heatTapNo: this.query.heatNumber,
+        pourNo: this.query.tankNo,
+        sampleCode: this.query.sampleCode,
+        lineCode: Array.isArray(this.query.furnaceLine)
+          ? this.query.furnaceLine.join(",")
+          : this.query.furnaceLine,
+        lineName: "",
+      };
+    },
     buildListPayload() {
-      const inspectDateStart = this.query.inspectDate?.[0] || "";
-      const inspectDateEnd = this.query.inspectDate?.[1] || "";
-      const isRootNode = this.currentMaterialCode === TREE_ROOT_CODE;
-      const isTypeNode = this.currentMaterialCode === this.currentMaterialType;
+      if (
+        this.currentMaterialType === MaterialTypeEnum.RAW_MATERIAL ||
+        this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT
+      ) {
+        return this.buildInspectionResultQueryPayload();
+      }
 
       return {
         ...this.query,
-        materialType: isRootNode ? "" : this.currentMaterialType,
-        materialCode: isRootNode || isTypeNode ? "" : this.currentMaterialCode,
-        inspectDateStart,
-        inspectDateEnd,
+        materialType: this.currentMaterialType,
+        materialCode: this.currentIsMaterialTypeNode ? "" : this.currentMaterialCode,
         inspectDate: undefined,
       };
     },
@@ -288,35 +338,38 @@ export default {
     handleReset() {
       this.query = createDefaultQuery();
       this.treeKeyword = "";
-      this.currentMaterialCode = TREE_ROOT_CODE;
-      this.$nextTick(() => {
-        this.setTreeCurrentKey(TREE_ROOT_CODE);
-      });
+      this.selectFirstMaterialNode();
       this.handleSearch();
     },
     handleQueryChange() {},
     handleMaterialNodeClick(data) {
-      const nextCode = data?.code || TREE_ROOT_CODE;
-      const nextType = this.resolveMaterialType(data);
+      this.applyMaterialNode(data);
+      this.handleSearch();
+    },
+    applyMaterialNode(data) {
+      if (!data) return;
 
-      this.currentMaterialCode = nextCode;
+      const nextType = data.materialType || MaterialTypeEnum.RAW_MATERIAL;
+
+      this.currentTreeNodeKey = data.treeNodeKey || "";
+      this.currentMaterialCode = data.isMaterialTypeNode ? "" : data.code || "";
       this.currentMaterialType = nextType;
-      this.setTreeCurrentKey(nextCode);
+      this.currentMaterialTypeCode = data.materialTypeCode || data.code || "";
+      this.currentIsMaterialTypeNode = Boolean(data.isMaterialTypeNode);
+      this.currentIsLeafMaterialNode = Boolean(data.isLeafNode);
+      this.currentMaterialName = data.isMaterialTypeNode ? "" : data.name || "";
+
+      this.setTreeCurrentKey(this.currentTreeNodeKey);
 
       this.query = createDefaultQuery();
       this.searchColumns = getSearchColumnsByType(nextType);
       this.mainTableColumns = getTableColumnsByType(nextType);
-
-      this.handleSearch();
     },
-    resolveMaterialType(data) {
-      if (!data) return MaterialTypeEnum.RAW_MATERIAL;
-
-      const typeValues = (MaterialTypeEnum.options || []).map((item) => item.value);
-      if (typeValues.includes(data.code)) return data.code;
-      if (typeValues.includes(data.parentId)) return data.parentId;
-
-      return MaterialTypeEnum.RAW_MATERIAL;
+    selectFirstMaterialNode() {
+      const firstNode = this.materialTreeData[0];
+      if (firstNode) {
+        this.applyMaterialNode(firstNode);
+      }
     },
     handleRowClick(row) {},
     handleViewDetail(row) {
@@ -325,7 +378,8 @@ export default {
         return;
       }
 
-      if (!isRegularEntrustType(row?.entrustType) && !isTemporaryEntrustType(row?.entrustType)) {
+      const entrustType = row?.entrustType ?? row?.entrustmentType;
+      if (!isRegularEntrustType(entrustType) && !isTemporaryEntrustType(entrustType)) {
         this.$message.info("当前仅支持常规委托和临时委托详情");
         return;
       }
@@ -344,10 +398,7 @@ export default {
       this.updateTable();
     },
     getResultLabel(value) {
-      const option = (InspectResultEnum.options || []).find(
-        (item) => String(item.value) === String(value)
-      );
-      return option ? option.label : value || "-";
+      return getInspectResultLabel(value);
     },
     getResultClass(value) {
       const classMap = {
@@ -363,13 +414,98 @@ export default {
       );
       return option ? option.label : value || "-";
     },
+    getEntrustSourceLabel(value) {
+      const option = (EntrustSourceEnum.options || []).find(
+        (item) => String(item.value) === String(value)
+      );
+      return option ? option.label : value || "-";
+    },
+    getCurrentListApi() {
+      const apiMap = {
+        [MaterialTypeEnum.RAW_MATERIAL]: bulkPageListApi,
+        [MaterialTypeEnum.MIDDLE_PRODUCT]: intermediatePageListApi,
+      };
+      return apiMap[this.currentMaterialType] || null;
+    },
     async getTableData() {
       const pagerQuery = makePagerQuery(this, this.buildListPayload());
+      const listApi = this.getCurrentListApi();
+
+      if (!listApi) {
+        this.tableData = [];
+        this.total = 0;
+        this.$message.info("当前分类列表接口暂未接入");
+        return;
+      }
+
       await callWithErrorMsg(listApi, pagerQuery, (data) => {
         const list = Array.isArray(data?.list) ? data.list : [];
-        this.tableData = list;
         this.total = Number(data?.count || 0);
+
+        if (this.currentMaterialType === MaterialTypeEnum.RAW_MATERIAL) {
+          const { normalizedList, dynamicColumns } = this.normalizeBulkListData(list);
+          this.tableData = normalizedList;
+          this.updateRawMaterialColumns(dynamicColumns);
+        } else {
+          this.tableData = list;
+        }
       });
+    },
+    normalizeBulkListData(list) {
+      const projectColumnMap = {};
+      const normalizedList = list.map((row) => {
+        const normalized = { ...row };
+        const sampleProjects = [];
+
+        (row.sampleVOList || []).forEach((sample) => {
+          (sample.projectVOList || []).forEach((project) => {
+            const key = `project_${project.inspectionProjectCode}`;
+            normalized[key] = project.inspectionResult;
+            if (!projectColumnMap[key]) {
+              projectColumnMap[key] = {
+                fieldEnName: key,
+                fieldName: project.inspectionProjectName,
+                width: 110,
+                isDynamicProject: true,
+              };
+            }
+            sampleProjects.push(project.inspectionProjectName);
+          });
+        });
+
+        return normalized;
+      });
+
+      const dynamicColumns = Object.values(projectColumnMap);
+      return { normalizedList, dynamicColumns };
+    },
+    updateRawMaterialColumns(dynamicColumns) {
+      const baseColumns = getTableColumnsByType(MaterialTypeEnum.RAW_MATERIAL);
+      const sampleNamesIndex = baseColumns.findIndex((col) => col.fieldEnName === "sampleNames");
+
+      if (sampleNamesIndex === -1 || dynamicColumns.length === 0) {
+        this.mainTableColumns = baseColumns;
+        this.refreshTableLayout();
+        return;
+      }
+
+      const groupColumn = {
+        fieldEnName: "dynamicProjects",
+        fieldName: "检验项目",
+        children: dynamicColumns,
+      };
+
+      const newColumns = [
+        ...baseColumns.slice(0, sampleNamesIndex + 1),
+        groupColumn,
+        ...baseColumns.slice(sampleNamesIndex + 1),
+      ];
+
+      this.mainTableColumns = newColumns;
+      this.refreshTableLayout();
+    },
+    refreshTableLayout() {
+      this.tableKey += 1;
     },
   },
 };

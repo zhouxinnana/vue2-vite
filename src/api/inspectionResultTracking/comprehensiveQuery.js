@@ -1,22 +1,34 @@
 import http from "@/http";
 
 const USE_MOCK = String(import.meta.env.VITE_USE_MOCK ?? "false").toLowerCase() === "true";
-const BASE_PATH = "/web/inspectionResult/comprehensiveQuery";
+const BASE_PATH = "/web/inspectionResult";
 
 function resolveComprehensiveQueryPath(path) {
   return USE_MOCK ? `/mocks${path}` : path;
 }
 
+export function treeApi() {
+  return http.get(resolveComprehensiveQueryPath(`${BASE_PATH}/tree`));
+}
+
+export function bulkPageListApi(data) {
+  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/bulk/pageList`), data);
+}
+
+export function intermediatePageListApi(data) {
+  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/intermediate/pageList`), data);
+}
+
+export function bulkDetailApi(data) {
+  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/bulk/detail`), data);
+}
+
 export function listApi(data) {
-  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/getList`), data);
+  return bulkPageListApi(data);
 }
 
 export function detailApi(id) {
-  return http.get(resolveComprehensiveQueryPath(`${BASE_PATH}/detail/${id}`));
-}
-
-export function treeApi() {
-  return http.get(resolveComprehensiveQueryPath(`${BASE_PATH}/tree`));
+  return http.get(resolveComprehensiveQueryPath(`${BASE_PATH}/comprehensiveQuery/detail/${id}`));
 }
 
 export function exportApi(data) {
@@ -37,6 +49,9 @@ export function productionLineOptionsApi() {
 
 export default {
   listApi,
+  bulkPageListApi,
+  intermediatePageListApi,
+  bulkDetailApi,
   detailApi,
   treeApi,
   exportApi,
