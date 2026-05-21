@@ -29,7 +29,7 @@
           >
             <template #default="{ row }">
               <span v-if="item.options">{{ dict.getLabel(item.options, String(row[item.fieldEnName] ?? "")) }}</span>
-              <span v-else>{{ row[item.fieldEnName] }}</span>
+              <span v-else>{{ row[item.fieldEnName] ?? item.defaultValue ?? "" }}</span>
             </template>
           </vxe-column>
 

@@ -178,6 +178,7 @@ export const SubTableColumn = [
   {
     fieldEnName: "",
     fieldName: "试验数量",
+    defaultValue: 1,
     isHide: false,
     columnWidth: 120,
     issort: false,
