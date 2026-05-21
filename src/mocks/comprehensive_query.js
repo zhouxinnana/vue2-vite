@@ -1271,6 +1271,22 @@ const mock = [
     },
   },
   {
+    url: "/mocks/web/inspectionResult/intermediate/detail",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const row = ROW_STORE.find(
+        (item) =>
+          String(item.id) === String(reqBody.id) &&
+          item.materialType === MaterialTypeEnum.MIDDLE_PRODUCT
+      );
+      if (!row) {
+        return createMockResponse(null, "记录不存在");
+      }
+      return createMockResponse(buildBulkDetailFromRow(row));
+    },
+  },
+  {
     url: "/mocks/web/inspectionResult/comprehensiveQuery/tree",
     method: "get",
     response: () => createMockResponse(cloneJson(INSPECTION_RESULT_TREE_DATA)),

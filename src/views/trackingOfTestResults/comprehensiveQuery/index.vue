@@ -97,7 +97,8 @@
       </div>
     </imc-main-container>
 
-    <RawMaterialEntrustDetail
+    <component
+      :is="detailComponentName"
       v-else
       :row="detailPageRow"
       @back="handleDetailBack"
@@ -111,6 +112,7 @@ import { callWithErrorMsg, makePagerQuery } from "@/utils";
 import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import TableColumnItem from "./TableColumnItem.vue";
 import RawMaterialEntrustDetail from "./RawMaterialEntrustDetail.vue";
+import IntermediateEntrustDetail from "./IntermediateEntrustDetail.vue";
 import {
   MaterialTypeEnum,
   InspectResultEnum,
@@ -222,6 +224,7 @@ export default {
     customSearchForm,
     TableColumnItem,
     RawMaterialEntrustDetail,
+    IntermediateEntrustDetail,
   },
   mixins: [BasePager],
   data() {
@@ -255,6 +258,14 @@ export default {
           this.$refs.materialTree.filter(value);
         }
       });
+    },
+  },
+  computed: {
+    detailComponentName() {
+      if (this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT) {
+        return "IntermediateEntrustDetail";
+      }
+      return "RawMaterialEntrustDetail";
     },
   },
   mounted() {
@@ -376,7 +387,12 @@ export default {
     },
     handleRowClick(row) {},
     handleViewDetail(row) {
-      if (this.currentMaterialType !== MaterialTypeEnum.RAW_MATERIAL) {
+      const supportedTypes = [
+        MaterialTypeEnum.RAW_MATERIAL,
+        MaterialTypeEnum.MIDDLE_PRODUCT,
+      ];
+
+      if (!supportedTypes.includes(this.currentMaterialType)) {
         this.$message.info("当前分类详情功能暂未实现");
         return;
       }

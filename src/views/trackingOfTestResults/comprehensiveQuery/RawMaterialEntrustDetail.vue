@@ -367,6 +367,14 @@ export default {
       type: Object,
       default: () => null,
     },
+    detailApi: {
+      type: Function,
+      default: bulkDetailApi,
+    },
+    basicFields: {
+      type: Array,
+      default: () => rawMaterialBasicInfoFields,
+    },
   },
   data() {
     return {
@@ -430,7 +438,7 @@ export default {
       return safeObject(this.detailData.sampleDetail);
     },
     basicInfoFields() {
-      return rawMaterialBasicInfoFields;
+      return this.basicFields;
     },
     basicInfoItems() {
       return buildBasicInfoItems(this.basicInfoFields, {
@@ -759,7 +767,7 @@ export default {
       const token = ++this.requestToken;
       this.loading = true;
       try {
-        await callWithErrorMsg(bulkDetailApi, payload, (data) => {
+        await callWithErrorMsg(this.detailApi, payload, (data) => {
           if (token !== this.requestToken) return;
           this.detailData = this.normalizeBulkDetail(data);
         });

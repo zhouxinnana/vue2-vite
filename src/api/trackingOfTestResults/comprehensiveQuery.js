@@ -23,6 +23,10 @@ export function bulkDetailApi(data) {
   return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/bulk/detail`), data);
 }
 
+export function intermediateDetailApi(data) {
+  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/intermediate/detail`), data);
+}
+
 export function listApi(data) {
   return bulkPageListApi(data);
 }
@@ -52,6 +56,7 @@ export default {
   bulkPageListApi,
   intermediatePageListApi,
   bulkDetailApi,
+  intermediateDetailApi,
   detailApi,
   treeApi,
   exportApi,
