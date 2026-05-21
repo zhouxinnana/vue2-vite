@@ -1,7 +1,7 @@
 import Vue from "vue";
 import VueRouter from "vue-router";
 import inspectWorkSettingRoutes from "./inspectWorkSetting";
-import inspectionResultTrackingRoutes from "./inspectionResultTracking";
+import trackingOfTestResultsRoutes from "./trackingOfTestResults";
 import qualityControlManagementRoutes from "./qualityControlManagement";
 import baseLabManagementRoutes from "./baseLabManagement";
 import systemManagementRoutes from "./systemManagement";
@@ -172,6 +172,14 @@ const demoPageRoutes = [
     },
   },
   {
+    path: "demo/world-map-drill",
+    name: "WorldMapDrill",
+    component: () => import("../views/pages/WorldMapDrill.vue"),
+    meta: {
+      title: "世界地图下钻",
+    },
+  },
+  {
     path: "demo/underline-tabs-demo",
     name: "UnderlineTabsDemo",
     component: () => import("../views/UnderlineTabsDemo/index.vue"),
@@ -190,7 +198,7 @@ const appRoutes = [
     children: [
       ...demoPageRoutes,
       ...inspectWorkSettingRoutes,
-      ...inspectionResultTrackingRoutes,
+      ...trackingOfTestResultsRoutes,
       ...qualityControlManagementRoutes,
       ...baseLabManagementRoutes,
       ...systemManagementRoutes,
@@ -207,10 +215,10 @@ const routes = [
     "inspectWorkSetting/"
   ),
   createMenuGroup(
-    "/inspectionResultTracking",
+    "/trackingOfTestResults",
     "检验结果跟踪",
-    inspectionResultTrackingRoutes,
-    "inspectionResultTracking/"
+    trackingOfTestResultsRoutes,
+    "trackingOfTestResults/"
   ),
   createMenuGroup(
     "/qualityControlManagement",
