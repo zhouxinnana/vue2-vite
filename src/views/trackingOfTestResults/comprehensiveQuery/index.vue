@@ -283,7 +283,7 @@ export default {
         await callWithErrorMsg(treeApi, undefined, (data) => {
           const treeData = Array.isArray(data) ? data : [];
           this.materialTreeData = createMaterialTreeData(treeData);
-          this.selectFirstMaterialNode();
+          this.selectFirstMaterialNode(true);
         });
       } finally {
         this.treeLoading = false;
@@ -365,10 +365,13 @@ export default {
       this.searchColumns = getSearchColumnsByType(nextType);
       this.mainTableColumns = getTableColumnsByType(nextType);
     },
-    selectFirstMaterialNode() {
+    selectFirstMaterialNode(shouldSearch = false) {
       const firstNode = this.materialTreeData[0];
       if (firstNode) {
         this.applyMaterialNode(firstNode);
+        if (shouldSearch) {
+          this.handleSearch();
+        }
       }
     },
     handleRowClick(row) {},
@@ -442,63 +445,121 @@ export default {
         const list = Array.isArray(data?.list) ? data.list : [];
         this.total = Number(data?.count || 0);
 
-        if (this.currentMaterialType === MaterialTypeEnum.RAW_MATERIAL) {
-          const { normalizedList, dynamicColumns } = this.normalizeBulkListData(list);
+        if (this.shouldUseSampleProjectColumns(this.currentMaterialType)) {
+          const { normalizedList, dynamicColumns } = this.normalizeSampleProjectListData(list);
           this.tableData = normalizedList;
-          this.updateRawMaterialColumns(dynamicColumns);
+          this.updateColumnsWithSampleProjects(dynamicColumns);
         } else {
           this.tableData = list;
         }
       });
     },
-    normalizeBulkListData(list) {
-      const projectColumnMap = {};
-      const normalizedList = list.map((row) => {
-        const normalized = { ...row };
-        const sampleProjects = [];
+    getSampleColumnKey(sample = {}, index = 0) {
+      const rawKey = sample.smallSampleCode || sample.smallSampleName || index;
+      return `sample_${rawKey}`;
+    },
+    getProjectColumnKey(sampleKey, project = {}, index = 0) {
+      const rawKey = project.inspectionProjectCode || project.inspectionProjectName || index;
+      return `${sampleKey}_project_${rawKey}`;
+    },
+    shouldUseSampleProjectColumns(type) {
+      return [
+        MaterialTypeEnum.RAW_MATERIAL,
+        MaterialTypeEnum.MIDDLE_PRODUCT,
+      ].includes(type);
+    },
+    getSampleProjectInsertField(type) {
+      if (type === MaterialTypeEnum.RAW_MATERIAL) {
+        return "sampleNames";
+      }
+      if (type === MaterialTypeEnum.MIDDLE_PRODUCT) {
+        return "sampleType";
+      }
+      return "";
+    },
+    normalizeSampleProjectListData(list) {
+      const sampleColumnMap = {};
 
-        (row.sampleVOList || []).forEach((sample) => {
-          (sample.projectVOList || []).forEach((project) => {
-            const key = `project_${project.inspectionProjectCode}`;
-            normalized[key] = project.inspectionResult;
-            if (!projectColumnMap[key]) {
-              projectColumnMap[key] = {
-                fieldEnName: key,
-                fieldName: project.inspectionProjectName,
+      list.forEach((row) => {
+        (row.sampleVOList || []).forEach((sample, sampleIndex) => {
+          const sampleKey = this.getSampleColumnKey(sample, sampleIndex);
+          const sampleName =
+            sample.smallSampleName || sample.smallSampleCode || `样品${sampleIndex + 1}`;
+
+          if (!sampleColumnMap[sampleKey]) {
+            sampleColumnMap[sampleKey] = {
+              fieldEnName: sampleKey,
+              fieldName: sampleName,
+              childrenMap: {},
+            };
+          }
+
+          (sample.projectVOList || []).forEach((project, projectIndex) => {
+            const projectKey = this.getProjectColumnKey(sampleKey, project, projectIndex);
+
+            if (!sampleColumnMap[sampleKey].childrenMap[projectKey]) {
+              sampleColumnMap[sampleKey].childrenMap[projectKey] = {
+                fieldEnName: projectKey,
+                fieldName:
+                  project.inspectionProjectName ||
+                  project.inspectionProjectCode ||
+                  `检验项目${projectIndex + 1}`,
                 width: 110,
                 isDynamicProject: true,
               };
             }
-            sampleProjects.push(project.inspectionProjectName);
+          });
+        });
+      });
+
+      const dynamicColumns = Object.values(sampleColumnMap).map((sampleColumn) => ({
+        fieldEnName: sampleColumn.fieldEnName,
+        fieldName: sampleColumn.fieldName,
+        children: Object.values(sampleColumn.childrenMap),
+      }));
+
+      const normalizedList = list.map((row) => {
+        const normalized = { ...row };
+
+        (row.sampleVOList || []).forEach((sample, sampleIndex) => {
+          const sampleKey = this.getSampleColumnKey(sample, sampleIndex);
+
+          (sample.projectVOList || []).forEach((project, projectIndex) => {
+            const projectKey = this.getProjectColumnKey(sampleKey, project, projectIndex);
+            normalized[projectKey] = project.inspectionResult ?? "";
           });
         });
 
         return normalized;
       });
 
-      const dynamicColumns = Object.values(projectColumnMap);
       return { normalizedList, dynamicColumns };
     },
-    updateRawMaterialColumns(dynamicColumns) {
-      const baseColumns = getTableColumnsByType(MaterialTypeEnum.RAW_MATERIAL);
-      const sampleNamesIndex = baseColumns.findIndex((col) => col.fieldEnName === "sampleNames");
+    updateColumnsWithSampleProjects(dynamicColumns) {
+      let baseColumns = getTableColumnsByType(this.currentMaterialType);
 
-      if (sampleNamesIndex === -1 || dynamicColumns.length === 0) {
+      if (
+        this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT &&
+        dynamicColumns.length > 0
+      ) {
+        baseColumns = baseColumns.filter(
+          (col) => !(col.fieldName === "成分" && Array.isArray(col.children))
+        );
+      }
+
+      const insertField = this.getSampleProjectInsertField(this.currentMaterialType);
+      const insertIndex = baseColumns.findIndex((col) => col.fieldEnName === insertField);
+
+      if (insertIndex === -1 || dynamicColumns.length === 0) {
         this.mainTableColumns = baseColumns;
         this.refreshTableLayout();
         return;
       }
 
-      const groupColumn = {
-        fieldEnName: "dynamicProjects",
-        fieldName: "检验项目",
-        children: dynamicColumns,
-      };
-
       const newColumns = [
-        ...baseColumns.slice(0, sampleNamesIndex + 1),
-        groupColumn,
-        ...baseColumns.slice(sampleNamesIndex + 1),
+        ...baseColumns.slice(0, insertIndex + 1),
+        ...dynamicColumns,
+        ...baseColumns.slice(insertIndex + 1),
       ];
 
       this.mainTableColumns = newColumns;

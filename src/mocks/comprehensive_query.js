@@ -369,6 +369,96 @@ function createRawMaterialProject(code, name, inspectionResult) {
   };
 }
 
+function createRawMaterialSample(code, name, projects = []) {
+  return {
+    smallSampleCode: code,
+    smallSampleName: name,
+    projectVOList: projects,
+  };
+}
+
+function createRawMaterialListRow({
+  id,
+  entrustmentCode,
+  batchNo,
+  entrustmentType = "0",
+  materialCode,
+  materialName,
+  materialOwner = "PURCHASE",
+  entrustSource = "0",
+  sampleVOList = [],
+  judgementResult = "1",
+  inspectionGroup = "TEAM_A",
+  inspectorName = "张三",
+  reInspectionFlag = "0",
+  inspectionTime = "2026-05-06 10:30:00",
+  remark = "",
+}) {
+  return {
+    id,
+    entrustmentCode,
+    batchNo,
+    entrustmentType,
+    materialType: MaterialTypeEnum.RAW_MATERIAL,
+    materialCode,
+    materialName,
+    materialOwner,
+    entrustSource,
+    inspectionMaterialCode: materialCode,
+    inspectionMaterialName: materialName,
+    sampleNames: sampleVOList.map((s) => s.smallSampleName).filter(Boolean).join("、"),
+    judgementResult,
+    inspectionGroup,
+    inspectorAccount: inspectorName,
+    inspectorName,
+    reInspectionFlag,
+    inspectionTime,
+    remark,
+    sampleVOList,
+  };
+}
+
+function createIntermediateProductRow({
+  id,
+  entrustmentCode,
+  batchNo,
+  entrustmentType = "0",
+  materialCode,
+  materialName,
+  materialOwner = "SELF_PRODUCED",
+  entrustSource = "3",
+  sampleVOList = [],
+  judgementResult = "1",
+  inspectionGroup = "TEAM_A",
+  inspectorName = "张三",
+  reInspectionFlag = "0",
+  inspectionTime = "2026-05-06 10:30:00",
+  remark = "",
+}) {
+  return {
+    id,
+    entrustmentCode,
+    batchNo,
+    entrustmentType,
+    materialType: MaterialTypeEnum.MIDDLE_PRODUCT,
+    materialCode,
+    materialName,
+    materialOwner,
+    entrustSource,
+    inspectionMaterialCode: materialCode,
+    inspectionMaterialName: materialName,
+    sampleNames: sampleVOList.map((s) => s.smallSampleName).filter(Boolean).join("、"),
+    judgementResult,
+    inspectionGroup,
+    inspectorAccount: inspectorName,
+    inspectorName,
+    reInspectionFlag,
+    inspectionTime,
+    remark,
+    sampleVOList,
+  };
+}
+
 function buildComponentValues() {
   const result = {};
   COMPONENT_ITEMS.forEach((item) => {
@@ -589,6 +679,92 @@ const RAW_MATERIAL_TEMPORARY_ROW = {
   ],
 };
 
+const RAW_MATERIAL_DYNAMIC_ROWS = [
+  createRawMaterialListRow({
+    id: "raw-dynamic-001",
+    entrustmentCode: "WT-RAW-DYN-001",
+    batchNo: "RAW-BATCH-001",
+    materialCode: "RM-001",
+    materialName: "PB粉",
+    sampleVOList: [
+      createRawMaterialSample("SAMPLE-A-001", "样品A", [
+        createRawMaterialProject("C", "碳含量", "1.00%"),
+        createRawMaterialProject("SI", "硅含量", "2.00%"),
+        createRawMaterialProject("MN", "锰含量", "0.50%"),
+      ]),
+      createRawMaterialSample("SAMPLE-B-001", "样品B", [
+        createRawMaterialProject("C", "碳含量", "0.95%"),
+        createRawMaterialProject("SI", "硅含量", "1.90%"),
+      ]),
+    ],
+  }),
+  createRawMaterialListRow({
+    id: "raw-dynamic-002",
+    entrustmentCode: "WT-RAW-DYN-002",
+    batchNo: "RAW-BATCH-002",
+    materialCode: "RM-002",
+    materialName: "麦克粉",
+    sampleVOList: [
+      createRawMaterialSample("SAMPLE-A-002", "样品A", [
+        createRawMaterialProject("C", "碳含量", "1.10%"),
+        createRawMaterialProject("H2O", "水分", "3.20%"),
+      ]),
+      createRawMaterialSample("SAMPLE-C-001", "样品C", [
+        createRawMaterialProject("GRANULARITY", "粒度", "86.50%"),
+        createRawMaterialProject("ASH", "灰分", "8.20%"),
+        createRawMaterialProject("S", "硫含量", "0.35%"),
+      ]),
+    ],
+  }),
+  createRawMaterialListRow({
+    id: "raw-dynamic-003",
+    entrustmentCode: "WT-RAW-DYN-003",
+    batchNo: "RAW-BATCH-003",
+    materialCode: "RM-003",
+    materialName: "纽曼粉",
+    sampleVOList: [
+      createRawMaterialSample("SAMPLE-B-002", "样品B", [
+        createRawMaterialProject("MN", "锰含量", "0.62%"),
+        createRawMaterialProject("P", "磷含量", "0.08%"),
+      ]),
+      createRawMaterialSample("SAMPLE-D-001", "样品D", [
+        createRawMaterialProject("H2O", "水分", "2.90%"),
+      ]),
+      createRawMaterialSample("SAMPLE-E-001", "样品E", [
+        createRawMaterialProject("C", "碳含量", "0.88%"),
+        createRawMaterialProject("VOLATILE", "挥发分", "12.40%"),
+      ]),
+    ],
+  }),
+  createRawMaterialListRow({
+    id: "raw-dynamic-004",
+    entrustmentCode: "WT-RAW-DYN-004",
+    batchNo: "RAW-BATCH-004",
+    materialCode: "RM-004",
+    materialName: "焦煤",
+    sampleVOList: [
+      createRawMaterialSample("SAMPLE-F-001", "样品F", [
+        createRawMaterialProject("ASH", "灰分", "9.10%"),
+        createRawMaterialProject("S", "硫含量", "0.41%"),
+        createRawMaterialProject("FIXED_C", "固定碳", "72.30%"),
+      ]),
+    ],
+  }),
+  createRawMaterialListRow({
+    id: "raw-dynamic-005",
+    entrustmentCode: "WT-RAW-DYN-005",
+    batchNo: "RAW-BATCH-005",
+    materialCode: "RM-005",
+    materialName: "石灰石",
+    sampleVOList: [
+      createRawMaterialSample("SAMPLE-A-003", "样品A", [
+        createRawMaterialProject("FE", "铁含量", "58.40%"),
+        createRawMaterialProject("SIO2", "二氧化硅", "6.70%"),
+      ]),
+    ],
+  }),
+];
+
 const RAW_MATERIAL_TEMPORARY_DETAIL = {
   baseInfo: {
     entrustCode: "WHL1I1E123D00173Y01",
@@ -806,7 +982,59 @@ const RAW_MATERIAL_REGULAR_DETAIL = {
   },
 };
 
+const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
+  createIntermediateProductRow({
+    id: "mid-dynamic-001",
+    entrustmentCode: "WT-MID-DYN-001",
+    batchNo: "MID-BATCH-001",
+    materialCode: "MID-001",
+    materialName: "烧结矿",
+    sampleVOList: [
+      createRawMaterialSample("MID-SAMPLE-A-001", "中间样A", [
+        createRawMaterialProject("TFE", "全铁", "56.20%"),
+        createRawMaterialProject("CAO", "氧化钙", "9.80%"),
+      ]),
+      createRawMaterialSample("MID-SAMPLE-B-001", "中间样B", [
+        createRawMaterialProject("SIO2", "二氧化硅", "5.40%"),
+        createRawMaterialProject("MGO", "氧化镁", "2.10%"),
+      ]),
+    ],
+  }),
+  createIntermediateProductRow({
+    id: "mid-dynamic-002",
+    entrustmentCode: "WT-MID-DYN-002",
+    batchNo: "MID-BATCH-002",
+    materialCode: "MID-002",
+    materialName: "球团矿",
+    sampleVOList: [
+      createRawMaterialSample("MID-SAMPLE-A-002", "中间样A", [
+        createRawMaterialProject("TFE", "全铁", "57.10%"),
+        createRawMaterialProject("S", "硫含量", "0.03%"),
+      ]),
+      createRawMaterialSample("MID-SAMPLE-C-001", "中间样C", [
+        createRawMaterialProject("RDI", "低温还原粉化率", "22.50%"),
+      ]),
+    ],
+  }),
+  createIntermediateProductRow({
+    id: "mid-dynamic-003",
+    entrustmentCode: "WT-MID-DYN-003",
+    batchNo: "MID-BATCH-003",
+    materialCode: "MID-003",
+    materialName: "铁水",
+    sampleVOList: [
+      createRawMaterialSample("MID-SAMPLE-D-001", "中间样D", [
+        createRawMaterialProject("C", "碳含量", "4.50%"),
+        createRawMaterialProject("SI", "硅含量", "0.45%"),
+        createRawMaterialProject("P", "磷含量", "0.09%"),
+      ]),
+    ],
+  }),
+];
+
 const ROW_STORE = [];
+ROW_STORE.push(...RAW_MATERIAL_DYNAMIC_ROWS.map((row) => ({ ...row })));
+ROW_STORE.push(...INTERMEDIATE_PRODUCT_DYNAMIC_ROWS.map((row) => ({ ...row })));
 ROW_STORE.push({ ...RAW_MATERIAL_REGULAR_ROW });
 ROW_STORE.push({ ...RAW_MATERIAL_TEMPORARY_ROW });
 

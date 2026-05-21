@@ -87,6 +87,10 @@ export default {
       const field = this.column.fieldEnName;
       const value = row?.[field];
 
+      if (this.column.isDynamicProject) {
+        return value ?? "";
+      }
+
       if (field === "judgementResult") {
         return this.getResultLabel(value);
       }
