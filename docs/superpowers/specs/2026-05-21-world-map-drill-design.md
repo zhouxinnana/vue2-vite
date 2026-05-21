@@ -93,7 +93,8 @@
 国家地图：
 
 - 双击国家后，根据国家代码动态加载对应 GeoJSON。
-- 首选在线服务：`https://geojson-maps.ash.ms/{countryCode}.geo.json` 或同类 GeoJSON CDN。
+- 首选在线服务：`https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.geojson`。
+- 国家下钻时从聚合 GeoJSON 中按 ISO 3166-1 Alpha-2 国家代码提取单个国家边界。
 - 如果选定 CDN 不可用，实现中保留统一加载函数，便于替换为其它源。
 - 加载成功后调用 `echarts.registerMap(countryCode, geoJSON)`。
 - 使用 `Map` 对已加载的 GeoJSON 进行内存缓存。
