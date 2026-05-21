@@ -92,6 +92,14 @@ const demoPageRoutes = [
     },
   },
   {
+    path: "demo/tree-select",
+    name: "TreeSelectDemo",
+    component: () => import("../views/pages/TreeSelectDemo.vue"),
+    meta: {
+      title: "TreeSelect 下拉树",
+    },
+  },
+  {
     path: "demo/test",
     name: "Test",
     component: () => import("../views/pages/Test.vue"),
