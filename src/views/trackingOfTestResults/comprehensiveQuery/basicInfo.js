@@ -26,16 +26,16 @@ export const rawMaterialBasicInfoFields = [
   },
   {
     label: "委托数量",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, baseInfo.entrustQuantity, rowData.entrustCount, rowData.entrustQuantity),
   },
   {
     label: "取样点",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, baseInfo.samplingPoint, baseInfo.samplePoint, rowData.samplingPosition, rowData.samplingPoint),
   },
   {
     label: "报出时间",
     span: 3,
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, rowData.reportTime),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, baseInfo.publishTime, rowData.reportTime),
   },
 ];
 
@@ -58,11 +58,11 @@ export const intermediateBasicInfoFields = [
   },
   {
     label: "委托数量",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, baseInfo.entrustQuantity, rowData.entrustCount, rowData.entrustQuantity),
   },
   {
     label: "取样点",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, baseInfo.samplingPoint, baseInfo.samplePoint, rowData.samplingPosition, rowData.samplingPoint),
   },
   {
     label: "炉/铁次号",
@@ -101,16 +101,16 @@ export const auxiliarySpareBasicInfoFields = [
   },
   {
     label: "委托数量",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, baseInfo.entrustQuantity, rowData.entrustCount, rowData.entrustQuantity),
   },
   {
     label: "取样点",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, baseInfo.samplingPoint, baseInfo.samplePoint, rowData.samplingPosition, rowData.samplingPoint),
   },
   {
     label: "报出时间",
     span: 3,
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, rowData.reportTime),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, baseInfo.publishTime, rowData.reportTime),
   },
 ];
 

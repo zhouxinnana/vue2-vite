@@ -1111,174 +1111,6 @@ const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
   }),
 ];
 
-const INTERMEDIATE_PRODUCT_TEMPORARY_DETAIL = {
-  baseInfo: {
-    entrustCode: "WHL1I1E123D00173Y01",
-    entrustmentCode: "WHL1I1E123D00173Y01",
-    batchNo: "-",
-    entrustSource: "自产",
-    materialCode: "XXXXXXXX",
-    materialName: "",
-    entrustQuantity: "1",
-    samplingPoint: "",
-    heatTapNo: "XXXXXXXX",
-    lineName: "2",
-    subProcess: "",
-    productionLine: "XXXXXXXX",
-  },
-  entrustDetail: {
-    rows: [
-      {
-        entrustCode: "123644",
-        entrustUnit: "",
-        entruster: "",
-        sampleType: "临时样",
-        sampleCode: "CY01230430001、xxx",
-        judgeResult: "合格",
-        itemB: "1",
-        itemD: "2",
-        itemE: "3",
-        itemF: "2.5",
-        itemG: "3",
-        issueTime: "",
-      },
-    ],
-  },
-  sampleDetail: {
-    columns: [
-      { prop: "rowLabel", label: "检验项目", minWidth: 120 },
-      { prop: "granularity", label: "粒度0-25mm", minWidth: 120 },
-      { prop: "item2", label: "检验项目2", minWidth: 110 },
-      { prop: "item3", label: "检验项目3", minWidth: 110 },
-      { prop: "item4", label: "检验项目4", minWidth: 110 },
-      { prop: "item5", label: "检验项目5", minWidth: 110 },
-      { prop: "item6", label: "检验项目6", minWidth: 110 },
-      { prop: "item7", label: "检验项目7", minWidth: 110 },
-      { prop: "inspector", label: "检验人", minWidth: 110 },
-      { prop: "inspectTeam", label: "检验班组", minWidth: 110 },
-      { prop: "inspectTime", label: "检验时间", minWidth: 140 },
-    ],
-    rows: [
-      {
-        rowLabel: "单位",
-        granularity: "",
-        item2: "",
-        item3: "",
-        item4: "",
-        item5: "",
-        item6: "",
-        item7: "",
-        inspector: "",
-        inspectTeam: "",
-        inspectTime: "",
-      },
-    ],
-  },
-};
-
-function createCategoryDetail({ entrustSourceLabel, entrustCount, isTemporary }) {
-  const entrustRows = isTemporary
-    ? [
-        {
-          entrustCode: "123644",
-          entrustUnit: "",
-          entruster: "",
-          sampleType: "临时样",
-          sampleCode: "CY01230430001、xxx",
-          judgeResult: "合格",
-          itemB: "1",
-          itemD: "2",
-          itemE: "3",
-          itemF: "2.5",
-          itemG: "3",
-          issueTime: "",
-        },
-      ]
-    : [
-        {
-          entrustCode: "123644",
-          entrustUnit: "",
-          entruster: "",
-          sampleType: "正样",
-          sampleCode: "CY01230430001、xxx",
-          judgeResult: "合格",
-          itemB: "1",
-          itemD: "2",
-          itemE: "3",
-          itemF: "2.5",
-          itemG: "3",
-          issueTime: "",
-        },
-        {
-          entrustCode: "122644",
-          entrustUnit: "",
-          entruster: "",
-          sampleType: "抽样",
-          sampleCode: "CY01230430003、xxx",
-          judgeResult: "合格",
-          itemB: "1",
-          itemD: "2",
-          itemE: "3",
-          itemF: "2.6",
-          itemG: "3",
-          issueTime: "",
-        },
-      ];
-
-  return {
-    baseInfo: {
-      entrustCode: "WHL1I1E123D00173Y01",
-      entrustmentCode: "WHL1I1E123D00173Y01",
-      batchNo: isTemporary ? "-" : "WHL1I1E123D00173Y01",
-      entrustSource: entrustSourceLabel,
-      materialCode: "XXXXXXXX",
-      materialName: "",
-      entrustQuantity: String(entrustCount),
-      samplingPoint: isTemporary ? "-" : "",
-      reportTime: "xxx",
-    },
-    entrustDetail: {
-      rows: entrustRows,
-      standardRow: isTemporary
-        ? {}
-        : {
-            entrustCode: "标准值范围",
-            itemB: "1≤x≤3",
-            itemD: "1≤x≤3",
-            itemE: "1≤x≤3",
-            itemF: "1≤x≤3",
-            itemG: "1≤x≤3",
-          },
-    },
-    sampleDetail: {
-      columns: [
-        { prop: "rowLabel", label: "检验项目", minWidth: 120 },
-        { prop: "granularity", label: "粒度0-25mm", minWidth: 120 },
-        { prop: "item2", label: "检验项目2", minWidth: 110 },
-        { prop: "item3", label: "检验项目3", minWidth: 110 },
-        { prop: "item4", label: "检验项目4", minWidth: 110 },
-        { prop: "item5", label: "检验项目5", minWidth: 110 },
-        { prop: "item6", label: "检验项目6", minWidth: 110 },
-        { prop: "item7", label: "检验项目7", minWidth: 110 },
-        { prop: "inspector", label: "检验人", minWidth: 110 },
-        { prop: "inspectTeam", label: "检验班组", minWidth: 110 },
-        { prop: "inspectTime", label: "检验时间", minWidth: 140 },
-      ],
-      rows: [
-        { rowLabel: "单位", granularity: "", item2: "", item3: "", item4: "", item5: "", item6: "", item7: "", inspector: "", inspectTeam: "", inspectTime: "" },
-        { rowLabel: "原始数据", granularity: "", item2: "", item3: "", item4: "", item5: "", item6: "", item7: "", inspector: "", inspectTeam: "", inspectTime: "" },
-        ...(isTemporary
-          ? []
-          : [
-              { rowLabel: "一次复检原始数据", granularity: "", item2: "", item3: "", item4: "", item5: "", item6: "", item7: "", inspector: "", inspectTeam: "", inspectTime: "" },
-              { rowLabel: "二次复检原始数据", granularity: "", item2: "", item3: "", item4: "", item5: "", item6: "", item7: "", inspector: "", inspectTeam: "", inspectTime: "" },
-              { rowLabel: "审核通过数据", granularity: "", item2: "", item3: "", item4: "", item5: "", item6: "", item7: "", inspector: "", inspectTeam: "", inspectTime: "" },
-            ]),
-      ],
-    },
-  };
-}
-
 const AUXILIARY_ROWS = [
   createInspectionResultRow({
     id: "aux-regular-001",
@@ -1423,16 +1255,6 @@ const IRON_SAMPLE_ROWS = [
     ],
   }),
 ];
-
-const AUXILIARY_DETAIL_MAP = {
-  "aux-regular-001": createCategoryDetail({ entrustSourceLabel: "自产", entrustCount: 2, isTemporary: false }),
-  "aux-temp-001": createCategoryDetail({ entrustSourceLabel: "进厂", entrustCount: 1, isTemporary: true }),
-};
-
-const SPARE_DETAIL_MAP = {
-  "spare-regular-001": createCategoryDetail({ entrustSourceLabel: "自产", entrustCount: 2, isTemporary: false }),
-  "spare-temp-001": createCategoryDetail({ entrustSourceLabel: "进厂", entrustCount: 1, isTemporary: true }),
-};
 
 function buildIronDetailFromRow(row = {}) {
   const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
@@ -1665,17 +1487,17 @@ function filterRows(payload = {}) {
 
 function filterInspectionResultRows(payload = {}) {
   return ROW_STORE.filter((row) => {
-    if (!includesText(row.entrustmentCode, payload.entrustmentCode)) return false;
+    if (!includesText(row.entrustmentCode || row.entrustCode, payload.entrustmentCode || payload.entrustCode)) return false;
     if (!includesText(row.batchNo, payload.batchNo)) return false;
     if (!matchesMaterialName(row, payload.materialName)) return false;
     if (payload.materialOwner && row.materialOwner !== payload.materialOwner) return false;
-    if (payload.judgementResult && row.judgementResult !== payload.judgementResult) return false;
+    if ((payload.judgementResult || payload.inspectResult) && (row.judgementResult || row.inspectResult) !== (payload.judgementResult || payload.inspectResult)) return false;
     if (!includesText(row.sampleNames, payload.sampleName)) return false;
-    if (!includesText(row.heatTapNo, payload.heatTapNo)) return false;
-    if (!includesText(row.pourNo, payload.pourNo)) return false;
+    if (!includesText(row.heatTapNo || row.heatNumber, payload.heatTapNo || payload.heatNumber)) return false;
+    if (!includesText(row.pourNo || row.tankNo, payload.pourNo || payload.tankNo)) return false;
     if (!includesText(row.sampleCode, payload.sampleCode)) return false;
-    if (!includesText(row.lineCode, payload.lineCode)) return false;
-    if (!includesText(row.lineName, payload.lineName)) return false;
+    if (!includesText(row.lineCode || row.furnaceLine || row.productionLine, payload.lineCode || payload.furnaceLine || payload.productionLine)) return false;
+    if (!includesText(row.lineName || row.furnaceLine || row.productionLine, payload.lineName)) return false;
 
     if (payload.inspectionTimeStart) {
       const rowDate = dayjs(row.inspectionTime).format("YYYY-MM-DD");
@@ -1789,9 +1611,6 @@ const mock = [
       if (!row) {
         return createMockResponse(null, "记录不存在");
       }
-      if (row.entrustmentType === EntrustTypeEnum.TEMPORARY) {
-        return createMockResponse(INTERMEDIATE_PRODUCT_TEMPORARY_DETAIL);
-      }
       return createMockResponse(buildBulkDetailFromRow(row));
     },
   },
@@ -1824,7 +1643,7 @@ const mock = [
       if (!row) {
         return createMockResponse(null, "记录不存在");
       }
-      return createMockResponse(AUXILIARY_DETAIL_MAP[row.id] || buildBulkDetailFromRow(row));
+      return createMockResponse(buildBulkDetailFromRow(row));
     },
   },
   {
@@ -1840,7 +1659,7 @@ const mock = [
       if (!row) {
         return createMockResponse(null, "记录不存在");
       }
-      return createMockResponse(SPARE_DETAIL_MAP[row.id] || buildBulkDetailFromRow(row));
+      return createMockResponse(buildBulkDetailFromRow(row));
     },
   },
   {

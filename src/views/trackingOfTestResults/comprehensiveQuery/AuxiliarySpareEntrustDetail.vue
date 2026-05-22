@@ -104,6 +104,7 @@
 <script>
 import { callWithErrorMsg } from "@/utils";
 import { buildBasicInfoItems, auxiliarySpareBasicInfoFields } from "./basicInfo";
+import { buildSampleDetail } from "./sampleDetail";
 import {
   EntrustSourceEnum,
   EntrustTypeEnum,
@@ -143,6 +144,34 @@ function getProjectValue(projects = [], code, fallbackIndex) {
     (item) => String(item.inspectionProjectCode || "").toUpperCase() === code
   );
   return project?.inspectionResult ?? safeArray(projects)[fallbackIndex]?.inspectionResult ?? "";
+}
+
+function hasValue(value) {
+  return value !== undefined && value !== null && value !== "";
+}
+
+function formatStandardSymbol(symbol) {
+  return Number(symbol) === 0 ? "<" : "<=";
+}
+
+function formatStandardRange(project = {}) {
+  const min = project.purchaseStandardMin;
+  const max = project.purchaseStandardMax;
+  const minText = hasValue(min) ? String(min) : "";
+  const maxText = hasValue(max) ? String(max) : "";
+  if (minText && maxText) {
+    return `${minText}${formatStandardSymbol(project.purchaseStandardMinSymbol)}x${formatStandardSymbol(project.purchaseStandardMaxSymbol)}${maxText}`;
+  }
+  if (minText) return `${minText}${formatStandardSymbol(project.purchaseStandardMinSymbol)}x`;
+  if (maxText) return `x${formatStandardSymbol(project.purchaseStandardMaxSymbol)}${maxText}`;
+  return "";
+}
+
+function getProjectStandardValue(projects = [], code, fallbackIndex) {
+  const project = safeArray(projects).find(
+    (item) => String(item.inspectionProjectCode || "").toUpperCase() === code
+  ) || safeArray(projects)[fallbackIndex];
+  return formatStandardRange(project);
 }
 
 export default {
@@ -218,7 +247,7 @@ export default {
     baseInfo() {
       return {
         ...this.rowData,
-        ...safeObject(this.detailData.baseInfo),
+        ...this.normalizeBaseInfo(this.detailData),
       };
     },
     summaryInfo() {
@@ -235,14 +264,6 @@ export default {
       });
     },
     entrustRows() {
-      const detailRows = safeArray(this.detailData.entrustDetail?.rows);
-      if (detailRows.length) {
-        return detailRows.map((row, index) => ({
-          ...row,
-          __rowKey: row.__rowKey || row.id || `${row.entrustCode || "entrust"}-${index}`,
-        }));
-      }
-
       return safeArray(this.detailData.entrustVOList).map((entrust, index) => {
         const projects = safeArray(entrust.sampleVOList).flatMap((sample) => safeArray(sample.projectVOList));
         return {
@@ -264,28 +285,31 @@ export default {
     },
     entrustTableRows() {
       const rows = [...this.entrustRows];
-      const standardRow = safeObject(this.detailData.entrustDetail?.standardRow);
-      if (Object.keys(standardRow).length) {
+      const projects = safeArray(this.detailData.entrustVOList).flatMap((entrust) =>
+        safeArray(entrust.sampleVOList).flatMap((sample) => safeArray(sample.projectVOList))
+      );
+      if (!this.isTemporaryDetail && projects.length) {
         rows.push({
-          ...standardRow,
           __rowKey: "standard-row",
           __isSummary: true,
+          entrustCode: "标准值范围",
+          itemB: getProjectStandardValue(projects, "B", 0),
+          itemD: getProjectStandardValue(projects, "D", 1),
+          itemE: getProjectStandardValue(projects, "E", 2),
+          itemF: getProjectStandardValue(projects, "F", 3),
+          itemG: getProjectStandardValue(projects, "G", 4),
         });
       }
       return rows;
     },
+    sampleDetail() {
+      return buildSampleDetail(this.detailData);
+    },
     sampleColumns() {
-      return safeArray(this.detailData.sampleDetail?.columns).map((column) => ({
-        prop: column.prop || column.fieldEnName,
-        label: column.label || column.fieldName,
-        minWidth: column.minWidth || column.width || 110,
-      }));
+      return this.sampleDetail.columns;
     },
     sampleRows() {
-      return safeArray(this.detailData.sampleDetail?.rows).map((row, index) => ({
-        ...row,
-        __rowKey: row.__rowKey || `${row.rowLabel || "sample"}-${index}`,
-      }));
+      return this.sampleDetail.rows;
     },
   },
   watch: {
@@ -321,11 +345,7 @@ export default {
     },
     normalizeDetail(data) {
       const normalized = safeObject(data);
-      if (Object.keys(safeObject(normalized.baseInfo)).length) return normalized;
-      return {
-        ...normalized,
-        baseInfo: this.normalizeBaseInfo(normalized),
-      };
+      return normalized;
     },
     async loadDetail() {
       const id = this.rowData.id;
@@ -340,10 +360,10 @@ export default {
         await callWithErrorMsg(this.detailApi, {
           id,
           batchNo: this.rowData.batchNo,
-          entrustmentType: this.rowData.entrustmentType,
+          entrustmentType: this.rowData.entrustmentType ?? this.rowData.entrustType,
           entrustSource: this.rowData.entrustSource,
-          heatTapNo: this.rowData.heatTapNo,
-          pourNo: this.rowData.pourNo,
+          heatTapNo: this.rowData.heatTapNo || this.rowData.heatNumber,
+          pourNo: this.rowData.pourNo || this.rowData.tankNo,
         }, (data) => {
           if (token !== this.requestToken) return;
           this.detailData = this.normalizeDetail(data);

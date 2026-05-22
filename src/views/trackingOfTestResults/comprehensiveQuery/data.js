@@ -142,17 +142,13 @@ export function createRawMaterialQueryColumns() {
  */
 export function createCommonQueryColumns() {
   return [
-    createSelectColumn("materialName", "物料名称"),
+    createInputColumn("entrustCode", "委托编码"),
+    createInputColumn("heatNumber", "炉/铁次号"),
     createSelectColumn("materialOwner", "物料所属", [], { filterable: false }),
-    createInspectResultColumn(),
     createInspectDateColumn(),
-    createInputColumn("batchNo", "批次号"),
-    createInputColumn("entrustmentCode", "委托编码"),
-    createInputColumn("sampleName", "样品名称"),
-    createInputColumn("heatTapNo", "炉/铁次号"),
-    createInputColumn("pourNo", "铁水罐号"),
-    createInputColumn("sampleCode", "样品编码"),
-    createSelectColumn("lineCode", "产线", PRODUCTION_LINE_OPTIONS),
+    createInspectResultColumn("inspectResult"),
+    createSelectColumn("materialName", "物料名称"),
+    createSelectColumn("productionLine", "产线", PRODUCTION_LINE_OPTIONS),
   ];
 }
 
@@ -162,17 +158,13 @@ export function createCommonQueryColumns() {
  */
 export function createIronSampleQueryColumns() {
   return [
-    createSelectColumn("materialName", "物料名称"),
-    createSelectColumn("materialOwner", "物料所属", [], { filterable: false }),
-    createInspectResultColumn(),
-    createInspectDateColumn(),
-    createInputColumn("batchNo", "批次号"),
-    createInputColumn("entrustmentCode", "委托编码"),
-    createInputColumn("sampleName", "样品名称"),
-    createInputColumn("heatTapNo", "炉/铁次号"),
-    createInputColumn("pourNo", "浇次号/罐号"),
+    createInputColumn("heatNumber", "炉/铁次号"),
+    createInputColumn("tankNo", "罐号"),
     createInputColumn("sampleCode", "样品编码"),
-    createSelectColumn("lineCode", "炉机线", FURNACE_LINE_OPTIONS, { multiple: true }),
+    createSelectColumn("furnaceLine", "炉机线", FURNACE_LINE_OPTIONS, { multiple: true }),
+    createInspectDateColumn(),
+    createInspectResultColumn("inspectResult"),
+    createInputColumn("entrustCode", "委托编码"),
   ];
 }
 
@@ -283,21 +275,25 @@ export function createRawMaterialTableColumns() {
  */
 export function createCommonTableColumns() {
   return [
-    { fieldEnName: "entrustmentCode", fieldName: "委托编码", width: 150 },
+    { fieldEnName: "entrustCode", fieldName: "委托编码", width: 150 },
     { fieldEnName: "batchNo", fieldName: "批次号", width: 120 },
-    { fieldEnName: "entrustmentType", fieldName: "委托类型", width: 100 },
+    { fieldEnName: "entrustType", fieldName: "委托类型", width: 100 },
     { fieldEnName: "materialOwner", fieldName: "物料所属", width: 120 },
     { fieldEnName: "entrustSource", fieldName: "委托来源", width: 120 },
-    { fieldEnName: "materialCode", fieldName: "物料编码", width: 120 },
     { fieldEnName: "materialName", fieldName: "物料名称", width: 150 },
-    { fieldEnName: "inspectionMaterialCode", fieldName: "检验物料编码", width: 140 },
-    { fieldEnName: "inspectionMaterialName", fieldName: "检验物料名称", width: 140 },
-    { fieldEnName: "sampleNames", fieldName: "样品名称", width: 150 },
-    { fieldEnName: "judgementResult", fieldName: "检验结果", width: 100 },
-    { fieldEnName: "inspectionGroup", fieldName: "检验班组", width: 100 },
-    { fieldEnName: "inspectorName", fieldName: "检验人", width: 100 },
-    { fieldEnName: "reInspectionFlag", fieldName: "是否发起复检", width: 120 },
-    { fieldEnName: "inspectionTime", fieldName: "检验时间", width: 160 },
+    { fieldEnName: "heatNumber", fieldName: "炉/铁次号", width: 120 },
+    { fieldEnName: "furnaceLine", fieldName: "炉机线", width: 100 },
+    { fieldEnName: "subProcess", fieldName: "子工序", width: 100 },
+    { fieldEnName: "productionLine", fieldName: "产线", width: 100 },
+    { fieldEnName: "sampleType", fieldName: "取样类型", width: 100 },
+    createGroupColumn("成分", [
+      createLeafColumn("component_C", "碳含量", 100),
+      createLeafColumn("component_SI", "硅含量", 100),
+    ]),
+    { fieldEnName: "inspectResult", fieldName: "检验结果", width: 100 },
+    { fieldEnName: "inspectTeam", fieldName: "检验班组", width: 100 },
+    { fieldEnName: "inspector", fieldName: "检验人", width: 100 },
+    { fieldEnName: "inspectTime", fieldName: "检验时间", width: 160 },
     { fieldEnName: "remark", fieldName: "备注", minWidth: 150 },
     { fieldEnName: "action", fieldName: "操作", width: 100, fixed: "right" },
   ];
@@ -309,22 +305,22 @@ export function createCommonTableColumns() {
  */
 export function createIronSampleTableColumns() {
   return [
-    { fieldEnName: "entrustmentCode", fieldName: "委托编码", width: 150 },
-    { fieldEnName: "batchNo", fieldName: "批次号", width: 120 },
-    { fieldEnName: "entrustmentType", fieldName: "委托类型", width: 100 },
-    { fieldEnName: "materialOwner", fieldName: "物料所属", width: 120 },
+    { fieldEnName: "heatNumber", fieldName: "铁次号", width: 140 },
+    { fieldEnName: "tankNo", fieldName: "罐号", width: 100 },
+    { fieldEnName: "entrustCode", fieldName: "委托编码", width: 150 },
+    { fieldEnName: "entrustType", fieldName: "委托类型", width: 100 },
     { fieldEnName: "materialName", fieldName: "物料名称", width: 120 },
-    { fieldEnName: "inspectionMaterialName", fieldName: "检验物料名称", width: 140 },
-    { fieldEnName: "entrustSource", fieldName: "委托来源", width: 120 },
-    { fieldEnName: "sampleNames", fieldName: "样品名称", width: 150 },
-    { fieldEnName: "heatTapNo", fieldName: "炉/铁次号", width: 130 },
-    { fieldEnName: "pourNo", fieldName: "浇次号/罐号", width: 120 },
-    { fieldEnName: "lineName", fieldName: "炉机线", width: 100 },
-    { fieldEnName: "judgementResult", fieldName: "检验结果", width: 100 },
-    { fieldEnName: "inspectionGroup", fieldName: "检验班组", width: 100 },
-    { fieldEnName: "inspectorName", fieldName: "检验人", width: 100 },
-    { fieldEnName: "reInspectionFlag", fieldName: "是否发起复检", width: 120 },
-    { fieldEnName: "inspectionTime", fieldName: "检验时间", width: 160 },
+    { fieldEnName: "tapOrder", fieldName: "出铁次序", width: 100 },
+    { fieldEnName: "furnaceLine", fieldName: "炉机线", width: 100 },
+    { fieldEnName: "sampleType", fieldName: "取样类型", width: 100 },
+    createGroupColumn("成分", [
+      createLeafColumn("component_1", "检验项目1", 110),
+      createLeafColumn("component_2", "检验项目2", 110),
+    ]),
+    { fieldEnName: "inspectResult", fieldName: "检验结果", width: 100 },
+    { fieldEnName: "inspectTeam", fieldName: "检验班组", width: 100 },
+    { fieldEnName: "inspector", fieldName: "检验人", width: 100 },
+    { fieldEnName: "inspectTime", fieldName: "检验时间", width: 160 },
     { fieldEnName: "remark", fieldName: "备注", minWidth: 150 },
     { fieldEnName: "action", fieldName: "操作", width: 100, fixed: "right" },
   ];

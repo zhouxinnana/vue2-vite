@@ -110,6 +110,7 @@ import { callWithErrorMsg } from "@/utils";
 import { intermediateDetailApi } from "@/api/trackingOfTestResults/comprehensiveQuery";
 import RawMaterialEntrustDetail from "./RawMaterialEntrustDetail.vue";
 import { buildBasicInfoItems, intermediateBasicInfoFields } from "./basicInfo";
+import { buildSampleDetail } from "./sampleDetail";
 import {
   EntrustSourceEnum,
   EntrustTypeEnum,
@@ -227,7 +228,7 @@ export default {
     baseInfo() {
       return {
         ...this.rowData,
-        ...safeObject(this.detailData.baseInfo),
+        ...this.normalizeBaseInfo(this.detailData),
       };
     },
     summaryEntrustCode() {
@@ -240,14 +241,6 @@ export default {
       });
     },
     entrustRows() {
-      const detailRows = safeArray(this.detailData.entrustDetail?.rows);
-      if (detailRows.length) {
-        return detailRows.map((row, index) => ({
-          ...row,
-          __rowKey: row.__rowKey || row.id || `${row.entrustCode || "entrust"}-${index}`,
-        }));
-      }
-
       return safeArray(this.detailData.entrustVOList).map((entrust, index) => {
         const projects = safeArray(entrust.sampleVOList).flatMap((sample) => safeArray(sample.projectVOList));
         return {
@@ -267,55 +260,14 @@ export default {
         };
       });
     },
+    sampleDetail() {
+      return buildSampleDetail(this.detailData);
+    },
     sampleColumns() {
-      const columns = safeArray(this.detailData.sampleDetail?.columns);
-      if (columns.length) {
-        return columns.map((column) => ({
-          prop: column.prop || column.fieldEnName,
-          label: column.label || column.fieldName,
-          minWidth: column.minWidth || column.width || 110,
-        }));
-      }
-
-      return [
-        { prop: "rowLabel", label: "检验项目", minWidth: 120 },
-        { prop: "granularity", label: "粒度0-25mm", minWidth: 120 },
-        { prop: "item2", label: "检验项目2", minWidth: 110 },
-        { prop: "item3", label: "检验项目3", minWidth: 110 },
-        { prop: "item4", label: "检验项目4", minWidth: 110 },
-        { prop: "item5", label: "检验项目5", minWidth: 110 },
-        { prop: "item6", label: "检验项目6", minWidth: 110 },
-        { prop: "item7", label: "检验项目7", minWidth: 110 },
-        { prop: "inspector", label: "检验人", minWidth: 110 },
-        { prop: "inspectTeam", label: "检验班组", minWidth: 110 },
-        { prop: "inspectTime", label: "检验时间", minWidth: 140 },
-      ];
+      return this.sampleDetail.columns;
     },
     sampleRows() {
-      const detailRows = safeArray(this.detailData.sampleDetail?.rows);
-      if (detailRows.length) {
-        return detailRows.map((row, index) => ({
-          ...row,
-          __rowKey: row.__rowKey || `${row.rowLabel || "sample"}-${index}`,
-        }));
-      }
-
-      return [
-        {
-          __rowKey: "unit",
-          rowLabel: "单位",
-          granularity: "",
-          item2: "",
-          item3: "",
-          item4: "",
-          item5: "",
-          item6: "",
-          item7: "",
-          inspector: "",
-          inspectTeam: "",
-          inspectTime: "",
-        },
-      ];
+      return this.sampleDetail.rows;
     },
   },
   watch: {
@@ -358,15 +310,7 @@ export default {
     },
     normalizeTemporaryDetail(data) {
       const normalized = safeObject(data);
-      const baseInfo = safeObject(normalized.baseInfo);
-      if (Object.keys(baseInfo).length) {
-        return normalized;
-      }
-
-      return {
-        ...normalized,
-        baseInfo: this.normalizeBaseInfo(normalized),
-      };
+      return normalized;
     },
     async loadTemporaryDetail() {
       const id = this.rowData.id;
@@ -381,10 +325,10 @@ export default {
         await callWithErrorMsg(intermediateDetailApi, {
           id,
           batchNo: this.rowData.batchNo,
-          entrustmentType: this.rowData.entrustmentType,
+          entrustmentType: this.rowData.entrustmentType ?? this.rowData.entrustType,
           entrustSource: this.rowData.entrustSource,
-          heatTapNo: this.rowData.heatTapNo,
-          pourNo: this.rowData.pourNo,
+          heatTapNo: this.rowData.heatTapNo || this.rowData.heatNumber,
+          pourNo: this.rowData.pourNo || this.rowData.tankNo,
         }, (data) => {
           if (token !== this.requestToken) return;
           this.detailData = this.normalizeTemporaryDetail(data);

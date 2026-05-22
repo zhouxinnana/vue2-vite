@@ -347,20 +347,27 @@ export default {
       return {
         materialName: treeMaterialName || this.query.materialName,
         materialOwner: this.query.materialOwner,
-        judgementResult: this.query.judgementResult,
+        judgementResult: this.query.judgementResult || this.query.inspectResult,
         inspectionTimeStart,
         inspectionTimeEnd,
         batchNo: this.query.batchNo,
-        entrustmentCode: this.query.entrustmentCode,
+        entrustmentCode: this.query.entrustmentCode || this.query.entrustCode,
         sampleName: this.query.sampleName,
-        heatTapNo: this.query.heatTapNo,
-        pourNo: this.query.pourNo,
+        heatTapNo: this.query.heatTapNo || this.query.heatNumber,
+        pourNo: this.query.pourNo || this.query.tankNo,
         sampleCode: this.query.sampleCode,
-        lineCode: Array.isArray(this.query.lineCode)
-          ? this.query.lineCode.join(",")
-          : this.query.lineCode,
+        lineCode: this.getQueryLineCode(),
         lineName: "",
       };
+    },
+    getQueryLineCode() {
+      const lineCode = Array.isArray(this.query.lineCode)
+        ? this.query.lineCode.join(",")
+        : this.query.lineCode;
+      const furnaceLine = Array.isArray(this.query.furnaceLine)
+        ? this.query.furnaceLine.join(",")
+        : this.query.furnaceLine;
+      return lineCode || furnaceLine || this.query.productionLine || "";
     },
     buildListPayload() {
       if (isInspectionResultType(this.currentMaterialType)) {
@@ -536,10 +543,12 @@ export default {
           MaterialTypeEnum.MIDDLE_PRODUCT,
           MaterialTypeEnum.AUXILIARY_MATERIAL,
           MaterialTypeEnum.SPARE_PARTS,
-          MaterialTypeEnum.IRON_SAMPLE,
         ].includes(type)
       ) {
-        return "sampleNames";
+        return "sampleType";
+      }
+      if (type === MaterialTypeEnum.IRON_SAMPLE) {
+        return "sampleType";
       }
       return "";
     },
@@ -585,7 +594,7 @@ export default {
       }));
 
       const normalizedList = list.map((row) => {
-        const normalized = { ...row };
+        const normalized = this.normalizeDisplayRow(row);
 
         (row.sampleVOList || []).forEach((sample, sampleIndex) => {
           const sampleKey = this.getSampleColumnKey(sample, sampleIndex);
@@ -600,6 +609,27 @@ export default {
       });
 
       return { normalizedList, dynamicColumns };
+    },
+    normalizeDisplayRow(row = {}) {
+      const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
+      const firstSample = sampleVOList[0] || {};
+      return {
+        ...row,
+        entrustCode: row.entrustCode || row.entrustmentCode,
+        entrustType: row.entrustType || row.entrustmentType,
+        inspectResult: row.inspectResult || row.judgementResult,
+        inspectTeam: row.inspectTeam || row.inspectionGroup,
+        inspector: row.inspector || row.inspectorName,
+        inspectTime: row.inspectTime || row.inspectionTime,
+        recheckFlag: row.recheckFlag || row.reInspectionFlag,
+        heatNumber: row.heatNumber || row.heatTapNo,
+        tankNo: row.tankNo || row.pourNo,
+        furnaceLine: row.furnaceLine || row.lineName || row.lineCode,
+        productionLine: row.productionLine || row.lineName || row.lineCode,
+        sampleType: row.sampleType || firstSample.smallSampleName || row.sampleNames,
+        sampleCode: row.sampleCode || firstSample.smallSampleCode,
+        tapOrder: row.tapOrder || row.tapSequence || "",
+      };
     },
     updateColumnsWithSampleProjects(dynamicColumns) {
       let baseColumns = getTableColumnsByType(this.currentMaterialType);

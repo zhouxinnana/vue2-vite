@@ -626,10 +626,10 @@ export default {
       return {
         id: this.rowData.id,
         batchNo: this.rowData.batchNo,
-        entrustmentType: this.rowData.entrustmentType,
+        entrustmentType: this.rowData.entrustmentType ?? this.rowData.entrustType,
         entrustSource: this.rowData.entrustSource,
-        heatTapNo: this.rowData.heatTapNo,
-        pourNo: this.rowData.pourNo,
+        heatTapNo: this.rowData.heatTapNo || this.rowData.heatNumber,
+        pourNo: this.rowData.pourNo || this.rowData.tankNo,
       };
     },
     normalizeBaseInfo(data) {
@@ -639,9 +639,10 @@ export default {
         entrustSource: this.formatEntrustSource(data.entrustSource),
         materialCode: data.materialCode,
         materialName: data.materialName,
-        samplingPosition: data.samplingPosition,
-        entrustCount: data.entrustCount,
-        reportTime: data.reportTime,
+        samplingPosition: data.samplingPosition || data.samplingPoint || data.samplePoint,
+        entrustCount: data.entrustCount || data.entrustQuantity,
+        reportTime: data.reportTime || data.publishTime,
+        entrustCode: reportInfo.entrustmentCode,
         entrustmentCode: reportInfo.entrustmentCode,
       };
     },
