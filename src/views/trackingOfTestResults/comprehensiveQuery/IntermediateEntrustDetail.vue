@@ -5,6 +5,7 @@
     :row="row"
     :detail-api="intermediateDetailApi"
     :basic-fields="intermediateBasicInfoFields"
+    field-mode="legacy"
     @back="$emit('back')"
   />
 

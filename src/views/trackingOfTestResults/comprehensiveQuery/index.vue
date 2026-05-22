@@ -334,18 +334,41 @@ export default {
         this.treeLoading = false;
       }
     },
-    buildInspectionResultQueryPayload() {
-      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
-      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
-      const treeMaterialName =
-        !this.currentIsMaterialTypeNode &&
+    getQueryMaterialName() {
+      return !this.currentIsMaterialTypeNode &&
         this.currentIsLeafMaterialNode &&
         this.currentMaterialName
-          ? this.currentMaterialName
-          : "";
+        ? this.currentMaterialName
+        : this.query.materialName;
+    },
+    buildRawMaterialQueryPayload() {
+      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
+      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
 
       return {
-        materialName: treeMaterialName || this.query.materialName,
+        materialName: this.getQueryMaterialName(),
+        materialOwner: this.query.materialOwner,
+        judgementResult: this.query.judgementResult,
+        inspectionTimeStart,
+        inspectionTimeEnd,
+        batchNo: this.query.batchNo,
+        entrustmentCode: this.query.entrustmentCode,
+        sampleName: this.query.sampleName,
+        heatTapNo: this.query.heatTapNo,
+        pourNo: this.query.pourNo,
+        sampleCode: this.query.sampleCode,
+        lineCode: Array.isArray(this.query.lineCode)
+          ? this.query.lineCode.join(",")
+          : this.query.lineCode,
+        lineName: this.query.lineName,
+      };
+    },
+    buildCompatibleInspectionResultQueryPayload() {
+      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
+      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
+
+      return {
+        materialName: this.getQueryMaterialName(),
         materialOwner: this.query.materialOwner,
         judgementResult: this.query.judgementResult || this.query.inspectResult,
         inspectionTimeStart,
@@ -357,7 +380,7 @@ export default {
         pourNo: this.query.pourNo || this.query.tankNo,
         sampleCode: this.query.sampleCode,
         lineCode: this.getQueryLineCode(),
-        lineName: "",
+        lineName: this.query.lineName || "",
       };
     },
     getQueryLineCode() {
@@ -370,8 +393,12 @@ export default {
       return lineCode || furnaceLine || this.query.productionLine || "";
     },
     buildListPayload() {
+      if (this.currentMaterialType === MaterialTypeEnum.RAW_MATERIAL) {
+        return this.buildRawMaterialQueryPayload();
+      }
+
       if (isInspectionResultType(this.currentMaterialType)) {
-        return this.buildInspectionResultQueryPayload();
+        return this.buildCompatibleInspectionResultQueryPayload();
       }
 
       return {
@@ -594,7 +621,7 @@ export default {
       }));
 
       const normalizedList = list.map((row) => {
-        const normalized = this.normalizeDisplayRow(row);
+        const normalized = this.normalizeListDisplayRow(row);
 
         (row.sampleVOList || []).forEach((sample, sampleIndex) => {
           const sampleKey = this.getSampleColumnKey(sample, sampleIndex);
@@ -610,7 +637,17 @@ export default {
 
       return { normalizedList, dynamicColumns };
     },
-    normalizeDisplayRow(row = {}) {
+    normalizeListDisplayRow(row = {}) {
+      if (this.currentMaterialType === MaterialTypeEnum.RAW_MATERIAL) {
+        return this.normalizeRawMaterialDisplayRow(row);
+      }
+
+      return this.normalizeLegacyDisplayRow(row);
+    },
+    normalizeRawMaterialDisplayRow(row = {}) {
+      return { ...row };
+    },
+    normalizeLegacyDisplayRow(row = {}) {
       const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
       const firstSample = sampleVOList[0] || {};
       return {

@@ -375,6 +375,10 @@ export default {
       type: Array,
       default: () => rawMaterialBasicInfoFields,
     },
+    fieldMode: {
+      type: String,
+      default: "standard",
+    },
   },
   data() {
     return {
@@ -400,8 +404,13 @@ export default {
         ...safeObject(this.detailData.baseInfo),
       };
     },
+    isLegacyFieldMode() {
+      return this.fieldMode === "legacy";
+    },
     entrustTypeValue() {
-      return this.rowData.entrustmentType ?? this.rowData.entrustType;
+      return this.isLegacyFieldMode
+        ? this.rowData.entrustmentType ?? this.rowData.entrustType
+        : this.rowData.entrustmentType;
     },
     isTemporaryDetail() {
       return isTemporaryEntrustType(this.entrustTypeValue);
@@ -410,13 +419,17 @@ export default {
       if (this.isTemporaryDetail) {
         return {
           label: "委托编码",
-          value:
-            this.baseInfo.entrustCode ||
-            this.baseInfo.entrustmentCode ||
-            this.rowData.entrustCode ||
-            this.rowData.entrustmentCode ||
-            this.baseInfo.batchNo ||
-            this.rowData.batchNo,
+          value: this.isLegacyFieldMode
+            ? (this.baseInfo.entrustCode ||
+                this.baseInfo.entrustmentCode ||
+                this.rowData.entrustCode ||
+                this.rowData.entrustmentCode ||
+                this.baseInfo.batchNo ||
+                this.rowData.batchNo)
+            : (this.baseInfo.entrustmentCode ||
+                this.rowData.entrustmentCode ||
+                this.baseInfo.batchNo ||
+                this.rowData.batchNo),
         };
       }
 
@@ -623,6 +636,21 @@ export default {
     },
     getInspectResultLabel,
     buildDetailPayload() {
+      return this.isLegacyFieldMode
+        ? this.buildLegacyDetailPayload()
+        : this.buildStandardDetailPayload();
+    },
+    buildStandardDetailPayload() {
+      return {
+        id: this.rowData.id,
+        batchNo: this.rowData.batchNo,
+        entrustmentType: this.rowData.entrustmentType,
+        entrustSource: this.rowData.entrustSource,
+        heatTapNo: this.rowData.heatTapNo,
+        pourNo: this.rowData.pourNo,
+      };
+    },
+    buildLegacyDetailPayload() {
       return {
         id: this.rowData.id,
         batchNo: this.rowData.batchNo,
@@ -633,6 +661,24 @@ export default {
       };
     },
     normalizeBaseInfo(data) {
+      return this.isLegacyFieldMode
+        ? this.normalizeLegacyBaseInfo(data)
+        : this.normalizeStandardBaseInfo(data);
+    },
+    normalizeStandardBaseInfo(data) {
+      const reportInfo = safeObject(data.reportInfo);
+      return {
+        batchNo: data.batchNo,
+        entrustSource: this.formatEntrustSource(data.entrustSource),
+        materialCode: data.materialCode,
+        materialName: data.materialName,
+        samplingPosition: data.samplingPosition,
+        entrustCount: data.entrustCount,
+        reportTime: data.reportTime,
+        entrustmentCode: reportInfo.entrustmentCode,
+      };
+    },
+    normalizeLegacyBaseInfo(data) {
       const reportInfo = safeObject(data.reportInfo);
       return {
         batchNo: data.batchNo,

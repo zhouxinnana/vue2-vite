@@ -26,16 +26,16 @@ export const rawMaterialBasicInfoFields = [
   },
   {
     label: "委托数量",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, baseInfo.entrustQuantity, rowData.entrustCount, rowData.entrustQuantity),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
   },
   {
     label: "取样点",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, baseInfo.samplingPoint, baseInfo.samplePoint, rowData.samplingPosition, rowData.samplingPoint),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
   },
   {
     label: "报出时间",
     span: 3,
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, baseInfo.publishTime, rowData.reportTime),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, rowData.reportTime),
   },
 ];
 
