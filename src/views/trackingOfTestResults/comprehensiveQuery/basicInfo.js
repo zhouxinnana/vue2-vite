@@ -26,16 +26,16 @@ export const rawMaterialBasicInfoFields = [
   },
   {
     label: "委托数量",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustQuantity, rowData.entrustQuantity),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
   },
   {
     label: "取样点",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPoint, baseInfo.samplePoint, rowData.samplingPoint),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
   },
   {
     label: "报出时间",
     span: 3,
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, baseInfo.publishTime, rowData.reportTime),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, rowData.reportTime),
   },
 ];
 
@@ -58,11 +58,11 @@ export const intermediateBasicInfoFields = [
   },
   {
     label: "委托数量",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustQuantity, rowData.entrustQuantity),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
   },
   {
     label: "取样点",
-    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPoint, baseInfo.samplePoint, rowData.samplingPoint),
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
   },
   {
     label: "炉/铁次号",
@@ -82,6 +82,38 @@ export const intermediateBasicInfoFields = [
   },
 ];
 
+export const auxiliarySpareBasicInfoFields = [
+  {
+    label: "批次号",
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.batchNo, rowData.batchNo),
+  },
+  {
+    label: "委托来源",
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustSource, rowData.entrustSource),
+  },
+  {
+    label: "物料名称",
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.materialName, rowData.materialName),
+  },
+  {
+    label: "物料编码",
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.materialCode, rowData.materialCode),
+  },
+  {
+    label: "委托数量",
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.entrustCount, rowData.entrustCount),
+  },
+  {
+    label: "取样点",
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.samplingPosition, rowData.samplingPosition),
+  },
+  {
+    label: "报出时间",
+    span: 3,
+    getValue: ({ baseInfo, rowData }) => pickValue(baseInfo.reportTime, rowData.reportTime),
+  },
+];
+
 export function buildBasicInfoItems(fields = [], context = {}) {
   return fields.map((field) => ({
     label: field.label,
@@ -93,5 +125,6 @@ export function buildBasicInfoItems(fields = [], context = {}) {
 export default {
   rawMaterialBasicInfoFields,
   intermediateBasicInfoFields,
+  auxiliarySpareBasicInfoFields,
   buildBasicInfoItems,
 };

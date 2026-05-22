@@ -101,6 +101,7 @@
       :is="detailComponentName"
       v-else
       :row="detailPageRow"
+      v-bind="detailComponentProps"
       @back="handleDetailBack"
     />
   </div>
@@ -113,6 +114,7 @@ import customSearchForm from "@/components/custom/custom-search-form/index.vue";
 import TableColumnItem from "./TableColumnItem.vue";
 import RawMaterialEntrustDetail from "./RawMaterialEntrustDetail.vue";
 import IntermediateEntrustDetail from "./IntermediateEntrustDetail.vue";
+import AuxiliarySpareEntrustDetail from "./AuxiliarySpareEntrustDetail.vue";
 import {
   MaterialTypeEnum,
   InspectResultEnum,
@@ -121,12 +123,18 @@ import {
 } from "@/constants/comprehensiveQuery";
 import {
   createDefaultQuery,
+  createInspectionResultQuery,
   getSearchColumnsByType,
   getTableColumnsByType,
 } from "./data.js";
 import {
   bulkPageListApi,
   intermediatePageListApi,
+  auxiliaryPageListApi,
+  sparePageListApi,
+  ironPageListApi,
+  auxiliaryDetailApi,
+  spareDetailApi,
   treeApi,
 } from "@/api/trackingOfTestResults/comprehensiveQuery";
 import { getInspectResultLabel } from "./resultLabel";
@@ -218,6 +226,16 @@ function isTemporaryEntrustType(value) {
   return ["临时委托", "临时", "TEMPORARY", "TEMP", "T", "3"].includes(normalized);
 }
 
+function isInspectionResultType(type) {
+  return [
+    MaterialTypeEnum.RAW_MATERIAL,
+    MaterialTypeEnum.MIDDLE_PRODUCT,
+    MaterialTypeEnum.AUXILIARY_MATERIAL,
+    MaterialTypeEnum.SPARE_PARTS,
+    MaterialTypeEnum.IRON_SAMPLE,
+  ].includes(type);
+}
+
 export default {
   name: "ComprehensiveQuery",
   components: {
@@ -225,6 +243,7 @@ export default {
     TableColumnItem,
     RawMaterialEntrustDetail,
     IntermediateEntrustDetail,
+    AuxiliarySpareEntrustDetail,
   },
   mixins: [BasePager],
   data() {
@@ -265,7 +284,22 @@ export default {
       if (this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT) {
         return "IntermediateEntrustDetail";
       }
+      if (
+        this.currentMaterialType === MaterialTypeEnum.AUXILIARY_MATERIAL ||
+        this.currentMaterialType === MaterialTypeEnum.SPARE_PARTS
+      ) {
+        return "AuxiliarySpareEntrustDetail";
+      }
       return "RawMaterialEntrustDetail";
+    },
+    detailComponentProps() {
+      if (this.currentMaterialType === MaterialTypeEnum.AUXILIARY_MATERIAL) {
+        return { detailApi: auxiliaryDetailApi };
+      }
+      if (this.currentMaterialType === MaterialTypeEnum.SPARE_PARTS) {
+        return { detailApi: spareDetailApi };
+      }
+      return {};
     },
   },
   mounted() {
@@ -313,26 +347,23 @@ export default {
       return {
         materialName: treeMaterialName || this.query.materialName,
         materialOwner: this.query.materialOwner,
-        judgementResult: this.query.inspectResult,
+        judgementResult: this.query.judgementResult,
         inspectionTimeStart,
         inspectionTimeEnd,
         batchNo: this.query.batchNo,
-        entrustmentCode: this.query.entrustmentCode || this.query.entrustCode,
+        entrustmentCode: this.query.entrustmentCode,
         sampleName: this.query.sampleName,
-        heatTapNo: this.query.heatNumber,
-        pourNo: this.query.tankNo,
+        heatTapNo: this.query.heatTapNo,
+        pourNo: this.query.pourNo,
         sampleCode: this.query.sampleCode,
-        lineCode: Array.isArray(this.query.furnaceLine)
-          ? this.query.furnaceLine.join(",")
-          : this.query.furnaceLine,
+        lineCode: Array.isArray(this.query.lineCode)
+          ? this.query.lineCode.join(",")
+          : this.query.lineCode,
         lineName: "",
       };
     },
     buildListPayload() {
-      if (
-        this.currentMaterialType === MaterialTypeEnum.RAW_MATERIAL ||
-        this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT
-      ) {
+      if (isInspectionResultType(this.currentMaterialType)) {
         return this.buildInspectionResultQueryPayload();
       }
 
@@ -347,7 +378,9 @@ export default {
       this.$handleCurrentChange(1);
     },
     handleReset() {
-      this.query = createDefaultQuery();
+      this.query = isInspectionResultType(this.currentMaterialType)
+        ? createInspectionResultQuery()
+        : createDefaultQuery();
       this.treeKeyword = "";
       this.selectFirstMaterialNode();
       this.handleSearch();
@@ -372,7 +405,9 @@ export default {
 
       this.setTreeCurrentKey(this.currentTreeNodeKey);
 
-      this.query = createDefaultQuery();
+      this.query = isInspectionResultType(nextType)
+        ? createInspectionResultQuery()
+        : createDefaultQuery();
       this.searchColumns = getSearchColumnsByType(nextType);
       this.mainTableColumns = getTableColumnsByType(nextType);
     },
@@ -390,6 +425,8 @@ export default {
       const supportedTypes = [
         MaterialTypeEnum.RAW_MATERIAL,
         MaterialTypeEnum.MIDDLE_PRODUCT,
+        MaterialTypeEnum.AUXILIARY_MATERIAL,
+        MaterialTypeEnum.SPARE_PARTS,
       ];
 
       if (!supportedTypes.includes(this.currentMaterialType)) {
@@ -443,6 +480,9 @@ export default {
       const apiMap = {
         [MaterialTypeEnum.RAW_MATERIAL]: bulkPageListApi,
         [MaterialTypeEnum.MIDDLE_PRODUCT]: intermediatePageListApi,
+        [MaterialTypeEnum.AUXILIARY_MATERIAL]: auxiliaryPageListApi,
+        [MaterialTypeEnum.SPARE_PARTS]: sparePageListApi,
+        [MaterialTypeEnum.IRON_SAMPLE]: ironPageListApi,
       };
       return apiMap[this.currentMaterialType] || null;
     },
@@ -482,14 +522,24 @@ export default {
       return [
         MaterialTypeEnum.RAW_MATERIAL,
         MaterialTypeEnum.MIDDLE_PRODUCT,
+        MaterialTypeEnum.AUXILIARY_MATERIAL,
+        MaterialTypeEnum.SPARE_PARTS,
+        MaterialTypeEnum.IRON_SAMPLE,
       ].includes(type);
     },
     getSampleProjectInsertField(type) {
       if (type === MaterialTypeEnum.RAW_MATERIAL) {
         return "sampleNames";
       }
-      if (type === MaterialTypeEnum.MIDDLE_PRODUCT) {
-        return "sampleType";
+      if (
+        [
+          MaterialTypeEnum.MIDDLE_PRODUCT,
+          MaterialTypeEnum.AUXILIARY_MATERIAL,
+          MaterialTypeEnum.SPARE_PARTS,
+          MaterialTypeEnum.IRON_SAMPLE,
+        ].includes(type)
+      ) {
+        return "sampleNames";
       }
       return "";
     },
@@ -553,15 +603,6 @@ export default {
     },
     updateColumnsWithSampleProjects(dynamicColumns) {
       let baseColumns = getTableColumnsByType(this.currentMaterialType);
-
-      if (
-        this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT &&
-        dynamicColumns.length > 0
-      ) {
-        baseColumns = baseColumns.filter(
-          (col) => !(col.fieldName === "成分" && Array.isArray(col.children))
-        );
-      }
 
       const insertField = this.getSampleProjectInsertField(this.currentMaterialType);
       const insertIndex = baseColumns.findIndex((col) => col.fieldEnName === insertField);
