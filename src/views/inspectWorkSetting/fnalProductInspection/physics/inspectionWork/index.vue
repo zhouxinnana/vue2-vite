@@ -32,32 +32,58 @@
             @search="handleSearch"
             @reset="handleReset"
           >
-            <template #extra>
-              <el-radio-group
-                v-model="entrustedType"
-                class="inspect-type-tabs"
-                @change="handleEntrustedTypeChange"
-              >
-                <el-radio v-for="item in entrustedTypeTabs" :key="item.value" :label="item.value">
-                  {{ item.label }}
-                </el-radio>
-              </el-radio-group>
-            </template>
+            <template #extra> </template>
           </customSearchForm>
+          <el-radio-group
+            v-model="entrustedType"
+            class="inspect-type-tabs"
+            @change="handleEntrustedTypeChange"
+          >
+            <el-radio
+              v-for="item in entrustedTypeTabs"
+              :key="item.value"
+              :label="item.value"
+            >
+              {{ item.label }}
+            </el-radio>
+          </el-radio-group>
 
           <div class="tool-wrapp">
             <div class="table-header-button">
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleRetention">
+              <el-button
+                plain
+                size="small"
+                :disabled="!selectedRows.length"
+                @click="handleRetention"
+              >
                 留样
               </el-button>
-              <el-button plain size="small" :disabled="!selectedRows.length" @click="handleBatchReturn">
+              <el-button
+                plain
+                size="small"
+                :disabled="!selectedRows.length"
+                @click="handleBatchReturn"
+              >
                 批量退回
               </el-button>
-              <el-button plain size="small" @click="handleReprintLabel">补打样品标签</el-button>
-              <el-button type="primary" size="small" :disabled="!selectedRows.length" @click="handleBatchSubmit">
+              <el-button plain size="small" @click="handleReprintLabel"
+                >补打样品标签</el-button
+              >
+              <el-button
+                type="primary"
+                size="small"
+                :disabled="!selectedRows.length"
+                @click="handleBatchSubmit"
+              >
                 批量提交
               </el-button>
-              <el-button type="primary" size="small" @click="handleOpenImportDialog" disabled>导入</el-button>
+              <el-button
+                type="primary"
+                size="small"
+                @click="handleOpenImportDialog"
+                disabled
+                >导入</el-button
+              >
             </div>
           </div>
 
@@ -77,10 +103,23 @@
               :dict="dict"
             />
 
-            <el-table-column fixed="right" label="操作" width="150" align="center">
+            <el-table-column
+              fixed="right"
+              label="操作"
+              width="150"
+              align="center"
+            >
               <template #default="{ row }">
-                <imc-button type="text" @click.stop="handleSubmit([row], '提交')">提交</imc-button>
-                <imc-button type="text" @click.stop="openReturnDialog([row], '退回')">退回</imc-button>
+                <imc-button
+                  type="text"
+                  @click.stop="handleSubmit([row], '提交')"
+                  >提交</imc-button
+                >
+                <imc-button
+                  type="text"
+                  @click.stop="openReturnDialog([row], '退回')"
+                  >退回</imc-button
+                >
               </template>
             </el-table-column>
           </imc-table>
@@ -90,9 +129,20 @@
           </div>
 
           <section class="sub-inspection-work-section">
-
-            <div v-if="currentRow" v-loading="subInspectionLoading" class="sub-inspection-work-section__body">
-              <SubInspectionWork ref="subInspectionWorkRef" :data="currentRow" :inspect-type="inspectType" :row-id="currentRow?.id" @file-change="handleFileChange" @data-change="handleDataChange" @init-data="handleInitData" />
+            <div
+              v-if="currentRow"
+              v-loading="subInspectionLoading"
+              class="sub-inspection-work-section__body"
+            >
+              <SubInspectionWork
+                ref="subInspectionWorkRef"
+                :data="currentRow"
+                :inspect-type="inspectType"
+                :row-id="currentRow?.id"
+                @file-change="handleFileChange"
+                @data-change="handleDataChange"
+                @init-data="handleInitData"
+              />
             </div>
 
             <div v-else class="sub-inspection-work-section__empty">
@@ -220,11 +270,16 @@ export default {
       this.tableRef?.clearSelection?.();
     },
     hasExperimentProjectTab(value) {
-      return this.experimentProjectTabs.some((item) => String(item.value) === String(value));
+      return this.experimentProjectTabs.some(
+        (item) => String(item.value) === String(value),
+      );
     },
     resolveExperimentProjectSelection(projectTabs = []) {
       const currentValue = String(this.selectedExperimentProject ?? "");
-      if (currentValue && projectTabs.some((item) => String(item.value) === currentValue)) {
+      if (
+        currentValue &&
+        projectTabs.some((item) => String(item.value) === currentValue)
+      ) {
         return currentValue;
       }
 
@@ -271,19 +326,25 @@ export default {
       }
     },
     handleDataChange({ rowId, projectCode, resultValue }) {
-      if (!this.currentRow || this.getRowKey(this.currentRow.id) !== this.getRowKey(rowId)) return;
+      if (
+        !this.currentRow ||
+        this.getRowKey(this.currentRow.id) !== this.getRowKey(rowId)
+      )
+        return;
       const currentSubList = this.currentRow.subVOList;
       if (!currentSubList) return;
       const nextSubList = currentSubList.map((item) =>
-        item.projectCode === projectCode
-          ? { ...item, resultValue }
-          : item
+        item.projectCode === projectCode ? { ...item, resultValue } : item,
       );
       this.currentRow.subVOList = nextSubList;
       this.setSubInspectionDraft(rowId, nextSubList);
     },
     handleInitData({ rowId, values }) {
-      if (!this.currentRow || this.getRowKey(this.currentRow.id) !== this.getRowKey(rowId)) return;
+      if (
+        !this.currentRow ||
+        this.getRowKey(this.currentRow.id) !== this.getRowKey(rowId)
+      )
+        return;
 
       const existingDraft = this.getSubInspectionDraft(rowId);
       if (existingDraft && existingDraft.length) return;
@@ -291,7 +352,10 @@ export default {
       const currentSubList = this.currentRow.subVOList;
       if (!currentSubList) return;
 
-      const nextSubList = this.applyResultValuesToSubList(currentSubList, values);
+      const nextSubList = this.applyResultValuesToSubList(
+        currentSubList,
+        values,
+      );
       this.currentRow.subVOList = nextSubList;
       this.setSubInspectionDraft(rowId, nextSubList);
     },
@@ -308,7 +372,9 @@ export default {
       return String(rowId ?? "");
     },
     buildInitializedSubList(row) {
-      const baseSubList = Array.isArray(row.subVOList) ? row.subVOList : EMPTY_SUB_LIST;
+      const baseSubList = Array.isArray(row.subVOList)
+        ? row.subVOList
+        : EMPTY_SUB_LIST;
       const values = buildInitialResultValues({
         ...row,
         subVOList: baseSubList,
@@ -318,12 +384,18 @@ export default {
     setSubInspectionDraft(rowId, subList = []) {
       const key = this.getRowKey(rowId);
       if (!key) return;
-      this.$set(this.subInspectionDraftMap, key, this.normalizeSubInspectionList(subList));
+      this.$set(
+        this.subInspectionDraftMap,
+        key,
+        this.normalizeSubInspectionList(subList),
+      );
     },
     getSubInspectionDraft(rowId) {
       const key = this.getRowKey(rowId);
       const draft = this.subInspectionDraftMap[key];
-      return Array.isArray(draft) ? this.normalizeSubInspectionList(draft) : null;
+      return Array.isArray(draft)
+        ? this.normalizeSubInspectionList(draft)
+        : null;
     },
     normalizeSubInspectionList(list = []) {
       return (Array.isArray(list) ? list : []).map((item) => ({ ...item }));
@@ -341,7 +413,9 @@ export default {
           rollType: this.rollType,
         },
         (data) => {
-          projectTabs = buildExperimentProjectTabs(Array.isArray(data) ? data : []);
+          projectTabs = buildExperimentProjectTabs(
+            Array.isArray(data) ? data : [],
+          );
         },
       );
 
@@ -352,11 +426,15 @@ export default {
         return projectTabs;
       }
 
-      this.selectedExperimentProject = this.resolveExperimentProjectSelection(projectTabs);
+      this.selectedExperimentProject =
+        this.resolveExperimentProjectSelection(projectTabs);
       return projectTabs;
     },
     getTableData() {
-      if (!this.selectedExperimentProject || !this.hasExperimentProjectTab(this.selectedExperimentProject)) {
+      if (
+        !this.selectedExperimentProject ||
+        !this.hasExperimentProjectTab(this.selectedExperimentProject)
+      ) {
         this.tableData = [];
         this.total = 0;
         return Promise.resolve();
@@ -416,7 +494,11 @@ export default {
       if (column?.type === "selection") return;
 
       const target = event?.target;
-      if (target?.closest?.(".el-checkbox, .el-radio, .el-button, .imc-button, button")) {
+      if (
+        target?.closest?.(
+          ".el-checkbox, .el-radio, .el-button, .imc-button, button",
+        )
+      ) {
         return;
       }
 
@@ -508,7 +590,11 @@ export default {
       }));
     },
     sanitizeResultValue(value) {
-      if (value === undefined || value === null || String(value).toLowerCase() === "undefined") {
+      if (
+        value === undefined ||
+        value === null ||
+        String(value).toLowerCase() === "undefined"
+      ) {
         return "";
       }
       return String(value);
@@ -533,7 +619,10 @@ export default {
         }
       }
 
-      const subList = Array.isArray(row.subVOList) && row.subVOList.length ? row.subVOList : null;
+      const subList =
+        Array.isArray(row.subVOList) && row.subVOList.length
+          ? row.subVOList
+          : null;
       return (
         subList?.[0]?.sampleCode ||
         row.makeupCode ||
@@ -586,12 +675,17 @@ export default {
               return this.buildSubmitRowPayload(row, subList);
             }),
           );
-          console.log("🚀 ~ submitRows:", submitRows)
+          console.log("🚀 ~ submitRows:", submitRows);
 
           const hasEmptyResult = submitRows.some((row) =>
             row.resultList.some((item) => {
               const v = item.originInspectionResult;
-              return v === "" || v === null || v === undefined || String(v).toLowerCase() === "undefined";
+              return (
+                v === "" ||
+                v === null ||
+                v === undefined ||
+                String(v).toLowerCase() === "undefined"
+              );
             }),
           );
           if (hasEmptyResult) {

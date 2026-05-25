@@ -1,15 +1,5 @@
 <template>
-  <RawMaterialEntrustDetail
-    v-if="!isTemporaryDetail"
-    class="intermediate-entrust-detail"
-    :row="row"
-    :detail-api="intermediateDetailApi"
-    :basic-fields="intermediateBasicInfoFields"
-    field-mode="legacy"
-    @back="$emit('back')"
-  />
-
-  <div v-else class="intermediate-temp-detail">
+  <div class="intermediate-entrust-detail">
     <imc-main-container>
       <div class="detail-shell" v-loading="loading">
         <div class="page-header">
@@ -58,22 +48,40 @@
             empty-text="暂无委托详情"
           >
             <el-table-column type="index" label="序号" width="60" align="center" />
-            <el-table-column prop="entrustCode" label="委托编码" min-width="110" align="center" show-overflow-tooltip />
-            <el-table-column prop="entrustUnit" label="委托单位" min-width="110" align="center" show-overflow-tooltip />
-            <el-table-column prop="entruster" label="委托人" min-width="100" align="center" show-overflow-tooltip />
-            <el-table-column prop="sampleType" label="小样类型" min-width="120" align="center" show-overflow-tooltip />
-            <el-table-column prop="sampleCode" label="样品编码" min-width="130" align="center" show-overflow-tooltip />
-            <el-table-column prop="judgeResult" label="判定结果" min-width="100" align="center" show-overflow-tooltip />
-            <el-table-column label="成分" align="center">
-              <el-table-column prop="itemB" label="检验项目B" min-width="110" align="center" show-overflow-tooltip />
-              <el-table-column prop="itemD" label="检验项目D" min-width="110" align="center" show-overflow-tooltip />
-              <el-table-column prop="itemE" label="检验项目E" min-width="110" align="center" show-overflow-tooltip />
+            <el-table-column
+              v-for="column in entrustFixedColumns"
+              :key="column.prop"
+              :prop="column.prop"
+              :label="column.label"
+              :min-width="column.minWidth || 110"
+              align="center"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              v-for="group in entrustProjectGroups"
+              :key="group.label"
+              :label="group.label"
+              align="center"
+            >
+              <el-table-column
+                v-for="column in group.children"
+                :key="column.prop"
+                :prop="column.prop"
+                :label="column.label"
+                :min-width="column.minWidth || 110"
+                align="center"
+                show-overflow-tooltip
+              />
             </el-table-column>
-            <el-table-column label="水分" align="center">
-              <el-table-column prop="itemF" label="检验项目F" min-width="110" align="center" show-overflow-tooltip />
-              <el-table-column prop="itemG" label="检验项目G" min-width="110" align="center" show-overflow-tooltip />
-            </el-table-column>
-            <el-table-column prop="issueTime" label="委托下发时间" min-width="140" align="center" show-overflow-tooltip />
+            <el-table-column
+              v-for="column in entrustTailColumns"
+              :key="column.prop"
+              :prop="column.prop"
+              :label="column.label"
+              :min-width="column.minWidth || 110"
+              align="center"
+              show-overflow-tooltip
+            />
           </el-table>
         </DetailSection>
 
@@ -109,7 +117,6 @@
 <script>
 import { callWithErrorMsg } from "@/utils";
 import { intermediateDetailApi } from "@/api/trackingOfTestResults/comprehensiveQuery";
-import RawMaterialEntrustDetail from "./RawMaterialEntrustDetail.vue";
 import { buildBasicInfoItems, intermediateBasicInfoFields } from "./basicInfo";
 import { buildSampleDetail } from "./sampleDetail";
 import {
@@ -136,20 +143,57 @@ function formatText(value, fallback = "-") {
   return String(value);
 }
 
-function getProjectValue(projects = [], code) {
-  const project = safeArray(projects).find(
-    (item) => String(item.inspectionProjectCode || "").toUpperCase() === code
-  );
-  return project?.inspectionResult ?? "";
+function createColumn(prop, label, minWidth = 110) {
+  return { prop, label, minWidth };
 }
 
-function getProjectByIndex(projects = [], index) {
-  return safeArray(projects)[index]?.inspectionResult ?? "";
+function getProjectKey(project = {}) {
+  return `project_${project.inspectionProjectCode || project.id || project.inspectionProjectName || "unknown"}`;
 }
 
-function isTemporaryEntrustType(value) {
-  const normalized = String(value ?? "").trim().toUpperCase();
-  return ["临时委托", "临时", "TEMPORARY", "TEMP", "T", EntrustTypeEnum.TEMPORARY].includes(normalized);
+function getProjectLabel(project = {}) {
+  return project.inspectionProjectName || project.inspectionProjectCode || "检验项目";
+}
+
+function collectProjectColumns(projectLists = []) {
+  const columnMap = {};
+  projectLists.flat().forEach((project) => {
+    if (!project) return;
+    const key = getProjectKey(project);
+    if (!columnMap[key]) {
+      columnMap[key] = createColumn(key, getProjectLabel(project), 110);
+    }
+  });
+  return Object.values(columnMap);
+}
+
+function assignProjectValues(row, projects = []) {
+  safeArray(projects).forEach((project) => {
+    row[getProjectKey(project)] = project.inspectionResult;
+  });
+  return row;
+}
+
+function hasValue(value) {
+  return value !== undefined && value !== null && value !== "";
+}
+
+function formatStandardSymbol(symbol) {
+  return Number(symbol) === 0 ? "<" : "<=";
+}
+
+function formatPurchaseStandardRange(project = {}) {
+  const min = project.purchaseStandardMin;
+  const max = project.purchaseStandardMax;
+  const minText = hasValue(min) ? String(min) : "";
+  const maxText = hasValue(max) ? String(max) : "";
+
+  if (minText && maxText) {
+    return `${minText}${formatStandardSymbol(project.purchaseStandardMinSymbol)}x${formatStandardSymbol(project.purchaseStandardMaxSymbol)}${maxText}`;
+  }
+  if (minText) return `${minText}${formatStandardSymbol(project.purchaseStandardMinSymbol)}x`;
+  if (maxText) return `x${formatStandardSymbol(project.purchaseStandardMaxSymbol)}${maxText}`;
+  return "";
 }
 
 function getOptionLabel(options = [], value) {
@@ -157,10 +201,14 @@ function getOptionLabel(options = [], value) {
   return option ? option.label : value;
 }
 
+function isTemporaryEntrustType(value) {
+  const normalized = String(value ?? "").trim().toUpperCase();
+  return ["临时委托", "临时", "TEMPORARY", "TEMP", "T", EntrustTypeEnum.TEMPORARY].includes(normalized);
+}
+
 export default {
   name: "IntermediateEntrustDetail",
   components: {
-    RawMaterialEntrustDetail,
     DetailSection: {
       name: "DetailSection",
       functional: true,
@@ -223,9 +271,6 @@ export default {
     rowData() {
       return cloneRow(this.row);
     },
-    isTemporaryDetail() {
-      return isTemporaryEntrustType(this.rowData.entrustmentType ?? this.rowData.entrustType);
-    },
     baseInfo() {
       return {
         ...this.rowData,
@@ -233,7 +278,10 @@ export default {
       };
     },
     summaryEntrustCode() {
-      return this.baseInfo.entrustCode || this.baseInfo.entrustmentCode || this.rowData.entrustmentCode;
+      return this.baseInfo.entrustmentCode || this.rowData.entrustmentCode;
+    },
+    isTemporaryDetail() {
+      return isTemporaryEntrustType(this.rowData.entrustmentType);
     },
     basicInfoItems() {
       return buildBasicInfoItems(intermediateBasicInfoFields, {
@@ -241,10 +289,32 @@ export default {
         rowData: this.rowData,
       });
     },
+    entrustProjectLists() {
+      return safeArray(this.detailData.entrustVOList).flatMap((entrust) =>
+        safeArray(entrust.sampleVOList).map((sample) => safeArray(sample.projectVOList))
+      );
+    },
+    entrustFixedColumns() {
+      return [
+        createColumn("entrustCode", "委托编码", 120),
+        createColumn("entrustUnit", "委托单位", 120),
+        createColumn("entruster", "委托人", 110),
+        createColumn("sampleType", "小样类型", 130),
+        createColumn("sampleCode", "样品编码", 150),
+        createColumn("judgeResult", "判定结果", 110),
+      ];
+    },
+    entrustProjectGroups() {
+      const children = collectProjectColumns(this.entrustProjectLists);
+      return children.length ? [{ label: "检验项目", children }] : [];
+    },
+    entrustTailColumns() {
+      return [createColumn("issueTime", "委托下发时间", 150)];
+    },
     entrustRows() {
-      return safeArray(this.detailData.entrustVOList).map((entrust, index) => {
+      const rows = safeArray(this.detailData.entrustVOList).map((entrust, index) => {
         const projects = safeArray(entrust.sampleVOList).flatMap((sample) => safeArray(sample.projectVOList));
-        return {
+        const row = {
           __rowKey: entrust.id || entrust.entrustmentCode || `entrust-${index}`,
           entrustCode: entrust.entrustmentCode,
           entrustUnit: entrust.entrustmentOrg,
@@ -252,14 +322,13 @@ export default {
           sampleType: getOptionLabel(SmallSampleTypeEnum.options, entrust.sampleType) || "临时样",
           sampleCode: entrust.smallSampleCodes,
           judgeResult: getOptionLabel(InspectResultEnum.options, entrust.judgementResult),
-          itemB: getProjectValue(projects, "B") || getProjectByIndex(projects, 0),
-          itemD: getProjectValue(projects, "D") || getProjectByIndex(projects, 1),
-          itemE: getProjectValue(projects, "E") || getProjectByIndex(projects, 2),
-          itemF: getProjectValue(projects, "F") || getProjectByIndex(projects, 3),
-          itemG: getProjectValue(projects, "G") || getProjectByIndex(projects, 4),
           issueTime: entrust.rowCreate,
         };
+        return assignProjectValues(row, projects);
       });
+
+      const standardRow = this.buildEntrustStandardRow();
+      return Object.keys(standardRow).length ? [...rows, standardRow] : rows;
     },
     sampleDetail() {
       return buildSampleDetail(this.detailData);
@@ -276,9 +345,7 @@ export default {
       immediate: true,
       deep: true,
       handler() {
-        if (this.isTemporaryDetail) {
-          this.loadTemporaryDetail();
-        }
+        this.loadDetail();
       },
     },
   },
@@ -288,6 +355,8 @@ export default {
       this.$set(this.collapsed, key, !this.collapsed[key]);
     },
     entrustRowClassName({ rowIndex }) {
+      const row = this.entrustRows[rowIndex];
+      if (row?.__isSummary) return "is-summary-row";
       return rowIndex === 0 ? "is-current-row" : "";
     },
     formatEntrustSource(value) {
@@ -309,30 +378,59 @@ export default {
         entrustmentCode: reportInfo.entrustmentCode,
       };
     },
-    normalizeTemporaryDetail(data) {
+    normalizeDetail(data) {
       const normalized = safeObject(data);
       return normalized;
     },
-    async loadTemporaryDetail() {
+    buildEntrustStandardRow() {
+      if (this.isTemporaryDetail) return {};
+
+      const row = {
+        __rowKey: "entrust-standard-range",
+        __isSummary: true,
+        entrustCode: "标准值范围",
+        entrustUnit: "",
+        entruster: "",
+        sampleType: "",
+        sampleCode: "",
+        judgeResult: "",
+        issueTime: "",
+      };
+
+      this.entrustProjectLists.flat().forEach((project) => {
+        const range = formatPurchaseStandardRange(project);
+        if (range && !row[getProjectKey(project)]) {
+          row[getProjectKey(project)] = range;
+        }
+      });
+
+      return this.entrustProjectGroups.some((group) =>
+        safeArray(group.children).some((column) => row[column.prop])
+      ) ? row : {};
+    },
+    buildDetailPayload(id) {
+      return {
+        id,
+        batchNo: this.rowData.batchNo,
+        entrustmentType: this.rowData.entrustmentType,
+        entrustSource: this.rowData.entrustSource,
+        heatTapNo: this.rowData.heatTapNo,
+        pourNo: this.rowData.pourNo,
+      };
+    },
+    async loadDetail() {
       const id = this.rowData.id;
       if (!id) {
-        this.detailData = this.normalizeTemporaryDetail(this.rowData);
+        this.detailData = this.normalizeDetail(this.rowData);
         return;
       }
 
       const token = ++this.requestToken;
       this.loading = true;
       try {
-        await callWithErrorMsg(intermediateDetailApi, {
-          id,
-          batchNo: this.rowData.batchNo,
-          entrustmentType: this.rowData.entrustmentType ?? this.rowData.entrustType,
-          entrustSource: this.rowData.entrustSource,
-          heatTapNo: this.rowData.heatTapNo || this.rowData.heatNumber,
-          pourNo: this.rowData.pourNo || this.rowData.tankNo,
-        }, (data) => {
+        await callWithErrorMsg(intermediateDetailApi, this.buildDetailPayload(id), (data) => {
           if (token !== this.requestToken) return;
-          this.detailData = this.normalizeTemporaryDetail(data);
+          this.detailData = this.normalizeDetail(data);
         });
       } finally {
         if (token === this.requestToken) {
@@ -345,7 +443,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-.intermediate-temp-detail {
+.intermediate-entrust-detail {
   width: 100%;
 }
 
@@ -481,6 +579,11 @@ export default {
 
 ::v-deep .el-table .is-current-row td {
   background: #76c9ec;
+  color: #111827;
+}
+
+::v-deep .el-table .is-summary-row td {
+  background: #fde2e5;
   color: #111827;
 }
 

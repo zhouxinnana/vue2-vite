@@ -148,7 +148,39 @@ export function createCommonQueryColumns() {
     createInspectDateColumn(),
     createInspectResultColumn("inspectResult"),
     createSelectColumn("materialName", "物料名称"),
+    createSelectColumn("productionLine", "产线（待后端确认）", PRODUCTION_LINE_OPTIONS),
+  ];
+}
+
+/**
+ * 创建中间产品搜索表单列配置
+ * @returns {array} 搜索列配置数组
+ */
+export function createIntermediateQueryColumns() {
+  return [
+    createInputColumn("entrustmentCode", "委托编码"),
+    createInputColumn("heatTapNo", "炉/铁次号"),
+    createSelectColumn("materialOwner", "物料所属", [], { filterable: false }),
+    createInspectDateColumn(),
+    createInspectResultColumn(),
+    createSelectColumn("materialName", "物料名称"),
     createSelectColumn("productionLine", "产线", PRODUCTION_LINE_OPTIONS),
+  ];
+}
+
+/**
+ * 创建辅材耐材/备品备件搜索表单列配置
+ * @returns {array} 搜索列配置数组
+ */
+export function createAuxiliarySpareQueryColumns() {
+  return [
+    createSelectColumn("materialName", "物料名称"),
+    createSelectColumn("materialOwner", "物料所属", [], { filterable: false }),
+    createInspectResultColumn(),
+    createInspectDateColumn(),
+    createInputColumn("batchNo", "批次号"),
+    createInputColumn("entrustmentCode", "委托编码"),
+    createInputColumn("sampleName", "样品名称"),
   ];
 }
 
@@ -158,13 +190,18 @@ export function createCommonQueryColumns() {
  */
 export function createIronSampleQueryColumns() {
   return [
-    createInputColumn("heatNumber", "炉/铁次号"),
-    createInputColumn("tankNo", "罐号"),
-    createInputColumn("sampleCode", "样品编码"),
-    createSelectColumn("furnaceLine", "炉机线", FURNACE_LINE_OPTIONS, { multiple: true }),
+    createSelectColumn("materialName", "物料名称"),
+    createSelectColumn("materialOwner", "物料所属", [], { filterable: false }),
+    createInspectResultColumn(),
     createInspectDateColumn(),
-    createInspectResultColumn("inspectResult"),
-    createInputColumn("entrustCode", "委托编码"),
+    createInputColumn("batchNo", "批次号"),
+    createInputColumn("entrustmentCode", "委托编码"),
+    createInputColumn("sampleName", "样品名称"),
+    createInputColumn("heatTapNo", "炉/铁次号"),
+    createInputColumn("pourNo", "铁水罐号"),
+    createInputColumn("sampleCode", "样品编码"),
+    createSelectColumn("lineCode", "炉机线编码", FURNACE_LINE_OPTIONS, { multiple: true }),
+    createInputColumn("lineName", "炉机线名称"),
   ];
 }
 
@@ -245,6 +282,22 @@ export function createInspectionResultQuery() {
   };
 }
 
+export function createAuxiliarySpareQuery() {
+  return {
+    materialName: "",
+    materialOwner: "",
+    judgementResult: "",
+    inspectDate: [],
+    batchNo: "",
+    entrustmentCode: "",
+    sampleName: "",
+  };
+}
+
+export function createIronSampleQuery() {
+  return createInspectionResultQuery();
+}
+
 /**
  * 创建大宗原料表格列配置
  * @returns {array} 表格列配置数组
@@ -300,27 +353,76 @@ export function createCommonTableColumns() {
 }
 
 /**
+ * 创建中间产品表格列配置
+ * @returns {array} 表格列配置数组
+ */
+export function createIntermediateTableColumns() {
+  return [
+    { fieldEnName: "entrustmentCode", fieldName: "委托编码", width: 150 },
+    { fieldEnName: "batchNo", fieldName: "批次号", width: 120 },
+    { fieldEnName: "entrustmentType", fieldName: "委托类型", width: 100 },
+    { fieldEnName: "materialOwner", fieldName: "物料所属", width: 120 },
+    { fieldEnName: "entrustSource", fieldName: "委托来源", width: 120 },
+    { fieldEnName: "materialName", fieldName: "物料名称", width: 150 },
+    { fieldEnName: "heatTapNo", fieldName: "炉/铁次号（待后端确认）", width: 170 },
+    { fieldEnName: "lineName", fieldName: "炉机线（待后端确认）", width: 150 },
+    { fieldEnName: "subProcess", fieldName: "子工序（待后端确认）", width: 150 },
+    { fieldEnName: "productionLine", fieldName: "产线（待后端确认）", width: 150 },
+    { fieldEnName: "sampleType", fieldName: "取样类型", width: 100 },
+    { fieldEnName: "judgementResult", fieldName: "检验结果", width: 100 },
+    { fieldEnName: "inspectionGroup", fieldName: "检验班组", width: 100 },
+    { fieldEnName: "inspectorName", fieldName: "检验人", width: 100 },
+    { fieldEnName: "inspectionTime", fieldName: "检验时间", width: 160 },
+    { fieldEnName: "remark", fieldName: "备注", minWidth: 150 },
+    { fieldEnName: "action", fieldName: "操作", width: 100, fixed: "right" },
+  ];
+}
+
+/**
+ * 创建辅材耐材/备品备件表格列配置
+ * @returns {array} 表格列配置数组
+ */
+export function createAuxiliarySpareTableColumns() {
+  return [
+    { fieldEnName: "entrustmentCode", fieldName: "委托编码", width: 150 },
+    { fieldEnName: "batchNo", fieldName: "批次号", width: 120 },
+    { fieldEnName: "entrustmentType", fieldName: "委托类型", width: 100 },
+    { fieldEnName: "materialOwner", fieldName: "物料所属", width: 120 },
+    { fieldEnName: "entrustSource", fieldName: "委托来源", width: 120 },
+    { fieldEnName: "materialName", fieldName: "物料名称", width: 150 },
+    { fieldEnName: "sampleNames", fieldName: "样品名称", width: 150 },
+    { fieldEnName: "judgementResult", fieldName: "检验结果", width: 100 },
+    { fieldEnName: "inspectionGroup", fieldName: "检验班组", width: 100 },
+    { fieldEnName: "inspectorName", fieldName: "检验人", width: 100 },
+    { fieldEnName: "reInspectionFlag", fieldName: "是否发起复检", width: 120 },
+    { fieldEnName: "inspectionTime", fieldName: "检验时间", width: 160 },
+    { fieldEnName: "remark", fieldName: "备注", minWidth: 150 },
+    { fieldEnName: "action", fieldName: "操作", width: 100, fixed: "right" },
+  ];
+}
+
+/**
  * 创建铁样表格列配置
  * @returns {array} 表格列配置数组
  */
 export function createIronSampleTableColumns() {
   return [
-    { fieldEnName: "heatNumber", fieldName: "铁次号", width: 140 },
-    { fieldEnName: "tankNo", fieldName: "罐号", width: 100 },
-    { fieldEnName: "entrustCode", fieldName: "委托编码", width: 150 },
-    { fieldEnName: "entrustType", fieldName: "委托类型", width: 100 },
+    { fieldEnName: "entrustmentCode", fieldName: "委托编码", width: 150 },
+    { fieldEnName: "batchNo", fieldName: "批次号", width: 120 },
+    { fieldEnName: "entrustmentType", fieldName: "委托类型", width: 100 },
+    { fieldEnName: "materialOwner", fieldName: "物料所属", width: 120 },
+    { fieldEnName: "materialCode", fieldName: "物料编码", width: 120 },
     { fieldEnName: "materialName", fieldName: "物料名称", width: 120 },
-    { fieldEnName: "tapOrder", fieldName: "出铁次序", width: 100 },
-    { fieldEnName: "furnaceLine", fieldName: "炉机线", width: 100 },
-    { fieldEnName: "sampleType", fieldName: "取样类型", width: 100 },
-    createGroupColumn("成分", [
-      createLeafColumn("component_1", "检验项目1", 110),
-      createLeafColumn("component_2", "检验项目2", 110),
-    ]),
-    { fieldEnName: "inspectResult", fieldName: "检验结果", width: 100 },
-    { fieldEnName: "inspectTeam", fieldName: "检验班组", width: 100 },
-    { fieldEnName: "inspector", fieldName: "检验人", width: 100 },
-    { fieldEnName: "inspectTime", fieldName: "检验时间", width: 160 },
+    { fieldEnName: "inspectionMaterialCode", fieldName: "检验物料编码", width: 140 },
+    { fieldEnName: "inspectionMaterialName", fieldName: "检验物料名称", width: 140 },
+    { fieldEnName: "entrustSource", fieldName: "委托来源", width: 120 },
+    { fieldEnName: "sampleNames", fieldName: "样品名称", width: 150 },
+    { fieldEnName: "judgementResult", fieldName: "检验结果", width: 100 },
+    { fieldEnName: "inspectionGroup", fieldName: "检验班组", width: 100 },
+    { fieldEnName: "inspectorAccount", fieldName: "检验人账号", width: 120 },
+    { fieldEnName: "inspectorName", fieldName: "检验人", width: 100 },
+    { fieldEnName: "reInspectionFlag", fieldName: "是否发起复检", width: 120 },
+    { fieldEnName: "inspectionTime", fieldName: "检验时间", width: 160 },
     { fieldEnName: "remark", fieldName: "备注", minWidth: 150 },
     { fieldEnName: "action", fieldName: "操作", width: 100, fixed: "right" },
   ];
@@ -403,11 +505,13 @@ export function getSearchColumnsByType(type) {
     case MaterialTypeEnum.RAW_MATERIAL:
       return createRawMaterialQueryColumns();
     case MaterialTypeEnum.MIDDLE_PRODUCT:
+      return createIntermediateQueryColumns();
     case MaterialTypeEnum.BY_PRODUCT:
+      return createCommonQueryColumns();
     case MaterialTypeEnum.AUXILIARY_MATERIAL:
-      return createCommonQueryColumns();
+      return createAuxiliarySpareQueryColumns();
     case MaterialTypeEnum.SPARE_PARTS:
-      return createCommonQueryColumns();
+      return createAuxiliarySpareQueryColumns();
     case MaterialTypeEnum.IRON_SAMPLE:
       return createIronSampleQueryColumns();
     case MaterialTypeEnum.STEEL_SAMPLE:
@@ -429,11 +533,13 @@ export function getTableColumnsByType(type) {
     case MaterialTypeEnum.RAW_MATERIAL:
       return createRawMaterialTableColumns();
     case MaterialTypeEnum.MIDDLE_PRODUCT:
+      return createIntermediateTableColumns();
     case MaterialTypeEnum.BY_PRODUCT:
+      return createCommonTableColumns();
     case MaterialTypeEnum.AUXILIARY_MATERIAL:
-      return createCommonTableColumns();
+      return createAuxiliarySpareTableColumns();
     case MaterialTypeEnum.SPARE_PARTS:
-      return createCommonTableColumns();
+      return createAuxiliarySpareTableColumns();
     case MaterialTypeEnum.IRON_SAMPLE:
       return createIronSampleTableColumns();
     case MaterialTypeEnum.STEEL_SAMPLE:

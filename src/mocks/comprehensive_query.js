@@ -308,6 +308,93 @@ const RAW_MATERIAL_PROJECT_STANDARDS = {
   },
 };
 
+const INTERMEDIATE_PRODUCT_PROJECT_STANDARDS = {
+  B: {
+    unit: "%",
+    purchaseStandardMin: 0.8,
+    purchaseStandardMinSymbol: 0,
+    purchaseStandardMax: 1.2,
+    purchaseStandardMaxSymbol: 1,
+  },
+  D: {
+    unit: "%",
+    purchaseStandardMin: 1.5,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 2.5,
+    purchaseStandardMaxSymbol: 1,
+  },
+  E: {
+    unit: "%",
+    purchaseStandardMin: 2.4,
+    purchaseStandardMinSymbol: 0,
+    purchaseStandardMax: 3.5,
+    purchaseStandardMaxSymbol: 1,
+  },
+  F: {
+    unit: "%",
+    purchaseStandardMin: 2,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 3,
+    purchaseStandardMaxSymbol: 1,
+  },
+  G: {
+    unit: "%",
+    purchaseStandardMin: 2.5,
+    purchaseStandardMinSymbol: 0,
+    purchaseStandardMax: 3.5,
+    purchaseStandardMaxSymbol: 1,
+  },
+  TFE: {
+    unit: "%",
+    purchaseStandardMin: 55,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 58,
+    purchaseStandardMaxSymbol: 1,
+  },
+  CAO: {
+    unit: "%",
+    purchaseStandardMin: 8,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 11,
+    purchaseStandardMaxSymbol: 1,
+  },
+  SIO2: {
+    unit: "%",
+    purchaseStandardMin: 4,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 6,
+    purchaseStandardMaxSymbol: 1,
+  },
+  MGO: {
+    unit: "%",
+    purchaseStandardMin: 1.5,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 2.5,
+    purchaseStandardMaxSymbol: 1,
+  },
+  S: {
+    unit: "%",
+    purchaseStandardMin: 0,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 0.05,
+    purchaseStandardMaxSymbol: 1,
+  },
+  RDI: {
+    unit: "%",
+    purchaseStandardMin: 18,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 25,
+    purchaseStandardMaxSymbol: 1,
+  },
+  P: {
+    unit: "%",
+    purchaseStandardMin: 0,
+    purchaseStandardMinSymbol: 1,
+    purchaseStandardMax: 0.12,
+    purchaseStandardMaxSymbol: 1,
+  },
+};
+
 const COMPONENT_ITEMS = [
   { code: "C", name: "碳含量" },
   { code: "SI", name: "硅含量" },
@@ -366,6 +453,15 @@ function createRawMaterialProject(code, name, inspectionResult) {
     inspectionProjectName: name,
     inspectionResult,
     ...(RAW_MATERIAL_PROJECT_STANDARDS[code] || {}),
+  };
+}
+
+function createIntermediateProductProject(code, name, inspectionResult) {
+  return {
+    inspectionProjectCode: code,
+    inspectionProjectName: name,
+    inspectionResult,
+    ...(INTERMEDIATE_PRODUCT_PROJECT_STANDARDS[code] || {}),
   };
 }
 
@@ -1041,8 +1137,8 @@ const RAW_MATERIAL_REGULAR_DETAIL = {
 const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
   createIntermediateProductRow({
     id: "mid-temp-001",
-    entrustmentCode: "WHL1I1E123D00173Y01",
-    batchNo: "-",
+    entrustmentCode: "WT-MID-TEMP-001",
+    batchNo: "MID-TEMP-BATCH-001",
     entrustmentType: EntrustTypeEnum.TEMPORARY,
     materialCode: "XXXXXXXX",
     materialName: "",
@@ -1054,11 +1150,11 @@ const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
     inspectionTime: "2026-05-06 14:00:00",
     sampleVOList: [
       createRawMaterialSample("CY01230430001、xxx", "临时样", [
-        createRawMaterialProject("B", "检验项目B", "1"),
-        createRawMaterialProject("D", "检验项目D", "2"),
-        createRawMaterialProject("E", "检验项目E", "3"),
-        createRawMaterialProject("F", "检验项目F", "2.5"),
-        createRawMaterialProject("G", "检验项目G", "3"),
+        createIntermediateProductProject("B", "检验项目B", "1"),
+        createIntermediateProductProject("D", "检验项目D", "2"),
+        createIntermediateProductProject("E", "检验项目E", "3"),
+        createIntermediateProductProject("F", "检验项目F", "2.5"),
+        createIntermediateProductProject("G", "检验项目G", "3"),
       ]),
     ],
   }),
@@ -1070,12 +1166,12 @@ const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
     materialName: "烧结矿",
     sampleVOList: [
       createRawMaterialSample("MID-SAMPLE-A-001", "中间样A", [
-        createRawMaterialProject("TFE", "全铁", "56.20%"),
-        createRawMaterialProject("CAO", "氧化钙", "9.80%"),
+        createIntermediateProductProject("TFE", "全铁", "56.20%"),
+        createIntermediateProductProject("CAO", "氧化钙", "9.80%"),
       ]),
       createRawMaterialSample("MID-SAMPLE-B-001", "中间样B", [
-        createRawMaterialProject("SIO2", "二氧化硅", "5.40%"),
-        createRawMaterialProject("MGO", "氧化镁", "2.10%"),
+        createIntermediateProductProject("SIO2", "二氧化硅", "5.40%"),
+        createIntermediateProductProject("MGO", "氧化镁", "2.10%"),
       ]),
     ],
   }),
@@ -1087,11 +1183,11 @@ const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
     materialName: "球团矿",
     sampleVOList: [
       createRawMaterialSample("MID-SAMPLE-A-002", "中间样A", [
-        createRawMaterialProject("TFE", "全铁", "57.10%"),
-        createRawMaterialProject("S", "硫含量", "0.03%"),
+        createIntermediateProductProject("TFE", "全铁", "57.10%"),
+        createIntermediateProductProject("S", "硫含量", "0.03%"),
       ]),
       createRawMaterialSample("MID-SAMPLE-C-001", "中间样C", [
-        createRawMaterialProject("RDI", "低温还原粉化率", "22.50%"),
+        createIntermediateProductProject("RDI", "低温还原粉化率", "22.50%"),
       ]),
     ],
   }),
@@ -1103,9 +1199,9 @@ const INTERMEDIATE_PRODUCT_DYNAMIC_ROWS = [
     materialName: "铁水",
     sampleVOList: [
       createRawMaterialSample("MID-SAMPLE-D-001", "中间样D", [
-        createRawMaterialProject("C", "碳含量", "4.50%"),
-        createRawMaterialProject("SI", "硅含量", "0.45%"),
-        createRawMaterialProject("P", "磷含量", "0.09%"),
+        createIntermediateProductProject("C", "碳含量", "4.50%"),
+        createIntermediateProductProject("SI", "硅含量", "0.45%"),
+        createIntermediateProductProject("P", "磷含量", "0.09%"),
       ]),
     ],
   }),
@@ -1258,7 +1354,7 @@ const IRON_SAMPLE_ROWS = [
 
 function buildIronDetailFromRow(row = {}) {
   const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
-  const inspectionTime = row.inspectionTime || row.inspectTime || "";
+  const inspectionTime = row.inspectionTime || "";
   const projectVOList = sampleVOList.flatMap((sample) => sample.projectVOList || []);
   const detailProjects = projectVOList.map((project) =>
     createIronDetailProject(
@@ -1268,23 +1364,23 @@ function buildIronDetailFromRow(row = {}) {
       project.unit || "%"
     )
   );
-  const entrustmentType = row.entrustmentType || row.entrustType || EntrustTypeEnum.ROUTINE;
+  const entrustmentType = row.entrustmentType || EntrustTypeEnum.ROUTINE;
   const sampleTypes = String(entrustmentType) === String(EntrustTypeEnum.TEMPORARY)
     ? [SmallSampleTypeEnum.TEMPORARY_SAMPLE]
     : [SmallSampleTypeEnum.PRIMARY_SAMPLE, SmallSampleTypeEnum.DUPLICATE_SAMPLE];
 
   return {
-    heatTapNo: row.heatTapNo || row.heatNumber || "",
-    pourNo: row.pourNo || row.tankNo || "",
-    lineType: row.lineType || row.lineName || row.furnaceLine || "",
+    heatTapNo: row.heatTapNo || "",
+    pourNo: row.pourNo || "",
+    lineType: row.lineType || row.lineName || "",
     entrustSource: row.entrustSource,
     samplingPosition: row.samplingPosition || "",
     entrustCount: row.entrustCount || sampleTypes.length,
     entrustVOList: sampleTypes.map((sampleType, index) => ({
       id: `${row.id}-entrust-${index + 1}`,
-      entrustedCode: row.entrustmentCode || row.entrustCode || "",
+      entrustedCode: row.entrustmentCode || "",
       entrustedOrg: row.materialOwner || "PRODUCTION",
-      entruster: row.inspectorName || row.inspector || "",
+      entruster: row.inspectorName || "",
       entrustSource: row.entrustSource,
       entrustedType: entrustmentType,
       samplingType: sampleType,
@@ -1292,16 +1388,16 @@ function buildIronDetailFromRow(row = {}) {
       sampleName: sampleVOList[index]?.smallSampleName || sampleVOList[0]?.smallSampleName || "",
       entrustedTime: inspectionTime,
       samplingPosition: row.samplingPosition || "",
-      heatTapNo: row.heatTapNo || row.heatNumber || "",
-      pourNo: row.pourNo || row.tankNo || "",
-      lineType: row.lineType || row.lineName || row.furnaceLine || "",
+      heatTapNo: row.heatTapNo || "",
+      pourNo: row.pourNo || "",
+      lineType: row.lineType || row.lineName || "",
       projectVOList: detailProjects,
     })),
     sampleRecordVOMap: {
-      [row.entrustmentCode || row.entrustCode || "ironSample"]: [0, 1, 2].map((inspectionResultVersion) => ({
+      [row.entrustmentCode || "ironSample"]: [0, 1, 2].map((inspectionResultVersion) => ({
         inspectionTime,
-        inspectorName: row.inspectorName || row.inspector || "",
-        inspectionGroup: row.inspectionGroup || row.inspectTeam || "",
+        inspectorName: row.inspectorName || "",
+        inspectionGroup: row.inspectionGroup || "",
         inspectionResultVersion,
         projectVOList: detailProjects,
       })),
@@ -1511,6 +1607,58 @@ function filterInspectionResultRows(payload = {}) {
   });
 }
 
+function filterStandardInspectionResultRows(payload = {}) {
+  return ROW_STORE.filter((row) => {
+    if (!includesText(row.entrustmentCode, payload.entrustmentCode)) return false;
+    if (!includesText(row.batchNo, payload.batchNo)) return false;
+    if (!matchesMaterialName(row, payload.materialName)) return false;
+    if (payload.materialOwner && row.materialOwner !== payload.materialOwner) return false;
+    if (payload.judgementResult && row.judgementResult !== payload.judgementResult) return false;
+    if (!includesText(row.sampleNames, payload.sampleName)) return false;
+    if (!includesText(row.heatTapNo, payload.heatTapNo)) return false;
+    if (!includesText(row.pourNo, payload.pourNo)) return false;
+    if (!includesText(row.sampleCode, payload.sampleCode)) return false;
+    if (!includesText(row.lineCode, payload.lineCode)) return false;
+    if (!includesText(row.lineName, payload.lineName)) return false;
+
+    if (payload.inspectionTimeStart) {
+      const rowDate = dayjs(row.inspectionTime).format("YYYY-MM-DD");
+      if (rowDate < payload.inspectionTimeStart) return false;
+    }
+    if (payload.inspectionTimeEnd) {
+      const rowDate = dayjs(row.inspectionTime).format("YYYY-MM-DD");
+      if (rowDate > payload.inspectionTimeEnd) return false;
+    }
+    return true;
+  });
+}
+
+function filterIronSampleRows(payload = {}) {
+  return ROW_STORE.filter((row) => {
+    if (!includesText(row.entrustmentCode, payload.entrustmentCode)) return false;
+    if (!includesText(row.batchNo, payload.batchNo)) return false;
+    if (!matchesMaterialName(row, payload.materialName)) return false;
+    if (payload.materialOwner && row.materialOwner !== payload.materialOwner) return false;
+    if (payload.judgementResult && row.judgementResult !== payload.judgementResult) return false;
+    if (!includesText(row.sampleNames, payload.sampleName)) return false;
+    if (!includesText(row.heatTapNo, payload.heatTapNo)) return false;
+    if (!includesText(row.pourNo, payload.pourNo)) return false;
+    if (!includesText(row.sampleCode, payload.sampleCode)) return false;
+    if (!includesText(row.lineCode, payload.lineCode)) return false;
+    if (!includesText(row.lineName, payload.lineName)) return false;
+
+    if (payload.inspectionTimeStart) {
+      const rowDate = dayjs(row.inspectionTime).format("YYYY-MM-DD");
+      if (rowDate < payload.inspectionTimeStart) return false;
+    }
+    if (payload.inspectionTimeEnd) {
+      const rowDate = dayjs(row.inspectionTime).format("YYYY-MM-DD");
+      if (rowDate > payload.inspectionTimeEnd) return false;
+    }
+    return true;
+  });
+}
+
 const mock = [
   {
     url: "/mocks/web/inspectionResult/tree",
@@ -1525,7 +1673,7 @@ const mock = [
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
       const payload = reqBody.payload || {};
-      const filtered = filterInspectionResultRows(payload).filter(
+      const filtered = filterStandardInspectionResultRows(payload).filter(
         (row) => row.materialType === MaterialTypeEnum.RAW_MATERIAL
       );
       return createMockResponse({
@@ -1542,7 +1690,7 @@ const mock = [
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
       const payload = reqBody.payload || {};
-      const filtered = filterInspectionResultRows(payload).filter(
+      const filtered = filterStandardInspectionResultRows(payload).filter(
         (row) => row.materialType === MaterialTypeEnum.MIDDLE_PRODUCT
       );
       return createMockResponse({
@@ -1559,7 +1707,7 @@ const mock = [
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
       const payload = reqBody.payload || {};
-      const filtered = filterInspectionResultRows(payload).filter(
+      const filtered = filterStandardInspectionResultRows(payload).filter(
         (row) => row.materialType === MaterialTypeEnum.AUXILIARY_MATERIAL
       );
       return createMockResponse({
@@ -1576,7 +1724,7 @@ const mock = [
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
       const payload = reqBody.payload || {};
-      const filtered = filterInspectionResultRows(payload).filter(
+      const filtered = filterStandardInspectionResultRows(payload).filter(
         (row) => row.materialType === MaterialTypeEnum.SPARE_PARTS
       );
       return createMockResponse({
@@ -1593,7 +1741,7 @@ const mock = [
       const current = Number(reqBody.current || 1);
       const size = Number(reqBody.size || 15);
       const payload = reqBody.payload || {};
-      const filtered = filterInspectionResultRows(payload).filter(
+      const filtered = filterIronSampleRows(payload).filter(
         (row) => row.materialType === MaterialTypeEnum.IRON_SAMPLE
       );
       return createMockResponse({

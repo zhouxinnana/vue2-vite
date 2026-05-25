@@ -53,22 +53,40 @@
                 {{ row.__isSummary ? "" : $index + 1 }}
               </template>
             </el-table-column>
-            <el-table-column prop="entrustCode" label="委托编码" min-width="110" align="center" show-overflow-tooltip />
-            <el-table-column prop="entrustUnit" label="委托单位" min-width="110" align="center" show-overflow-tooltip />
-            <el-table-column prop="entruster" label="委托人" min-width="100" align="center" show-overflow-tooltip />
-            <el-table-column prop="sampleType" label="委托类型" min-width="120" align="center" show-overflow-tooltip />
-            <el-table-column prop="sampleCode" label="样品编码" min-width="130" align="center" show-overflow-tooltip />
-            <el-table-column prop="judgeResult" label="判定结果" min-width="100" align="center" show-overflow-tooltip />
-            <el-table-column label="成分" align="center">
-              <el-table-column prop="itemB" label="检验项目B" min-width="110" align="center" show-overflow-tooltip />
-              <el-table-column prop="itemD" label="检验项目D" min-width="110" align="center" show-overflow-tooltip />
-              <el-table-column prop="itemE" label="检验项目E" min-width="110" align="center" show-overflow-tooltip />
+            <el-table-column
+              v-for="column in entrustFixedColumns"
+              :key="column.prop"
+              :prop="column.prop"
+              :label="column.label"
+              :min-width="column.minWidth || 110"
+              align="center"
+              show-overflow-tooltip
+            />
+            <el-table-column
+              v-for="group in entrustProjectGroups"
+              :key="group.label"
+              :label="group.label"
+              align="center"
+            >
+              <el-table-column
+                v-for="column in group.children"
+                :key="column.prop"
+                :prop="column.prop"
+                :label="column.label"
+                :min-width="column.minWidth || 110"
+                align="center"
+                show-overflow-tooltip
+              />
             </el-table-column>
-            <el-table-column label="水分" align="center">
-              <el-table-column prop="itemF" label="检验项目F" min-width="110" align="center" show-overflow-tooltip />
-              <el-table-column prop="itemG" label="检验项目G" min-width="110" align="center" show-overflow-tooltip />
-            </el-table-column>
-            <el-table-column prop="issueTime" label="委托下发时间" min-width="140" align="center" show-overflow-tooltip />
+            <el-table-column
+              v-for="column in entrustTailColumns"
+              :key="column.prop"
+              :prop="column.prop"
+              :label="column.label"
+              :min-width="column.minWidth || 110"
+              align="center"
+              show-overflow-tooltip
+            />
           </el-table>
         </DetailSection>
 
@@ -139,11 +157,35 @@ function isTemporaryEntrustType(value) {
   return ["临时委托", "临时", "TEMPORARY", "TEMP", "T", EntrustTypeEnum.TEMPORARY].includes(normalized);
 }
 
-function getProjectValue(projects = [], code, fallbackIndex) {
-  const project = safeArray(projects).find(
-    (item) => String(item.inspectionProjectCode || "").toUpperCase() === code
-  );
-  return project?.inspectionResult ?? safeArray(projects)[fallbackIndex]?.inspectionResult ?? "";
+function createColumn(prop, label, minWidth = 110) {
+  return { prop, label, minWidth };
+}
+
+function getProjectKey(project = {}) {
+  return `project_${project.inspectionProjectCode || project.id || project.inspectionProjectName || "unknown"}`;
+}
+
+function getProjectLabel(project = {}) {
+  return project.inspectionProjectName || project.inspectionProjectCode || "检验项目";
+}
+
+function collectProjectColumns(projectLists = []) {
+  const columnMap = {};
+  projectLists.flat().forEach((project) => {
+    if (!project) return;
+    const key = getProjectKey(project);
+    if (!columnMap[key]) {
+      columnMap[key] = createColumn(key, getProjectLabel(project), 110);
+    }
+  });
+  return Object.values(columnMap);
+}
+
+function assignProjectValues(row, projects = []) {
+  safeArray(projects).forEach((project) => {
+    row[getProjectKey(project)] = project.inspectionResult;
+  });
+  return row;
 }
 
 function hasValue(value) {
@@ -165,13 +207,6 @@ function formatStandardRange(project = {}) {
   if (minText) return `${minText}${formatStandardSymbol(project.purchaseStandardMinSymbol)}x`;
   if (maxText) return `x${formatStandardSymbol(project.purchaseStandardMaxSymbol)}${maxText}`;
   return "";
-}
-
-function getProjectStandardValue(projects = [], code, fallbackIndex) {
-  const project = safeArray(projects).find(
-    (item) => String(item.inspectionProjectCode || "").toUpperCase() === code
-  ) || safeArray(projects)[fallbackIndex];
-  return formatStandardRange(project);
 }
 
 export default {
@@ -242,7 +277,7 @@ export default {
       return cloneRow(this.row);
     },
     isTemporaryDetail() {
-      return isTemporaryEntrustType(this.rowData.entrustmentType ?? this.rowData.entrustType);
+      return isTemporaryEntrustType(this.rowData.entrustmentType);
     },
     baseInfo() {
       return {
@@ -251,7 +286,7 @@ export default {
       };
     },
     summaryInfo() {
-      const code = this.baseInfo.entrustCode || this.baseInfo.entrustmentCode || this.rowData.entrustmentCode;
+      const code = this.baseInfo.entrustmentCode || this.rowData.entrustmentCode;
       if (this.isTemporaryDetail) {
         return { label: "委托编码", value: code };
       }
@@ -263,10 +298,32 @@ export default {
         rowData: this.rowData,
       });
     },
+    entrustProjectLists() {
+      return safeArray(this.detailData.entrustVOList).flatMap((entrust) =>
+        safeArray(entrust.sampleVOList).map((sample) => safeArray(sample.projectVOList))
+      );
+    },
+    entrustFixedColumns() {
+      return [
+        createColumn("entrustCode", "委托编码", 110),
+        createColumn("entrustUnit", "委托单位", 110),
+        createColumn("entruster", "委托人", 100),
+        createColumn("sampleType", "委托类型", 120),
+        createColumn("sampleCode", "样品编码", 130),
+        createColumn("judgeResult", "判定结果", 100),
+      ];
+    },
+    entrustProjectGroups() {
+      const children = collectProjectColumns(this.entrustProjectLists);
+      return children.length ? [{ label: "检验项目", children }] : [];
+    },
+    entrustTailColumns() {
+      return [createColumn("issueTime", "委托下发时间", 140)];
+    },
     entrustRows() {
       return safeArray(this.detailData.entrustVOList).map((entrust, index) => {
         const projects = safeArray(entrust.sampleVOList).flatMap((sample) => safeArray(sample.projectVOList));
-        return {
+        const row = {
           __rowKey: entrust.id || entrust.entrustmentCode || `entrust-${index}`,
           entrustCode: entrust.entrustmentCode,
           entrustUnit: entrust.entrustmentOrg,
@@ -274,31 +331,16 @@ export default {
           sampleType: getOptionLabel(SmallSampleTypeEnum.options, entrust.sampleType),
           sampleCode: entrust.smallSampleCodes,
           judgeResult: getOptionLabel(InspectResultEnum.options, entrust.judgementResult),
-          itemB: getProjectValue(projects, "B", 0),
-          itemD: getProjectValue(projects, "D", 1),
-          itemE: getProjectValue(projects, "E", 2),
-          itemF: getProjectValue(projects, "F", 3),
-          itemG: getProjectValue(projects, "G", 4),
           issueTime: entrust.rowCreate,
         };
+        return assignProjectValues(row, projects);
       });
     },
     entrustTableRows() {
       const rows = [...this.entrustRows];
-      const projects = safeArray(this.detailData.entrustVOList).flatMap((entrust) =>
-        safeArray(entrust.sampleVOList).flatMap((sample) => safeArray(sample.projectVOList))
-      );
-      if (!this.isTemporaryDetail && projects.length) {
-        rows.push({
-          __rowKey: "standard-row",
-          __isSummary: true,
-          entrustCode: "标准值范围",
-          itemB: getProjectStandardValue(projects, "B", 0),
-          itemD: getProjectStandardValue(projects, "D", 1),
-          itemE: getProjectStandardValue(projects, "E", 2),
-          itemF: getProjectStandardValue(projects, "F", 3),
-          itemG: getProjectStandardValue(projects, "G", 4),
-        });
+      const standardRow = this.buildEntrustStandardRow();
+      if (Object.keys(standardRow).length) {
+        rows.push(standardRow);
       }
       return rows;
     },
@@ -330,6 +372,32 @@ export default {
       if (row?.__isSummary) return "is-summary-row";
       return rowIndex === 0 ? "is-current-row" : "";
     },
+    buildEntrustStandardRow() {
+      if (this.isTemporaryDetail) return {};
+
+      const row = {
+        __rowKey: "standard-row",
+        __isSummary: true,
+        entrustCode: "标准值范围",
+        entrustUnit: "",
+        entruster: "",
+        sampleType: "",
+        sampleCode: "",
+        judgeResult: "",
+        issueTime: "",
+      };
+
+      this.entrustProjectLists.flat().forEach((project) => {
+        const range = formatStandardRange(project);
+        if (range && !row[getProjectKey(project)]) {
+          row[getProjectKey(project)] = range;
+        }
+      });
+
+      return this.entrustProjectGroups.some((group) =>
+        safeArray(group.children).some((column) => row[column.prop])
+      ) ? row : {};
+    },
     normalizeBaseInfo(data) {
       const reportInfo = safeObject(data.reportInfo);
       return {
@@ -360,10 +428,10 @@ export default {
         await callWithErrorMsg(this.detailApi, {
           id,
           batchNo: this.rowData.batchNo,
-          entrustmentType: this.rowData.entrustmentType ?? this.rowData.entrustType,
+          entrustmentType: this.rowData.entrustmentType,
           entrustSource: this.rowData.entrustSource,
-          heatTapNo: this.rowData.heatTapNo || this.rowData.heatNumber,
-          pourNo: this.rowData.pourNo || this.rowData.tankNo,
+          heatTapNo: this.rowData.heatTapNo,
+          pourNo: this.rowData.pourNo,
         }, (data) => {
           if (token !== this.requestToken) return;
           this.detailData = this.normalizeDetail(data);

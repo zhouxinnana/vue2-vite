@@ -115,6 +115,7 @@ import TableColumnItem from "./TableColumnItem.vue";
 import RawMaterialEntrustDetail from "./RawMaterialEntrustDetail.vue";
 import IntermediateEntrustDetail from "./IntermediateEntrustDetail.vue";
 import AuxiliarySpareEntrustDetail from "./AuxiliarySpareEntrustDetail.vue";
+import IronEntrustDetail from "./IronEntrustDetail.vue";
 import {
   MaterialTypeEnum,
   InspectResultEnum,
@@ -123,6 +124,8 @@ import {
 } from "@/constants/comprehensiveQuery";
 import {
   createDefaultQuery,
+  createAuxiliarySpareQuery,
+  createIronSampleQuery,
   createInspectionResultQuery,
   getSearchColumnsByType,
   getTableColumnsByType,
@@ -133,6 +136,7 @@ import {
   auxiliaryPageListApi,
   sparePageListApi,
   ironPageListApi,
+  ironDetailApi,
   auxiliaryDetailApi,
   spareDetailApi,
   treeApi,
@@ -244,6 +248,7 @@ export default {
     RawMaterialEntrustDetail,
     IntermediateEntrustDetail,
     AuxiliarySpareEntrustDetail,
+    IronEntrustDetail,
   },
   mixins: [BasePager],
   data() {
@@ -290,6 +295,9 @@ export default {
       ) {
         return "AuxiliarySpareEntrustDetail";
       }
+      if (this.currentMaterialType === MaterialTypeEnum.IRON_SAMPLE) {
+        return "IronEntrustDetail";
+      }
       return "RawMaterialEntrustDetail";
     },
     detailComponentProps() {
@@ -298,6 +306,9 @@ export default {
       }
       if (this.currentMaterialType === MaterialTypeEnum.SPARE_PARTS) {
         return { detailApi: spareDetailApi };
+      }
+      if (this.currentMaterialType === MaterialTypeEnum.IRON_SAMPLE) {
+        return { detailApi: ironDetailApi };
       }
       return {};
     },
@@ -363,6 +374,61 @@ export default {
         lineName: this.query.lineName,
       };
     },
+    buildIntermediateQueryPayload() {
+      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
+      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
+
+      return {
+        materialName: this.getQueryMaterialName(),
+        materialOwner: this.query.materialOwner,
+        judgementResult: this.query.judgementResult,
+        inspectionTimeStart,
+        inspectionTimeEnd,
+        batchNo: this.query.batchNo,
+        entrustmentCode: this.query.entrustmentCode,
+        sampleName: this.query.sampleName,
+        heatTapNo: this.query.heatTapNo,
+        pourNo: this.query.pourNo,
+        sampleCode: this.query.sampleCode,
+      };
+    },
+    buildAuxiliarySpareQueryPayload() {
+      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
+      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
+
+      return {
+        materialName: this.getQueryMaterialName(),
+        materialOwner: this.query.materialOwner,
+        judgementResult: this.query.judgementResult,
+        inspectionTimeStart,
+        inspectionTimeEnd,
+        batchNo: this.query.batchNo,
+        entrustmentCode: this.query.entrustmentCode,
+        sampleName: this.query.sampleName,
+      };
+    },
+    buildIronSampleQueryPayload() {
+      const inspectionTimeStart = this.query.inspectDate?.[0] || "";
+      const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
+
+      return {
+        materialName: this.getQueryMaterialName(),
+        materialOwner: this.query.materialOwner,
+        judgementResult: this.query.judgementResult,
+        inspectionTimeStart,
+        inspectionTimeEnd,
+        batchNo: this.query.batchNo,
+        entrustmentCode: this.query.entrustmentCode,
+        sampleName: this.query.sampleName,
+        heatTapNo: this.query.heatTapNo,
+        pourNo: this.query.pourNo,
+        sampleCode: this.query.sampleCode,
+        lineCode: Array.isArray(this.query.lineCode)
+          ? this.query.lineCode.join(",")
+          : this.query.lineCode,
+        lineName: this.query.lineName,
+      };
+    },
     buildCompatibleInspectionResultQueryPayload() {
       const inspectionTimeStart = this.query.inspectDate?.[0] || "";
       const inspectionTimeEnd = this.query.inspectDate?.[1] || "";
@@ -397,6 +463,21 @@ export default {
         return this.buildRawMaterialQueryPayload();
       }
 
+      if (this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT) {
+        return this.buildIntermediateQueryPayload();
+      }
+
+      if (
+        this.currentMaterialType === MaterialTypeEnum.AUXILIARY_MATERIAL ||
+        this.currentMaterialType === MaterialTypeEnum.SPARE_PARTS
+      ) {
+        return this.buildAuxiliarySpareQueryPayload();
+      }
+
+      if (this.currentMaterialType === MaterialTypeEnum.IRON_SAMPLE) {
+        return this.buildIronSampleQueryPayload();
+      }
+
       if (isInspectionResultType(this.currentMaterialType)) {
         return this.buildCompatibleInspectionResultQueryPayload();
       }
@@ -408,13 +489,27 @@ export default {
         inspectDate: undefined,
       };
     },
+    createQueryByMaterialType(type) {
+      if (
+        type === MaterialTypeEnum.AUXILIARY_MATERIAL ||
+        type === MaterialTypeEnum.SPARE_PARTS
+      ) {
+        return createAuxiliarySpareQuery();
+      }
+
+      if (type === MaterialTypeEnum.IRON_SAMPLE) {
+        return createIronSampleQuery();
+      }
+
+      return isInspectionResultType(type)
+        ? createInspectionResultQuery()
+        : createDefaultQuery();
+    },
     handleSearch() {
       this.$handleCurrentChange(1);
     },
     handleReset() {
-      this.query = isInspectionResultType(this.currentMaterialType)
-        ? createInspectionResultQuery()
-        : createDefaultQuery();
+      this.query = this.createQueryByMaterialType(this.currentMaterialType);
       this.treeKeyword = "";
       this.selectFirstMaterialNode();
       this.handleSearch();
@@ -439,9 +534,7 @@ export default {
 
       this.setTreeCurrentKey(this.currentTreeNodeKey);
 
-      this.query = isInspectionResultType(nextType)
-        ? createInspectionResultQuery()
-        : createDefaultQuery();
+      this.query = this.createQueryByMaterialType(nextType);
       this.searchColumns = getSearchColumnsByType(nextType);
       this.mainTableColumns = getTableColumnsByType(nextType);
     },
@@ -461,6 +554,7 @@ export default {
         MaterialTypeEnum.MIDDLE_PRODUCT,
         MaterialTypeEnum.AUXILIARY_MATERIAL,
         MaterialTypeEnum.SPARE_PARTS,
+        MaterialTypeEnum.IRON_SAMPLE,
       ];
 
       if (!supportedTypes.includes(this.currentMaterialType)) {
@@ -468,7 +562,7 @@ export default {
         return;
       }
 
-      const entrustType = row?.entrustType ?? row?.entrustmentType;
+      const entrustType = row?.entrustmentType;
       if (!isRegularEntrustType(entrustType) && !isTemporaryEntrustType(entrustType)) {
         this.$message.info("当前仅支持常规委托和临时委托详情");
         return;
@@ -568,14 +662,20 @@ export default {
       if (
         [
           MaterialTypeEnum.MIDDLE_PRODUCT,
-          MaterialTypeEnum.AUXILIARY_MATERIAL,
-          MaterialTypeEnum.SPARE_PARTS,
         ].includes(type)
       ) {
         return "sampleType";
       }
+      if (
+        [
+          MaterialTypeEnum.AUXILIARY_MATERIAL,
+          MaterialTypeEnum.SPARE_PARTS,
+        ].includes(type)
+      ) {
+        return "sampleNames";
+      }
       if (type === MaterialTypeEnum.IRON_SAMPLE) {
-        return "sampleType";
+        return "sampleNames";
       }
       return "";
     },
@@ -642,9 +742,41 @@ export default {
         return this.normalizeRawMaterialDisplayRow(row);
       }
 
+      if (this.currentMaterialType === MaterialTypeEnum.MIDDLE_PRODUCT) {
+        return this.normalizeIntermediateDisplayRow(row);
+      }
+
+      if (
+        this.currentMaterialType === MaterialTypeEnum.AUXILIARY_MATERIAL ||
+        this.currentMaterialType === MaterialTypeEnum.SPARE_PARTS
+      ) {
+        return this.normalizeAuxiliarySpareDisplayRow(row);
+      }
+
+      if (this.currentMaterialType === MaterialTypeEnum.IRON_SAMPLE) {
+        return this.normalizeIronSampleDisplayRow(row);
+      }
+
       return this.normalizeLegacyDisplayRow(row);
     },
     normalizeRawMaterialDisplayRow(row = {}) {
+      return { ...row };
+    },
+    normalizeIntermediateDisplayRow(row = {}) {
+      const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
+      const firstSample = sampleVOList[0] || {};
+      return {
+        ...row,
+        lineName: row.lineName || row.lineCode,
+        productionLine: row.productionLine || row.lineName || row.lineCode,
+        sampleType: row.sampleType || firstSample.smallSampleName || row.sampleNames,
+        sampleCode: row.sampleCode || firstSample.smallSampleCode,
+      };
+    },
+    normalizeAuxiliarySpareDisplayRow(row = {}) {
+      return { ...row };
+    },
+    normalizeIronSampleDisplayRow(row = {}) {
       return { ...row };
     },
     normalizeLegacyDisplayRow(row = {}) {
