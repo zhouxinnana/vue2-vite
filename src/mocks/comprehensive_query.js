@@ -507,6 +507,32 @@ function createIronDetailProject(code, name, inspectionResult, unit = "%") {
   };
 }
 
+function createByProductProject(code, name, inspectionResult, parentProjectName, unit = "") {
+  return {
+    id: `byproduct-project-${code}`,
+    inspectionProjectCode: code,
+    inspectionProjectName: name,
+    parentProjectName,
+    unit,
+    inspectionResult,
+    inspectionAccount: "zhangsan",
+    inspectionName: "张三",
+    inspectionTime: "2026-05-25 09:30:00",
+    purchaseStandardMax: 3,
+    purchaseStandardMaxSymbol: 1,
+    purchaseStandardMin: 1,
+    purchaseStandardMinSymbol: 1,
+    labAlertStandardMax: 3,
+    labAlertStandardMaxSymbol: 1,
+    labAlertStandardMin: 1,
+    labAlertStandardMinSymbol: 1,
+    innerMinValue: 1,
+    innerMinSymbol: 1,
+    innerMaxValue: 3,
+    innerMaxSymbol: 1,
+  };
+}
+
 function createRawMaterialListRow({
   id,
   entrustmentCode,
@@ -591,6 +617,7 @@ function createIntermediateProductRow({
 
 function createInspectionResultRow({
   id,
+  type,
   materialType,
   entrustmentCode,
   batchNo,
@@ -606,9 +633,15 @@ function createInspectionResultRow({
   reInspectionFlag = "0",
   inspectionTime = "2026-05-06 10:30:00",
   remark = "",
+  heatTapNo,
+  lineName,
+  subProcessName,
+  lineType,
+  samplingType,
 }) {
   return {
     id,
+    type,
     entrustmentCode,
     batchNo,
     entrustmentType,
@@ -628,6 +661,12 @@ function createInspectionResultRow({
     inspectionTime,
     remark,
     sampleVOList,
+    heatTapNo,
+    lineName,
+    subProcessName,
+    lineType,
+    samplingType,
+    sampleCode: sampleVOList.map((s) => s.smallSampleCode).filter(Boolean).join("、"),
   };
 }
 
@@ -1248,6 +1287,120 @@ const AUXILIARY_ROWS = [
   }),
 ];
 
+const BY_PRODUCT_ROWS = [
+  createInspectionResultRow({
+    id: "byproduct-regular-001",
+    type: 1,
+    materialType: MaterialTypeEnum.BY_PRODUCT,
+    entrustmentCode: "WT-BY-20260525001",
+    batchNo: "BY-BATCH-001",
+    entrustmentType: EntrustTypeEnum.ROUTINE,
+    materialCode: "BY_SLAG",
+    materialName: "炉渣",
+    materialOwner: "PRODUCTION",
+    entrustSource: EntrustSourceEnum.SELF_PRODUCED,
+    judgementResult: "1",
+    inspectionGroup: "TEAM_A",
+    inspectorName: "张三",
+    inspectionTime: "2026-05-25 09:30:00",
+    heatTapNo: "T2026052501",
+    lineName: "1号炉",
+    subProcessName: "转炉",
+    lineType: "LINE_1",
+    samplingType: "正样",
+    remark: "副产品常规委托 mock 数据",
+    sampleVOList: [
+      createRawMaterialSample("BY-SAMPLE-001", "炉渣样", [
+        createByProductProject("B", "检验项目B", "1", "成分"),
+        createByProductProject("D", "检验项目D", "2", "成分"),
+        createByProductProject("E", "检验项目E", "3", "成分"),
+        createByProductProject("F", "检验项目F", "2.5", "水分"),
+        createByProductProject("G", "检验项目G", "3", "水分"),
+      ]),
+    ],
+  }),
+  createInspectionResultRow({
+    id: "byproduct-temp-001",
+    type: 2,
+    materialType: MaterialTypeEnum.BY_PRODUCT,
+    entrustmentCode: "WT-BY-20260525002",
+    batchNo: "BY-BATCH-002",
+    entrustmentType: EntrustTypeEnum.TEMPORARY,
+    materialCode: "BY_DUST",
+    materialName: "除尘灰",
+    materialOwner: "PRODUCTION",
+    entrustSource: EntrustSourceEnum.IN_PROCESS,
+    judgementResult: "0",
+    inspectionGroup: "TEAM_B",
+    inspectorName: "李四",
+    inspectionTime: "2026-05-25 11:10:00",
+    heatTapNo: "T2026052502",
+    lineName: "2号炉",
+    subProcessName: "除尘",
+    lineType: "LINE_2",
+    samplingType: "临时样",
+    remark: "副产品临时委托 mock 数据",
+    sampleVOList: [
+      createRawMaterialSample("BY-SAMPLE-002", "除尘灰样", [
+        createByProductProject("B", "检验项目B", "1", "成分"),
+        createByProductProject("D", "检验项目D", "2", "成分"),
+        createByProductProject("E", "检验项目E", "3", "成分"),
+        createByProductProject("F", "检验项目F", "2.5", "水分"),
+        createByProductProject("G", "检验项目G", "3", "水分"),
+      ]),
+    ],
+  }),
+];
+
+function buildByProductDetailFromRow(row = {}) {
+  const sampleVOList = Array.isArray(row.sampleVOList) ? row.sampleVOList : [];
+  const inspectionTime = row.inspectionTime || "";
+  const inspectorName = row.inspectorName || "";
+  const inspectionGroup = row.inspectionGroup || "";
+  const smallSampleCodes = sampleVOList.map((sample) => sample.smallSampleCode).filter(Boolean).join("、");
+  const projectVOList = sampleVOList.flatMap((sample) => sample.projectVOList || []);
+  const isTemporary = String(row.entrustmentType) === String(EntrustTypeEnum.TEMPORARY);
+  const recordVersions = isTemporary ? [0] : [0, 1, 2, 3];
+
+  return {
+    batchNo: row.batchNo,
+    entrustSource: row.entrustSource,
+    materialCode: row.materialCode,
+    materialName: row.materialName,
+    samplingPosition: row.samplingPosition || "",
+    entrustCount: row.entrustCount || 1,
+    heatTapNo: row.heatTapNo || "",
+    lineName: row.lineName || "",
+    subProcessName: row.subProcessName || "",
+    lineType: row.lineType || "",
+    entrustVOList: [
+      {
+        id: `${row.id}-entrust-1`,
+        entrustmentCode: row.entrustmentCode,
+        entrustmentOrg: row.materialOwner,
+        entrustmentPerson: inspectorName,
+        sampleType: isTemporary
+          ? SmallSampleTypeEnum.TEMPORARY_SAMPLE
+          : SmallSampleTypeEnum.PRIMARY_SAMPLE,
+        smallSampleCodes,
+        rowCreate: inspectionTime,
+        judgementResult: row.judgementResult,
+        sampleVOList,
+      },
+    ],
+    sampleRecordVOMap: {
+      [row.entrustmentCode || "byProduct"]: recordVersions.map((inspectionResultVersion) => ({
+        inspectionTime,
+        inspectorName,
+        inspectionGroup,
+        inspectionResultVersion,
+        auditApproveFlag: inspectionResultVersion === 3 ? "1" : "0",
+        projectVOList,
+      })),
+    },
+  };
+}
+
 const SPARE_ROWS = [
   createInspectionResultRow({
     id: "spare-regular-001",
@@ -1408,6 +1561,7 @@ function buildIronDetailFromRow(row = {}) {
 const ROW_STORE = [];
 ROW_STORE.push(...RAW_MATERIAL_DYNAMIC_ROWS.map((row) => ({ ...row })));
 ROW_STORE.push(...INTERMEDIATE_PRODUCT_DYNAMIC_ROWS.map((row) => ({ ...row })));
+ROW_STORE.push(...BY_PRODUCT_ROWS.map((row) => ({ ...row })));
 ROW_STORE.push(...AUXILIARY_ROWS.map((row) => ({ ...row })));
 ROW_STORE.push(...SPARE_ROWS.map((row) => ({ ...row })));
 ROW_STORE.push(...IRON_SAMPLE_ROWS.map((row) => ({ ...row })));
@@ -1620,6 +1774,7 @@ function filterStandardInspectionResultRows(payload = {}) {
     if (!includesText(row.sampleCode, payload.sampleCode)) return false;
     if (!includesText(row.lineCode, payload.lineCode)) return false;
     if (!includesText(row.lineName, payload.lineName)) return false;
+    if (!includesText(row.lineType, payload.lineType)) return false;
 
     if (payload.inspectionTimeStart) {
       const rowDate = dayjs(row.inspectionTime).format("YYYY-MM-DD");
@@ -1734,6 +1889,23 @@ const mock = [
     },
   },
   {
+    url: "/mocks/web/inspectionResult/byproduct/pageList",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const current = Number(reqBody.current || 1);
+      const size = Number(reqBody.size || 15);
+      const payload = reqBody.payload || {};
+      const filtered = filterStandardInspectionResultRows(payload).filter(
+        (row) => row.materialType === MaterialTypeEnum.BY_PRODUCT
+      );
+      return createMockResponse({
+        list: paginateRows(filtered, current, size),
+        count: filtered.length,
+      });
+    },
+  },
+  {
     url: "/mocks/web/inspectionResult/iron/pageList",
     method: "post",
     response: ({ body }) => {
@@ -1808,6 +1980,23 @@ const mock = [
         return createMockResponse(null, "记录不存在");
       }
       return createMockResponse(buildBulkDetailFromRow(row));
+    },
+  },
+  {
+    url: "/mocks/web/inspectionResult/byproduct/detail",
+    method: "post",
+    response: ({ body }) => {
+      const reqBody = parseRequestBody(body);
+      const row = ROW_STORE.find(
+        (item) =>
+          String(item.id) === String(reqBody.id) &&
+          String(item.type) === String(reqBody.type) &&
+          item.materialType === MaterialTypeEnum.BY_PRODUCT
+      );
+      if (!row) {
+        return createMockResponse(null, "记录不存在");
+      }
+      return createMockResponse(buildByProductDetailFromRow(row));
     },
   },
   {

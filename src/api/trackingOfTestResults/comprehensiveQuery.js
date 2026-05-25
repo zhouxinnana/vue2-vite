@@ -27,6 +27,10 @@ export function sparePageListApi(data) {
   return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/spare/pageList`), data);
 }
 
+export function byProductPageListApi(data) {
+  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/byproduct/pageList`), data);
+}
+
 export function ironPageListApi(data) {
   return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/iron/pageList`), data);
 }
@@ -45,6 +49,10 @@ export function auxiliaryDetailApi(data) {
 
 export function spareDetailApi(data) {
   return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/spare/detail`), data);
+}
+
+export function byProductDetailApi(data) {
+  return http.post(resolveComprehensiveQueryPath(`${BASE_PATH}/byproduct/detail`), data);
 }
 
 export function ironDetailApi(data) {
@@ -81,11 +89,13 @@ export default {
   intermediatePageListApi,
   auxiliaryPageListApi,
   sparePageListApi,
+  byProductPageListApi,
   ironPageListApi,
   bulkDetailApi,
   intermediateDetailApi,
   auxiliaryDetailApi,
   spareDetailApi,
+  byProductDetailApi,
   ironDetailApi,
   detailApi,
   treeApi,
