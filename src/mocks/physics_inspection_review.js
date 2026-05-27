@@ -1,18 +1,22 @@
 import { withMockDelay } from "./delay";
 
 const PROJECTS = [
-  { experimentProject: "1", experimentProjectName: "拉伸试验" },
-  { experimentProject: "2", experimentProjectName: "弯曲试验" },
-  { experimentProject: "3", experimentProjectName: "冲击试验" },
-  { experimentProject: "4", experimentProjectName: "硬度试验" },
-  { experimentProject: "5", experimentProjectName: "金相试验" },
-  { experimentProject: "6", experimentProjectName: "落锤" },
-  { experimentProject: "7", experimentProjectName: "杯突试验" },
-  { experimentProject: "8", experimentProjectName: "非金属夹杂检验" },
-  { experimentProject: "9", experimentProjectName: "低倍检验" },
-  { experimentProject: "10", experimentProjectName: "硫印" },
-  { experimentProject: "11", experimentProjectName: "超声检验" },
-  { experimentProject: "12", experimentProjectName: "磁粉" },
+  { experimentProject: "0", experimentProjectName: "拉伸试验" },
+  { experimentProject: "1", experimentProjectName: "弯曲试验" },
+  { experimentProject: "2", experimentProjectName: "冲击试验" },
+  { experimentProject: "3", experimentProjectName: "金相试验" },
+  { experimentProject: "4", experimentProjectName: "非金属夹杂检验" },
+  { experimentProject: "5", experimentProjectName: "硬度试验" },
+  { experimentProject: "6", experimentProjectName: "杯突试验" },
+  { experimentProject: "7", experimentProjectName: "粗糙度试验" },
+  { experimentProject: "8", experimentProjectName: "塔形发纹试验" },
+  { experimentProject: "9", experimentProjectName: "淬透性试验" },
+  { experimentProject: "10", experimentProjectName: "低倍检验" },
+  { experimentProject: "11", experimentProjectName: "顶锻/锻平试验" },
+  { experimentProject: "12", experimentProjectName: "DWTT落锤撕裂试验" },
+  { experimentProject: "13", experimentProjectName: "探伤试验" },
+  { experimentProject: "14", experimentProjectName: "剪切试验" },
+  { experimentProject: "15", experimentProjectName: "成分检验" },
 ];
 
 const GRADE_OPTIONS = ["Q235B", "SPHC", "Q355B", "HC340LA", "DC01", "S355J2"];
@@ -20,16 +24,22 @@ const INSPECTOR_OPTIONS = ["张三", "李四", "王五", "赵六"];
 const PRODUCTION_LINE_OPTIONS = ["热轧1线", "热轧2线", "冷轧1线", "冷轧2线"];
 
 const EXPERIMENT_TYPE_OPTIONS = [
-  { experimentProject: "1", experimentType: "常规拉伸" },
-  { experimentProject: "2", experimentType: "常规弯曲" },
-  { experimentProject: "3", experimentType: "常规冲击" },
-  { experimentProject: "4", experimentType: "常规硬度" },
-  { experimentProject: "5", experimentType: "常规金相" },
-  { experimentProject: "6", experimentType: "落锤" },
-  { experimentProject: "7", experimentType: "常规杯突" },
-  { experimentProject: "8", experimentType: "非金属夹杂" },
-  { experimentProject: "9", experimentType: "常规低倍" },
-  { experimentProject: "10", experimentType: "嵌印" },
+  { experimentProject: "0", experimentType: "常规拉伸" },
+  { experimentProject: "1", experimentType: "常规弯曲" },
+  { experimentProject: "2", experimentType: "常规冲击" },
+  { experimentProject: "3", experimentType: "常规金相" },
+  { experimentProject: "4", experimentType: "非金属夹杂" },
+  { experimentProject: "5", experimentType: "常规硬度" },
+  { experimentProject: "6", experimentType: "常规杯突" },
+  { experimentProject: "7", experimentType: "粗糙度" },
+  { experimentProject: "8", experimentType: "塔形发纹" },
+  { experimentProject: "9", experimentType: "淬透性" },
+  { experimentProject: "10", experimentType: "常规低倍" },
+  { experimentProject: "11", experimentType: "顶锻" },
+  { experimentProject: "12", experimentType: "落锤" },
+  { experimentProject: "13", experimentType: "探伤" },
+  { experimentProject: "14", experimentType: "剪切" },
+  { experimentProject: "15", experimentType: "成分" },
 ];
 
 const ROLL_TYPE_MAP = {
@@ -43,7 +53,7 @@ const INSPECT_TYPE_MAP = {
 };
 
 const SUB_PROJECT_OPTIONS = {
-  "1": [
+  "0": [
     { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度", valueType: 0 },
     { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度", valueType: 0 },
     { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值", valueType: 0 },
@@ -59,13 +69,13 @@ const SUB_PROJECT_OPTIONS = {
     { projectCode: "A02-01", projectName: "抗拉强度", parentProjectName: "抗拉强度", valueType: 4, rangeType: 2, lowOpsValue: 300, lowOpsType: 1, upOpsValue: 800, upOpsType: 1 },
     { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率", valueType: 4, rangeType: 2, lowOpsValue: 20, lowOpsType: 1, upOpsValue: 50, upOpsType: 1 },
   ],
-  "2": [
+  "1": [
     { projectCode: "fixedB01-01", projectName: "弯曲类型", parentProjectName: "弯曲试验", valueType: 2, passOptions: JSON.stringify([{ name: "三点弯曲", typeCode: "bending_type", value: "1" }, { name: "四点弯曲", typeCode: "bending_type", value: "2" }, { name: "侧弯", typeCode: "bending_type", value: "3" }, { name: "背弯", typeCode: "bending_type", value: "4" }]) },
     { projectCode: "fixedB01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验", valueType: 4, rangeType: 2, lowOpsValue: 180, lowOpsType: 1, upOpsValue: 180, upOpsType: 1 },
     { projectCode: "fixedB01-03", projectName: "弯心直径", parentProjectName: "弯曲试验", valueType: 1, defaultText: "2a" },
     { projectCode: "fixedB01-04", projectName: "试样宽度", parentProjectName: "弯曲试验", valueType: 0 },
   ],
-  "3": [
+  "2": [
     { projectCode: "fixedC01-01", projectName: "冲击吸收能量", parentProjectName: "冲击试验", valueType: 4, rangeType: 2, lowOpsValue: 47, lowOpsType: 1, upOpsValue: 1000, upOpsType: 1 },
     { projectCode: "fixedC01-02", projectName: "冲击温度", parentProjectName: "冲击试验", valueType: 0 },
   ],
@@ -219,7 +229,7 @@ function makeReviewRecord(project, index, rowIndex) {
     entrustedType: parseInt(inspectType),
     sampleFlag: index % 2,
     tagPrintFlag: String(index % 2),
-    gapTypeName: project.experimentProject === "1" ? "V型" : project.experimentProject === "2" ? "U型" : "无",
+    gapTypeName: project.experimentProject === "0" ? "V型" : project.experimentProject === "1" ? "U型" : "无",
     sampleStatus: "2",
     experimentProjectName: project.experimentProjectName,
     experimentProject: project.experimentProject,

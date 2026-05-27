@@ -3,7 +3,7 @@
     <div class="map-header">
       <div>
         <h1 class="map-title">全球业务地图</h1>
-        <p class="map-subtitle">双击国家查看区域业务分布，点击业务点查看详情</p>
+        <p class="map-subtitle">双击国家进入 3D 区域沙盘，点击分公司光标查看详情</p>
       </div>
       <div class="map-actions">
         <span class="level-tag">当前：{{ currentCountryName }}</span>
@@ -17,7 +17,20 @@
       </div>
     </div>
 
-    <div class="map-shell">
+    <div class="map-shell" :class="{ 'is-drilling': drilling }">
+      <div class="map-grid"></div>
+      <div class="map-orbit orbit-one"></div>
+      <div class="map-orbit orbit-two"></div>
+      <div class="energy-core"></div>
+      <div class="scan-layer"></div>
+      <div class="map-hud hud-left">
+        <span>GLOBAL BUSINESS NETWORK</span>
+        <strong>{{ visiblePointCount }}</strong>
+      </div>
+      <div class="map-hud hud-right">
+        <span>ACTIVE REGION</span>
+        <strong>{{ currentCountryName }}</strong>
+      </div>
       <div ref="chartRef" class="map-chart"></div>
 
       <div v-if="loading" class="map-loading">
@@ -71,6 +84,15 @@ export default {
       loadingText: "地图加载中...",
       errorMessage: "",
       selectedPoint: null,
+      drilling: false,
+      drillTimer: null,
+      lastDrillClick: {
+        name: "",
+        time: 0,
+      },
+      countryDetailMap: {
+        CN: "/maps/countries/CN.json",
+      },
       countryCodeMap: {
         China: "CN",
         中国: "CN",
@@ -128,6 +150,10 @@ export default {
   },
   beforeDestroy() {
     window.removeEventListener("resize", this.handleResize);
+    if (this.drillTimer) {
+      clearTimeout(this.drillTimer);
+      this.drillTimer = null;
+    }
     if (this.chart) {
       this.chart.dispose();
       this.chart = null;
@@ -165,21 +191,68 @@ export default {
     bindChartEvents() {
       if (!this.chart) return;
 
-      this.chart.on("dblclick", async (params) => {
-        if (this.currentMapName !== "world" || !params.name || this.loading) return;
-        await this.drillToCountry(params.name);
-      });
+      this.chart.on("dblclick", this.handleDrillEvent);
 
       this.chart.on("click", (params) => {
-        if (params.componentSubType === "scatter" || params.componentSubType === "effectScatter") {
+        if (params.componentSubType === "scatter3D" && params.seriesName !== "重点业务光晕") {
           this.selectedPoint = params.data;
         }
+        this.handleDrillClickFallback(params);
       });
+    },
+    async handleDrillEvent(params) {
+      const countryName = this.getDrillCountryName(params);
+      if (!countryName || this.currentMapName !== "world" || this.loading) return;
+      await this.drillToCountry(countryName);
+    },
+    async handleDrillClickFallback(params) {
+      const countryName = this.getDrillCountryName(params);
+      if (!countryName || this.currentMapName !== "world" || this.loading) return;
+
+      const now = Date.now();
+      const isDoubleClick = this.lastDrillClick.name === countryName && now - this.lastDrillClick.time <= 420;
+      this.lastDrillClick = { name: countryName, time: now };
+      if (isDoubleClick) {
+        await this.drillToCountry(countryName);
+      }
+    },
+    getDrillCountryName(params) {
+      if (!params) return "";
+      if (params.componentSubType === "scatter3D" && params.data) {
+        return params.data.countryName || "";
+      }
+      return params.name || "";
     },
     async loadCountryGeoJson(countryCode) {
       if (this.geoJsonCache.has(countryCode)) {
         return this.geoJsonCache.get(countryCode);
       }
+
+      const detailGeoJson = await this.loadLocalCountryDetailGeoJson(countryCode);
+      if (detailGeoJson) {
+        this.geoJsonCache.set(countryCode, detailGeoJson);
+        return detailGeoJson;
+      }
+
+      const outlineGeoJson = await this.loadCountryOutlineGeoJson(countryCode);
+      this.geoJsonCache.set(countryCode, outlineGeoJson);
+      return outlineGeoJson;
+    },
+    async loadLocalCountryDetailGeoJson(countryCode) {
+      const detailPath = this.countryDetailMap[String(countryCode || "").toUpperCase()];
+      if (!detailPath) return null;
+
+      try {
+        const response = await fetch(detailPath);
+        if (!response.ok) return null;
+        return await response.json();
+      } catch (error) {
+        console.warn(`${countryCode} 本地细分地图加载失败，回退国家轮廓:`, error);
+        return null;
+      }
+    },
+    async loadCountryOutlineGeoJson(countryCode) {
+      const upperCode = String(countryCode || "").toUpperCase();
 
       if (!this.allCountriesGeoJson) {
         const response = await fetch("https://cdn.jsdelivr.net/gh/datasets/geo-countries@master/data/countries.geojson");
@@ -189,7 +262,6 @@ export default {
         this.allCountriesGeoJson = await response.json();
       }
 
-      const upperCode = String(countryCode || "").toUpperCase();
       const feature = (this.allCountriesGeoJson.features || []).find((item) => {
         const props = item.properties || {};
         return [
@@ -214,7 +286,6 @@ export default {
         type: "FeatureCollection",
         features: [feature],
       };
-      this.geoJsonCache.set(countryCode, geoJson);
       return geoJson;
     },
     renderMap(mapName) {
@@ -223,66 +294,211 @@ export default {
       const visiblePoints = this.getVisiblePoints();
       const highlightPoints = visiblePoints.filter((point) => point.companyCount >= 8);
       const normalPoints = visiblePoints.filter((point) => point.companyCount < 8);
+      const flightLines = this.getFlightLines(visiblePoints);
+      const isWorld = mapName === "world";
       const option = {
         backgroundColor: "transparent",
         tooltip: {
           trigger: "item",
           backgroundColor: "rgba(15, 23, 42, 0.95)",
-          borderColor: "rgba(96, 165, 250, 0.35)",
+          borderColor: "rgba(56, 189, 248, 0.45)",
           borderWidth: 1,
           padding: [10, 14],
           textStyle: { color: "#f8fafc" },
           formatter: (params) => this.formatTooltip(params),
         },
-        geo: {
+        geo3D: {
           map: mapName,
           roam: true,
-          zoom: mapName === "world" ? 1.15 : 1,
-          scaleLimit: { min: 0.8, max: 8 },
-          label: { show: false, color: "#e2e8f0" },
+          boxWidth: isWorld ? 160 : 96,
+          boxDepth: isWorld ? 70 : 54,
+          regionHeight: isWorld ? 2.8 : 6.2,
+          shading: "realistic",
+          realisticMaterial: {
+            roughness: 0.72,
+            metalness: 0.22,
+          },
+          postEffect: {
+            enable: true,
+            bloom: {
+              enable: true,
+              bloomIntensity: 0.28,
+            },
+            SSAO: {
+              enable: true,
+              radius: 2,
+              intensity: 1.35,
+            },
+          },
+          temporalSuperSampling: { enable: true },
+          light: {
+            main: {
+              color: "#dff7ff",
+              intensity: 1.35,
+              shadow: true,
+              alpha: 42,
+              beta: 18,
+            },
+            ambient: {
+              color: "#7dd3fc",
+              intensity: 0.5,
+            },
+            ambientCubemap: {
+              exposure: 0.9,
+              diffuseIntensity: 0.55,
+              specularIntensity: 0.8,
+            },
+          },
+          viewControl: {
+            projection: "perspective",
+            autoRotate: false,
+            distance: isWorld ? 118 : 42,
+            minDistance: 24,
+            maxDistance: 180,
+            alpha: isWorld ? 46 : 58,
+            beta: 0,
+            center: [0, 0, 0],
+            rotateSensitivity: 1.1,
+            zoomSensitivity: 1.2,
+            panSensitivity: 0.75,
+            animation: true,
+            animationDurationUpdate: 920,
+            animationEasingUpdate: "cubicOut",
+          },
+          label: {
+            show: false,
+            color: "#dff7ff",
+            fontSize: 13,
+            distance: 5,
+          },
           itemStyle: {
-            areaColor: "#1e3a5f",
-            borderColor: "rgba(96, 165, 250, 0.78)",
-            borderWidth: 1,
-            shadowBlur: 14,
-            shadowColor: "rgba(59, 130, 246, 0.22)",
+            color: "rgba(10, 78, 125, 0.94)",
+            borderColor: "rgba(125, 211, 252, 1)",
+            borderWidth: 1.45,
+            opacity: 0.96,
           },
           emphasis: {
-            label: { show: true, color: "#fff" },
-            itemStyle: { areaColor: "#2d5a87" },
+            label: {
+              show: true,
+              color: "#f8fafc",
+              fontWeight: 600,
+            },
+            itemStyle: {
+              color: "rgba(14, 165, 233, 0.98)",
+              borderColor: "#e0f2fe",
+              borderWidth: 1.8,
+            },
           },
         },
         series: [
           {
+            name: "城市能量柱",
+            type: "bar3D",
+            coordinateSystem: "geo3D",
+            data: visiblePoints.map((point) => ({
+              ...point,
+              value: [point.value[0], point.value[1], Math.max(4, point.companyCount * 1.6)],
+              itemStyle: {
+                color: this.getColumnColor(point.companyCount),
+                opacity: 0.86,
+              },
+            })),
+            bevelSize: 0.25,
+            bevelSmoothness: 3,
+            minHeight: 2,
+            shading: "lambert",
+            barSize: isWorld ? 1.2 : 0.75,
+            silent: true,
+          },
+          {
+            name: "业务能量链路",
+            type: "lines3D",
+            coordinateSystem: "geo3D",
+            data: flightLines,
+            effect: {
+              show: true,
+              trailWidth: 3,
+              trailLength: 0.22,
+              trailOpacity: 0.9,
+              trailColor: "#7dd3fc",
+              constantSpeed: isWorld ? 18 : 12,
+            },
+            lineStyle: {
+              color: "rgba(56, 189, 248, 0.5)",
+              width: isWorld ? 1.2 : 1,
+              opacity: 0.38,
+            },
+            blendMode: "lighter",
+            silent: true,
+          },
+          {
             name: "业务点位",
-            type: "scatter",
-            coordinateSystem: "geo",
+            type: "scatter3D",
+            coordinateSystem: "geo3D",
             data: normalPoints.map((point) => ({
               ...point,
-              symbolSize: this.getPointSize(point.companyCount),
-              itemStyle: { color: this.getPointColor(point.companyCount) },
+              value: [point.value[0], point.value[1], point.companyCount],
+              itemStyle: {
+                color: this.getPointColor(point.companyCount),
+                opacity: 0.96,
+                borderColor: "#e0f2fe",
+                borderWidth: 1,
+              },
             })),
+            symbol: "circle",
+            symbolSize: (value) => this.getPointSize(value[2]),
+            blendMode: "lighter",
+            emphasis: {
+              itemStyle: {
+                color: "#e0f2fe",
+              },
+            },
+          },
+          {
+            name: "重点业务光晕",
+            type: "scatter3D",
+            coordinateSystem: "geo3D",
+            data: highlightPoints.map((point) => ({
+              ...point,
+              value: [point.value[0], point.value[1], point.companyCount],
+              itemStyle: {
+                color: "rgba(56, 189, 248, 0.32)",
+                opacity: 0.7,
+                borderColor: "rgba(224, 242, 254, 0.65)",
+                borderWidth: 1,
+              },
+            })),
+            symbol: "circle",
+            symbolSize: (value) => this.getPointSize(value[2]) + 14,
+            blendMode: "lighter",
+            silent: true,
           },
           {
             name: "重点业务点位",
-            type: "effectScatter",
-            coordinateSystem: "geo",
-            showEffectOn: "render",
-            rippleEffect: { brushType: "stroke", scale: 3.6 },
+            type: "scatter3D",
+            coordinateSystem: "geo3D",
             data: highlightPoints.map((point) => ({
               ...point,
-              symbolSize: this.getPointSize(point.companyCount),
+              value: [point.value[0], point.value[1], point.companyCount],
               itemStyle: {
                 color: this.getPointColor(point.companyCount),
-                shadowBlur: 16,
-                shadowColor: this.getPointColor(point.companyCount),
+                opacity: 1,
+                borderColor: "#f8fafc",
+                borderWidth: 1.4,
               },
             })),
+            symbol: "circle",
+            symbolSize: (value) => this.getPointSize(value[2]),
+            blendMode: "lighter",
+            emphasis: {
+              itemStyle: {
+                color: "#f8fafc",
+              },
+            },
           },
         ],
       };
 
-      this.chart.clear();
       this.chart.setOption(option, true);
     },
     async drillToCountry(countryName) {
@@ -294,7 +510,9 @@ export default {
 
       this.loading = true;
       this.loadingText = `${countryName} 地图加载中...`;
+      this.startDrillEffect();
       try {
+        await this.sleep(260);
         const geoJson = await this.loadCountryGeoJson(countryCode);
         echarts.registerMap(countryCode, geoJson);
         this.currentMapName = countryCode;
@@ -302,22 +520,48 @@ export default {
         this.currentCountryName = countryName;
         this.selectedPoint = null;
         this.renderMap(countryCode);
+        await this.sleep(420);
       } catch (error) {
         console.error(`${countryName} GeoJSON 加载失败:`, error);
         this.$message.error(`${countryName} 地图暂不可用`);
       } finally {
         this.loading = false;
+        this.finishDrillEffect();
       }
     },
-    resetToWorld() {
+    async resetToWorld() {
+      this.startDrillEffect();
+      await this.sleep(220);
       this.currentMapName = "world";
       this.currentCountryCode = "";
       this.currentCountryName = "世界";
       this.selectedPoint = null;
       this.renderMap("world");
+      this.drillTimer = setTimeout(() => {
+        this.finishDrillEffect();
+      }, 520);
+    },
+    startDrillEffect() {
+      if (this.drillTimer) {
+        clearTimeout(this.drillTimer);
+        this.drillTimer = null;
+      }
+      this.drilling = true;
+    },
+    finishDrillEffect() {
+      this.drilling = false;
+      if (this.drillTimer) {
+        clearTimeout(this.drillTimer);
+        this.drillTimer = null;
+      }
+    },
+    sleep(duration) {
+      return new Promise((resolve) => {
+        setTimeout(resolve, duration);
+      });
     },
     formatTooltip(params) {
-      if (params.componentSubType === "scatter" || params.componentSubType === "effectScatter") {
+      if (params.componentSubType === "scatter3D") {
         const point = params.data;
         return `
           <div style="font-weight: 600; color: #93c5fd; margin-bottom: 8px;">${point.cityName}</div>
@@ -325,11 +569,12 @@ export default {
             <div>国家：${point.countryName}</div>
             <div>公司数量：${point.companyCount} 家</div>
             <div>业务：${point.business}</div>
+            ${this.currentMapName === "world" ? '<div style="color: #7dd3fc; margin-top: 4px;">双击该点下钻到国家地图</div>' : ""}
           </div>
         `;
       }
       if (this.currentMapName === "world" && params.name) {
-        return `<div style="font-weight: 600;">${params.name}</div><div style="color: #93c5fd; margin-top: 4px;">双击下钻到国家地图</div>`;
+        return `<div style="font-weight: 600;">${params.name}</div><div style="color: #93c5fd; margin-top: 4px;">双击国家区域下钻</div>`;
       }
       return params.name || "";
     },
@@ -348,6 +593,28 @@ export default {
     getPointSize(count) {
       return Math.max(10, Math.min(28, count * 1.8));
     },
+    getColumnColor(count) {
+      if (count >= 10) return "rgba(251, 113, 133, 0.92)";
+      if (count >= 7) return "rgba(251, 191, 36, 0.9)";
+      if (count >= 4) return "rgba(34, 197, 94, 0.86)";
+      return "rgba(56, 189, 248, 0.84)";
+    },
+    getFlightLines(points) {
+      if (!points.length) return [];
+      const hubPoint = this.currentMapName === "world"
+        ? points.find((point) => point.cityName === "北京") || points[0]
+        : points.reduce((maxPoint, point) => (point.companyCount > maxPoint.companyCount ? point : maxPoint), points[0]);
+
+      return points
+        .filter((point) => point.cityName !== hubPoint.cityName)
+        .map((point) => ({
+          coords: [
+            [hubPoint.value[0], hubPoint.value[1], Math.max(8, hubPoint.companyCount * 1.8)],
+            [point.value[0], point.value[1], Math.max(6, point.companyCount * 1.8)],
+          ],
+          value: point.companyCount,
+        }));
+    },
     normalizeCountryCode(countryName) {
       return this.countryCodeMap[countryName] || "";
     },
@@ -355,6 +622,11 @@ export default {
       if (this.chart) {
         this.chart.resize();
       }
+    },
+  },
+  computed: {
+    visiblePointCount() {
+      return this.getVisiblePoints().length;
     },
   },
 };
@@ -365,8 +637,11 @@ export default {
   min-width: 0;
   min-height: calc(100vh - 120px);
   padding: 20px;
-  color: #f8fafc;
-  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+  color: #e0f2fe;
+  background:
+    radial-gradient(circle at 50% 22%, rgba(14, 165, 233, 0.2), transparent 30%),
+    radial-gradient(circle at 50% 70%, rgba(30, 64, 175, 0.24), transparent 36%),
+    linear-gradient(135deg, #021027 0%, #06294a 48%, #020617 100%);
 }
 
 .map-header {
@@ -380,9 +655,12 @@ export default {
 
 .map-title {
   margin: 0 0 8px;
-  font-size: 30px;
-  font-weight: 700;
-  background: linear-gradient(135deg, #60a5fa, #3b82f6, #2563eb);
+  color: #f8fafc;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.46);
+  background: linear-gradient(135deg, #f8fafc 0%, #7dd3fc 48%, #38bdf8 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -390,8 +668,9 @@ export default {
 
 .map-subtitle {
   margin: 0;
-  color: #94a3b8;
+  color: #8ecae6;
   font-size: 14px;
+  letter-spacing: 0.5px;
 }
 
 .map-actions {
@@ -401,32 +680,184 @@ export default {
 }
 
 .level-tag {
-  padding: 8px 12px;
-  color: #bfdbfe;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(96, 165, 250, 0.28);
+  position: relative;
+  padding: 9px 14px;
+  color: #dff7ff;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.42), rgba(8, 47, 73, 0.72));
+  border: 1px solid rgba(56, 189, 248, 0.42);
   border-radius: 999px;
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.12), 0 0 22px rgba(14, 165, 233, 0.12);
 }
 
 .back-button {
-  color: #bfdbfe;
-  background: rgba(15, 23, 42, 0.82);
-  border-color: rgba(96, 165, 250, 0.45);
+  min-height: 36px;
+  color: #dff7ff;
+  background: linear-gradient(135deg, rgba(12, 74, 110, 0.88), rgba(3, 24, 47, 0.9));
+  border-color: rgba(56, 189, 248, 0.55);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.16);
 }
 
 .map-shell {
   position: relative;
   min-height: 650px;
-  border: 1px solid rgba(96, 165, 250, 0.18);
-  border-radius: 18px;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  border-radius: 20px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, rgba(59, 130, 246, 0.16), rgba(15, 23, 42, 0.15) 62%);
-  box-shadow: 0 0 60px rgba(37, 99, 235, 0.18);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.16), transparent 34%),
+    radial-gradient(circle at 50% 76%, rgba(37, 99, 235, 0.18), transparent 42%),
+    linear-gradient(180deg, rgba(3, 24, 47, 0.94), rgba(2, 12, 30, 0.98));
+  box-shadow: inset 0 0 72px rgba(56, 189, 248, 0.08), 0 0 70px rgba(14, 165, 233, 0.16);
+  transform: translateZ(0);
+  transition: filter 0.36s ease, transform 0.42s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.42s ease;
+}
+
+.map-shell::before,
+.map-shell::after {
+  position: absolute;
+  z-index: 3;
+  width: 90px;
+  height: 90px;
+  content: "";
+  pointer-events: none;
+}
+
+.map-shell::before {
+  top: 16px;
+  left: 16px;
+  border-top: 2px solid rgba(125, 211, 252, 0.75);
+  border-left: 2px solid rgba(125, 211, 252, 0.75);
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.8));
+}
+
+.map-shell::after {
+  right: 16px;
+  bottom: 16px;
+  border-right: 2px solid rgba(125, 211, 252, 0.75);
+  border-bottom: 2px solid rgba(125, 211, 252, 0.75);
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.8));
+}
+
+.map-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.09) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 50% 48%, rgba(0, 0, 0, 0.92), transparent 72%);
+  animation: gridDrift 12s linear infinite;
+}
+
+.map-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  pointer-events: none;
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) rotateX(68deg);
+  box-shadow: 0 0 34px rgba(56, 189, 248, 0.08);
+}
+
+.orbit-one {
+  width: min(76vw, 940px);
+  height: min(76vw, 940px);
+}
+
+.orbit-two {
+  width: min(54vw, 680px);
+  height: min(54vw, 680px);
+  border-style: dashed;
+  animation: orbitPulse 5.2s ease-in-out infinite;
+}
+
+.energy-core {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1;
+  width: min(68vw, 860px);
+  height: 150px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(125, 211, 252, 0.3), rgba(56, 189, 248, 0.1) 42%, transparent 72%),
+    linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.18), transparent);
+  border-top: 1px solid rgba(125, 211, 252, 0.34);
+  border-radius: 50%;
+  filter: blur(0.2px) drop-shadow(0 0 28px rgba(56, 189, 248, 0.28));
+  transform: translateX(-50%) perspective(800px) rotateX(68deg);
+  animation: corePulse 3.8s ease-in-out infinite;
+}
+
+.scan-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    linear-gradient(180deg, transparent 0%, rgba(56, 189, 248, 0.08) 45%, rgba(125, 211, 252, 0.42) 50%, rgba(56, 189, 248, 0.08) 55%, transparent 100%),
+    radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.2), transparent 34%);
+  transform: translateY(-100%);
+}
+
+.is-drilling {
+  filter: saturate(1.2) brightness(1.12);
+  transform: scale(0.985);
+  box-shadow: inset 0 0 100px rgba(56, 189, 248, 0.14), 0 0 96px rgba(14, 165, 233, 0.24);
+}
+
+.is-drilling .scan-layer {
+  animation: scanDown 0.86s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.is-drilling .map-chart {
+  transform: scale(1.02);
+}
+
+.map-hud {
+  position: absolute;
+  top: 20px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  padding: 8px 14px;
+  color: #8ecae6;
+  font-size: 12px;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, rgba(6, 78, 118, 0.34), rgba(2, 12, 30, 0.68));
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  border-radius: 10px;
+  box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.08), 0 0 22px rgba(14, 165, 233, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.map-hud strong {
+  color: #f8fafc;
+  font-size: 16px;
+  font-family: DIN Alternate, Arial, sans-serif;
+}
+
+.hud-left {
+  left: 22px;
+}
+
+.hud-right {
+  right: 22px;
 }
 
 .map-chart {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: 650px;
+  transition: transform 0.52s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .map-loading {
@@ -437,8 +868,8 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  color: #bfdbfe;
-  background: rgba(15, 23, 42, 0.48);
+  color: #dff7ff;
+  background: rgba(2, 12, 30, 0.5);
   backdrop-filter: blur(4px);
 }
 
@@ -455,24 +886,24 @@ export default {
 .detail-panel {
   position: absolute;
   z-index: 4;
-  background: rgba(15, 23, 42, 0.86);
-  border: 1px solid rgba(96, 165, 250, 0.28);
-  border-radius: 14px;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.32);
-  backdrop-filter: blur(10px);
+  background: linear-gradient(135deg, rgba(5, 31, 58, 0.82), rgba(2, 12, 30, 0.9));
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 16px;
+  box-shadow: inset 0 0 22px rgba(56, 189, 248, 0.08), 0 18px 42px rgba(2, 12, 30, 0.42);
+  backdrop-filter: blur(12px);
 }
 
 .map-legend {
   left: 22px;
   bottom: 22px;
   padding: 14px 16px;
-  color: #cbd5e1;
+  color: #c7e9ff;
   font-size: 12px;
 }
 
 .legend-title {
   margin-bottom: 10px;
-  color: #93c5fd;
+  color: #7dd3fc;
   font-weight: 600;
 }
 
@@ -517,13 +948,23 @@ export default {
   padding: 18px;
 }
 
+.detail-panel::before {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 1px;
+  content: "";
+  background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.9), transparent);
+}
+
 .panel-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   margin-bottom: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid rgba(96, 165, 250, 0.2);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
 
   h3 {
     margin: 0;
@@ -534,11 +975,11 @@ export default {
 
 .detail-panel p {
   margin: 10px 0;
-  color: #e2e8f0;
+  color: #dff7ff;
   line-height: 1.7;
 
   span {
-    color: #93c5fd;
+    color: #7dd3fc;
   }
 }
 
@@ -551,6 +992,70 @@ export default {
 .panel-fade-leave-to {
   transform: translateX(18px);
   opacity: 0;
+}
+
+@keyframes scanDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes orbitPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate(-50%, -50%) rotateX(68deg) scale(1);
+  }
+
+  50% {
+    opacity: 0.68;
+    transform: translate(-50%, -50%) rotateX(68deg) scale(1.04);
+  }
+}
+
+@keyframes gridDrift {
+  0% {
+    background-position: 0 0, 0 0;
+  }
+
+  100% {
+    background-position: 46px 46px, 46px 46px;
+  }
+}
+
+@keyframes corePulse {
+  0%,
+  100% {
+    opacity: 0.52;
+    transform: translateX(-50%) perspective(800px) rotateX(68deg) scale(0.98);
+  }
+
+  50% {
+    opacity: 0.88;
+    transform: translateX(-50%) perspective(800px) rotateX(68deg) scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-shell,
+  .map-chart,
+  .map-grid,
+  .energy-core,
+  .orbit-two,
+  .scan-layer {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 @media (max-width: 768px) {
@@ -579,6 +1084,15 @@ export default {
 
   .map-chart {
     height: 520px;
+  }
+
+  .map-hud {
+    display: none;
+  }
+
+  .map-orbit,
+  .energy-core {
+    display: none;
   }
 
   .detail-panel {

@@ -1,0 +1,76 @@
+model_provider = "codex"
+model = "gpt-5.5"
+model_reasoning_effort = "medium"
+disable_response_storage = true
+
+[model_providers.codex]
+name = "codex"
+base_url = "http://www.sxjbjt.com:19504/codex"
+wire_api = "responses"
+requires_openai_auth = true
+
+[projects.'C:\Users\zx\Documents\New project']
+trust_level = "trusted"
+
+[projects.'D:\code\vue2-vite']
+trust_level = "trusted"
+
+[projects.'D:\work\new-project']
+trust_level = "trusted"
+
+[projects.'D:\work\new-project\tz-cloud-investment-web']
+trust_level = "trusted"
+
+[projects.'D:\work\human-resources-web\human-resources-web']
+trust_level = "trusted"
+
+[projects.'D:\work\new-project\fe-info-kpi-hn']
+trust_level = "trusted"
+
+[projects.'d:\code\vue-demo']
+trust_level = "trusted"
+
+[windows]
+sandbox = "unelevated"
+
+[plugins."build-web-apps@openai-curated"]
+enabled = true
+
+[plugins."documents@openai-primary-runtime"]
+enabled = false
+
+[plugins."spreadsheets@openai-primary-runtime"]
+enabled = false
+
+[plugins."presentations@openai-primary-runtime"]
+enabled = false
+
+[features]
+rmcp_client = true
+
+[mcp_servers."streamable-mcp-server"]
+url = "http://127.0.0.1:12306/mcp"
+
+[mcp_servers."playwright-fe-info-kpi-hn"]
+type = "stdio"
+command = "npx"
+args = ["-y", "@playwright/mcp@0.0.70", "--browser", "msedge", "--caps", "vision,devtools,pdf", "--ignore-https-errors", "--viewport-size", "1440x900", "--timeout-action", "10000", "--timeout-navigation", "60000", "--output-dir", 'D:\work\new-project\fe-info-kpi-hn\.codex\playwright-mcp', "--save-session"]
+
+[marketplaces.openai-primary-runtime]
+last_updated = "2026-05-27T02:15:26Z"
+source_type = "local"
+source = '\\?\C:\Users\zx\.cache\codex-runtimes\codex-primary-runtime\plugins\openai-primary-runtime'
+
+[[skills.config]]
+name = "build-web-apps:react-best-practices"
+enabled = false
+
+[desktop]
+localeOverride = "zh-CN"
+
+[desktop.open-in-target-preferences]
+global = "vscode"
+
+[desktop.open-in-target-preferences.perPath]
+'D:\code\vue-demo' = "vscode"
+'D:\code\vue2-vite' = "vscode"

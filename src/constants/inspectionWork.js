@@ -9,18 +9,22 @@ export const INSPECT_TYPE_OPTIONS = [
 ];
 
 export const EXPERIMENT_PROJECT_OPTIONS = [
-  { label: "拉伸试验", value: "1" },
-  { label: "弯曲试验", value: "2" },
-  { label: "冲击试验", value: "3" },
-  { label: "硬度试验", value: "4" },
-  { label: "金相试验", value: "5" },
-  { label: "落锤", value: "6" },
-  { label: "杯突试验", value: "7" },
-  { label: "非金属夹杂检验", value: "8" },
-  { label: "低倍检验", value: "9" },
-  { label: "纤印", value: "10" },
-  { label: "超声检验", value: "11" },
-  { label: "磁粉检验", value: "12" },
+  { label: "拉伸试验", value: "0" },
+  { label: "弯曲试验", value: "1" },
+  { label: "冲击试验", value: "2" },
+  { label: "金相试验", value: "3" },
+  { label: "非金属夹杂检验", value: "4" },
+  { label: "硬度试验", value: "5" },
+  { label: "杯突试验", value: "6" },
+  { label: "粗糙度试验", value: "7" },
+  { label: "塔形发纹试验", value: "8" },
+  { label: "淬透性试验", value: "9" },
+  { label: "低倍检验", value: "10" },
+  { label: "顶锻/锻平试验", value: "11" },
+  { label: "DWTT落锤撕裂试验", value: "12" },
+  { label: "探伤试验", value: "13" },
+  { label: "剪切试验", value: "14" },
+  { label: "成分检验", value: "15" },
 ];
 
 export const DEFAULT_ROLL_TYPE = ROLL_TYPE_OPTIONS[0].value;

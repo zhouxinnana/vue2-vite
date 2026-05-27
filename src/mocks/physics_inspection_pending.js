@@ -11,16 +11,22 @@ const INSPECT_TYPE_ENUM = {
 };
 
 const PROJECT_META = [
-  { experimentProject: "1", experimentProjectName: "拉伸试验", experimentType: "常规拉伸" },
-  { experimentProject: "2", experimentProjectName: "弯曲试验", experimentType: "常规弯曲" },
-  { experimentProject: "3", experimentProjectName: "冲击试验", experimentType: "常规冲击" },
-  { experimentProject: "4", experimentProjectName: "硬度试验", experimentType: "常规硬度" },
-  { experimentProject: "5", experimentProjectName: "金相试验", experimentType: "常规金相" },
-  { experimentProject: "6", experimentProjectName: "落锤", experimentType: "落锤" },
-  { experimentProject: "7", experimentProjectName: "杯突试验", experimentType: "常规杯突" },
-  { experimentProject: "8", experimentProjectName: "非金属夹杂检验", experimentType: "非金属夹杂" },
-  { experimentProject: "9", experimentProjectName: "低倍检验", experimentType: "常规低倍" },
-  { experimentProject: "10", experimentProjectName: "嵌印", experimentType: "嵌印" },
+  { experimentProject: "0", experimentProjectName: "拉伸试验", experimentType: "常规拉伸" },
+  { experimentProject: "1", experimentProjectName: "弯曲试验", experimentType: "常规弯曲" },
+  { experimentProject: "2", experimentProjectName: "冲击试验", experimentType: "常规冲击" },
+  { experimentProject: "3", experimentProjectName: "金相试验", experimentType: "常规金相" },
+  { experimentProject: "4", experimentProjectName: "非金属夹杂检验", experimentType: "非金属夹杂" },
+  { experimentProject: "5", experimentProjectName: "硬度试验", experimentType: "常规硬度" },
+  { experimentProject: "6", experimentProjectName: "杯突试验", experimentType: "常规杯突" },
+  { experimentProject: "7", experimentProjectName: "粗糙度试验", experimentType: "粗糙度" },
+  { experimentProject: "8", experimentProjectName: "塔形发纹试验", experimentType: "塔形发纹" },
+  { experimentProject: "9", experimentProjectName: "淬透性试验", experimentType: "淬透性" },
+  { experimentProject: "10", experimentProjectName: "低倍检验", experimentType: "常规低倍" },
+  { experimentProject: "11", experimentProjectName: "顶锻/锻平试验", experimentType: "顶锻" },
+  { experimentProject: "12", experimentProjectName: "DWTT落锤撕裂试验", experimentType: "落锤" },
+  { experimentProject: "13", experimentProjectName: "探伤试验", experimentType: "探伤" },
+  { experimentProject: "14", experimentProjectName: "剪切试验", experimentType: "剪切" },
+  { experimentProject: "15", experimentProjectName: "成分检验", experimentType: "成分" },
 ];
 
 const SAMPLE_DIRECTION_VALUES = ["LONGITUDINAL", "TRANSVERSE"];

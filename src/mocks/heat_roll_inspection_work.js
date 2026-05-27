@@ -8,7 +8,7 @@ import {
 import { TestCategoryEnum } from "../constants/finalProductInspection";
 
 const SUB_PROJECT_OPTIONS = {
-  "1": [
+  "0": [
     { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度", valueType: 0 },
     { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度", valueType: 0 },
     { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值", valueType: 0 },
@@ -31,7 +31,7 @@ const SUB_PROJECT_OPTIONS = {
     { projectCode: "A03-02", projectName: "标距mm", parentProjectName: "断后伸长率", valueType: 0 },
     { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率", valueType: 4, rangeType: 2, lowOpsValue: 20, lowOpsType: 1, upOpsValue: 50, upOpsType: 1 },
   ],
-  "2": [
+  "1": [
     { projectCode: "B01-01", projectName: "弯曲类型", parentProjectName: "弯曲试验", valueType: 3, passOptions: JSON.stringify([{ name: "三点弯曲", typeCode: "bending_type", value: "1" }, { name: "四点弯曲", typeCode: "bending_type", value: "2" }, { name: "侧弯", typeCode: "bending_type", value: "3" }, { name: "背弯", typeCode: "bending_type", value: "4" }]) },
     { projectCode: "B01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验", valueType: 4, rangeType: 2, lowOpsValue: 180, lowOpsType: 1, upOpsValue: 180, upOpsType: 1 },
     { projectCode: "B01-03", projectName: "弯心直径", parentProjectName: "弯曲试验", valueType: 1, defaultText: "2a" },

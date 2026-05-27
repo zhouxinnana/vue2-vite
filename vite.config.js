@@ -45,6 +45,13 @@ export default defineConfig(({ mode }) => {
       hmr: {
         overlay: true,
       },
+      proxy: {
+        "/web": {
+          target: "https://test-quality.reafonsteel.com/",
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/web/, "/inspection/web/"),
+        },
+      },
     },
   };
 });

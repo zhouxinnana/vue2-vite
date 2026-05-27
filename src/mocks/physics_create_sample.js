@@ -27,12 +27,22 @@ const SMALL_STATUS_MAP = {
 const GRADE_OPTIONS = ["Q235B", "SPHC", "DC01", "Q355B", "HC340LA"];
 const LINE_OPTIONS = ["Hot Line 1", "Hot Line 2", "Cold Line 1", "Cold Line 2"];
 const PROJECT_OPTIONS = [
-  { name: "拉伸试验", project: "TENSILE", type: "ROUTINE" },
-  { name: "弯曲试验", project: "BEND", type: "ROUTINE" },
-  { name: "冲击试验", project: "IMPACT", type: "ROUTINE" },
-  { name: "硬度试验", project: "HARDNESS", type: "ROUTINE" },
-  { name: "金相试验", project: "METALLOGRAPHY", type: "ROUTINE" },
-  { name: "落锤试验", project: "DROP_WEIGHT", type: "PROJECT" },
+  { name: "拉伸试验", project: "0", type: "ROUTINE" },
+  { name: "弯曲试验", project: "1", type: "ROUTINE" },
+  { name: "冲击试验", project: "2", type: "ROUTINE" },
+  { name: "金相试验", project: "3", type: "ROUTINE" },
+  { name: "非金属夹杂检验", project: "4", type: "ROUTINE" },
+  { name: "硬度试验", project: "5", type: "ROUTINE" },
+  { name: "杯突试验", project: "6", type: "ROUTINE" },
+  { name: "粗糙度试验", project: "7", type: "ROUTINE" },
+  { name: "塔形发纹试验", project: "8", type: "ROUTINE" },
+  { name: "淬透性试验", project: "9", type: "ROUTINE" },
+  { name: "低倍检验", project: "10", type: "ROUTINE" },
+  { name: "顶锻/锻平试验", project: "11", type: "ROUTINE" },
+  { name: "DWTT落锤撕裂试验", project: "12", type: "PROJECT" },
+  { name: "探伤试验", project: "13", type: "ROUTINE" },
+  { name: "剪切试验", project: "14", type: "ROUTINE" },
+  { name: "成分检验", project: "15", type: "ROUTINE" },
 ];
 const GAP_TYPE_OPTIONS = ["V型", "U型", "无"];
 const SAMPLE_DIRECTION_OPTIONS = ["LONGITUDINAL", "TRANSVERSE"];

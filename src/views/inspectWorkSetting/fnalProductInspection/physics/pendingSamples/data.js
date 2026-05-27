@@ -238,10 +238,10 @@ export const rollingTabs = RollingTypeEnum.options;
 export const sampleTabs = InspectionTypeEnum.options;
 
 export const projectTabs = [
-  { label: "拉伸", value: "TENSILE" },
-  { label: "冲击", value: "IMPACT" },
-  { label: "弯曲", value: "BEND" },
-  { label: "落锤", value: "DROP_WEIGHT" },
+  { label: "拉伸试验", value: "0" },
+  { label: "弯曲试验", value: "1" },
+  { label: "冲击试验", value: "2" },
+  { label: "DWTT落锤撕裂试验", value: "12" },
 ];
 
 export const formData = BASE_SEARCH_COLUMNS.map((column) => cloneColumn(column));

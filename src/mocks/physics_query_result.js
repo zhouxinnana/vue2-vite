@@ -56,7 +56,7 @@ const NOTCH_TYPES = [NotchTypeEnum.V_TYPE, NotchTypeEnum.U_TYPE, NotchTypeEnum.N
 const INSPECTOR_OPTIONS = ["张三", "李四", "王五", "赵六"];
 
 const SUB_PROJECT_OPTIONS = {
-  "1": [
+  "0": [
     { projectCode: "fixedA01-01", projectName: "试样实测厚度", parentProjectName: "试样实测厚度", valueType: 0 },
     { projectCode: "fixedA02-01", projectName: "试样实测宽度", parentProjectName: "试样实测宽度", valueType: 0 },
     { projectCode: "fixedA03-01", projectName: "屈服点力值", parentProjectName: "屈服点力值", valueType: 0 },
@@ -72,13 +72,13 @@ const SUB_PROJECT_OPTIONS = {
     { projectCode: "A02-01", projectName: "抗拉强度", parentProjectName: "抗拉强度", valueType: 4, rangeType: 2, lowOpsValue: 300, lowOpsType: 1, upOpsValue: 800, upOpsType: 1 },
     { projectCode: "A03-01", projectName: "断后伸长率", parentProjectName: "断后伸长率", valueType: 4, rangeType: 2, lowOpsValue: 20, lowOpsType: 1, upOpsValue: 50, upOpsType: 1 },
   ],
-  "2": [
+  "1": [
     { projectCode: "fixedB01-01", projectName: "弯曲类型", parentProjectName: "弯曲试验", valueType: 2, passOptions: JSON.stringify([{ name: "三点弯曲", typeCode: "bending_type", value: "1" }, { name: "四点弯曲", typeCode: "bending_type", value: "2" }, { name: "侧弯", typeCode: "bending_type", value: "3" }, { name: "背弯", typeCode: "bending_type", value: "4" }]) },
     { projectCode: "fixedB01-02", projectName: "弯曲角度", parentProjectName: "弯曲试验", valueType: 4, rangeType: 2, lowOpsValue: 180, lowOpsType: 1, upOpsValue: 180, upOpsType: 1 },
     { projectCode: "fixedB01-03", projectName: "弯心直径", parentProjectName: "弯曲试验", valueType: 1, defaultText: "2a" },
     { projectCode: "fixedB01-04", projectName: "试样宽度", parentProjectName: "弯曲试验", valueType: 0 },
   ],
-  "3": [
+  "2": [
     { projectCode: "fixedC01-01", projectName: "冲击吸收能量", parentProjectName: "冲击试验", valueType: 4, rangeType: 2, lowOpsValue: 47, lowOpsType: 1, upOpsValue: 1000, upOpsType: 1 },
     { projectCode: "fixedC01-02", projectName: "冲击温度", parentProjectName: "冲击试验", valueType: 0 },
   ],

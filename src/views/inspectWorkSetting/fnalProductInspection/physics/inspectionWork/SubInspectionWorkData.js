@@ -49,9 +49,9 @@ const SAMPLE_CODE_ROW = {
 const SAMPLE_CODE_TEST_TYPES = new Set(["IMPACT", "DROP_WEIGHT"]);
 
 const TEST_TYPE_BY_EXPERIMENT_PROJECT = {
-  2: "BEND",
-  3: "IMPACT",
-  6: "DROP_WEIGHT",
+  1: "BEND",
+  2: "IMPACT",
+  12: "DROP_WEIGHT",
 };
 
 const BEND_TEST_TYPES = new Set(["BEND"]);

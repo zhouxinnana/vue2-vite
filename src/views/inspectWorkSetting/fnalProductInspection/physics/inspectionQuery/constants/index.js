@@ -3,6 +3,7 @@ import {
   normalizeQueryPayload,
   shiftTabs,
 } from "../../../../../../constants/fnalProductInspectionPhysicsInspectionQuery";
+import { ExperimentProjectEnum } from "@/constants/finalProductInspection";
 
 const selectProps = {
   props: {
@@ -14,6 +15,7 @@ const selectProps = {
 
 export { selectProps };
 export {
+  ExperimentProjectEnum,
   createDefaultQuery,
   normalizeQueryPayload,
   shiftTabs,
@@ -63,31 +65,6 @@ export const TestTypeEnum = {
     { label: "落锤", value: "DROP_WEIGHT" },
     { label: "探伤", value: "FLAW_DETECTION" },
     { label: "成分", value: "COMPOSITION" },
-  ],
-};
-
-export const ExperimentProjectEnum = {
-  TENSILE: "1",
-  BEND: "2",
-  IMPACT: "3",
-  HARDNESS: "4",
-  METALLOGRAPHY: "5",
-  DROP_WEIGHT: "6",
-  CUPPING: "7",
-  NON_METALLIC_INCLUSION: "8",
-  LOW_POWER: "9",
-  EMBEDDING: "10",
-  options: [
-    { label: "拉伸试验", value: "1" },
-    { label: "弯曲试验", value: "2" },
-    { label: "冲击试验", value: "3" },
-    { label: "硬度试验", value: "4" },
-    { label: "金相试验", value: "5" },
-    { label: "落锤", value: "6" },
-    { label: "杯突试验", value: "7" },
-    { label: "非金属夹杂检验", value: "8" },
-    { label: "低倍检验", value: "9" },
-    { label: "嵌印", value: "10" },
   ],
 };
 
@@ -187,10 +164,10 @@ export const rollingTabs = RollingTypeEnum.options;
 export const sampleTabs = InspectionTypeEnum.options;
 export const inspectionTypeTabs = InspectionTypeEnum.options;
 export const projectTabs = [
-  { label: "拉伸", value: "TENSILE" },
-  { label: "冲击", value: "IMPACT" },
-  { label: "弯曲", value: "BEND" },
-  { label: "落锤", value: "DROP_WEIGHT" },
+  { label: "拉伸试验", value: "0" },
+  { label: "弯曲试验", value: "1" },
+  { label: "冲击试验", value: "2" },
+  { label: "DWTT落锤撕裂试验", value: "12" },
 ];
 export const experimentProjectTabs = ExperimentProjectEnum.options;
 
