@@ -1,4 +1,0 @@
-interface:
-  display_name: "Vue2 Vite Handbook"
-  short_description: "Repository workflow guide for this Vue2 + Vite app"
-  default_prompt: "Use this skill when working in this repository to inspect the existing Vue2/Vite patterns, route/view/api/mock structure, and run the right local checks before editing."

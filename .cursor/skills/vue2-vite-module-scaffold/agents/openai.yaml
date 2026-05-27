@@ -1,4 +1,0 @@
-interface:
-  display_name: "Vue2 Vite Module Scaffold"
-  short_description: "Scaffold new modules with repo patterns"
-  default_prompt: "Use $vue2-vite-module-scaffold to scaffold a new feature module in this Vue2 + Vite repo using the existing routing, API, constants, search-form, table, and dialog patterns."
